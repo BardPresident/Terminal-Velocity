@@ -1065,6 +1065,14 @@ Sage (person icon, Everyday)
     either/or. Ask him to "steelman my argument" or "argue against me". He
     can compare two thinkers ("Kant and Mill", "Stoicism vs Epicureanism")
     and offer a thought experiment.
+  - He can hold several thinkers at once. "What would Nietzsche say about
+    Kant's duty?", "Stoicism and Epicurus on grief" or "how would
+    Confucius approach my job?" are read as who, what and how, and
+    answered from a stance written for each thinker. The thinkers who keep
+    coming up in a sitting quietly shape what he reaches for later, and
+    now and then he brings in a voice that has not been in the room. Ask
+    for "the child of Kant and Nietzsche" and he builds a cross, labelled
+    as his own construction and never as a quotation.
   - He remembers this sitting, and only this sitting. People you mention,
     what you told him about them, and what you said you believe are held
     in your own words. He can bring them back, tell you what he holds
