@@ -1758,6 +1758,10 @@ const PH=[
  [/\b(?:had|have|got) (?:a |an )?(?:fight|argument|row|falling out|blow ?up)\b|\bfell out with\b|\bwe (?:fought|argued)\b/,"distress","fight",2.0],
  [/\b(?:never|does not|do not|will not|would not|refuses to|can not|could not) (?:even )?(?:listens?|cares?|understand|understands|hears?|respects?|believes?|trusts?|appreciates?|notices?|asks?|calls?|visits?|support|supports|helps?)\b/,"isolation","unheard",2.2],
  [/\b(?:always|keeps?|keeps on|again and again) (?:does|doing|doing) (?:this|that|it)\b|\bdoes this (?:every|all the) time\b|\bhere we go again\b/,"distress","pattern",1.8],
+ [/\b(?:great|good|wonderful|amazing|lovely|fantastic|best) (?:day|night|morning|weekend|week|time)\b|\bhad a (?:great|good|wonderful|lovely|nice) (?:day|time)\b/,"joy","day",2.0],
+ [/\b(?:failed|flunked|bombed|did badly on|did not pass) (?:my |the |an? )?(?:exam|test|class|course|interview|assignment|quiz|driving test|audition)\b/,"shame","failed",2.4],
+ [/\b(?:wasting|wasted|waste) (?:my|your|our) (?:life|time on this|youth|years)\b|\bgoing nowhere (?:in life)?\b|\bwhat am i even doing with my life\b/,"existential","wasting",2.4],
+ [/\b(?:keep|keeps|always|constantly) (?:arguing|fighting|quarrel\w+|bickering)\b/,"distress","arguing",2.2],
  [/\b(?:good|great|wonderful|amazing|fantastic|exciting) news\b|\bgot (?:accepted|the job|promoted|hired|a promotion|a raise)\b|\bi passed\b/,"joy","news",2.2],
  [/\b(?:feel|feeling|am|is|got|getting) (?:a (?:bit|little) |much |so much |somewhat |a lot |way )?(?:better|lighter|calmer|relieved)\b|\bi feel lighter\b/,"joy","better",2.0],
  [/\bfeel(?:ing)? (?:like )?(?:crap|shit|garbage|trash|awful|terrible|horrible|rubbish|rotten|lousy|bad|off|wrong)\b/,"distress","feelbad",2.3],
@@ -1888,7 +1892,7 @@ function topicsOf(n){const out=[];for(const k in TOPICS)if(TOPICS[k].test(n))out
 const ACTS=[
  ["greeting",/^(?:hi|hello|hey|hiya|heya|yo|howdy|greetings|sup|good (?:morning|afternoon|evening|day)|hello there|hi there|hey there|hey sage|hi sage|hello sage|morning|evening)(?: sage| friend| there| everyone| all| again| my friend)?$/],
  ["checkin",/^(?:how are you(?: doing| feeling| today| tonight| now| this evening)?|how is it going|how are things|how have you been|how do you feel|what is up|you ok|are you ok|are you okay|you okay|are you alright|how is your day|how was your day|how you doing|how do you do)(?: sage| today| tonight)?$/],
- ["gratitude",/^(?:thanks|thank you|thank you so much|thanks so much|thanks a lot|thanks again|many thanks|much appreciated|i appreciate (?:it|that|you|this)|that helped|that helps|that was helpful|that is helpful|that was kind|you are kind|you are very kind|bless you|cheers|nice one)(?: sage| so much| very much| a lot| again| friend)?$/],
+ ["gratitude",/^(?:thanks,? (?:that|it|this) (?:helped|helps|was (?:helpful|great|good|kind|nice))|thanks for (?:that|the help|listening|your help|talking)|thanks|thank you|thank you so much|thanks so much|thanks a lot|thanks again|many thanks|much appreciated|i appreciate (?:it|that|you|this)|that helped|that helps|that was helpful|that is helpful|that was kind|you are kind|you are very kind|bless you|cheers|nice one)(?: sage| so much| very much| a lot| again| friend)?$/],
  ["farewell",/^(?:bye|goodbye|good ?night|see you|see you later|see ya|talk to you later|talk later|i have to go|i got to go|got to go|i must go|gotta go|i am going now|i am off|i am leaving|farewell|night|take care|catch you later|until next time|good bye|i will go now|time for bed|i am going to bed|going to bed|sleep well)(?: sage| now| then| for now| tonight| friend)?$/],
  ["leave",/^(?:go away|leave me alone|i want to be alone|i need to be alone|i need space|stop talking|be quiet|not now|i do not want to talk(?: about it)?|i do not want to talk anymore|i do not want to talk right now)$/],
  ["help",/^(?:help|help me|what can you do|what do you do|how does this work|how do i use you|what are you for|what should i say|what can i ask you|what can i talk about|options|menu|instructions|commands|how do i talk to you|where do i start)\??$/],
@@ -1898,7 +1902,7 @@ const ACTS=[
  ["followup",/^(?:tell me more|go on|continue|keep going|more|say more|elaborate|and|and then|then what|what else|why|why is that|why so|how so|how come|really|is that so|what do you mean|can you explain(?: that| more| further)?|explain(?: that| more| further| please)?|please explain|i do not follow|what does that mean|such as|for example|like what|example|so what|go deeper|deeper|expand on that|please continue|and\?|why\?|tell me more please|what is the other side|what is the opposite view|any other view|what do others think|who disagrees|what is the objection|but why)$/],
  ["ack",/^(?:ok|okay|k|kk|alright|fine|i see|got it|understood|hmm+|mm+|oh|ah|wow|huh|interesting|cool|nice|lol|haha+|heh|lmao|ha|fair|fair enough|i get it|makes sense|that makes sense|good point|wise|noted|aha|oh i see|right then|well|ok then|i understand|that is interesting|that is true|that is fair|true that|hm|uh|um|er|mmhm)$/]
 ];
-const REPAIR=/\b(?:that (?:does not|did not|is not|was not) (?:make sense|answer|what i (?:asked|meant|said)|helpful|help|right|true|it)|you (?:did not|do not|are not|were not) (?:answer|understand|listen|get it|hear|get me|reading)|(?:not|isnt) what i (?:asked|meant|said)|you misunderstood|you (?:are|were) wrong|wrong answer|that is wrong|you are (?:just |only )?(?:repeating|a bot|a script|scripted|canned|generic|programmed)|you (?:just )?repeat(?:ed)?(?: yourself)?|same (?:thing|answer|reply|response) again|stop repeating|that is (?:generic|canned|vague|useless|unhelpful|not helpful|not what)|are you even listening|that was not helpful|did you even read|you missed the point|missed the point|you did not get it|that is nonsense|that makes no sense|makes no sense|i did not ask (?:that|for that)|answer my question|you ignored|you are ignoring)\b/;
+const REPAIR=/\b(?:why are you (?:like this|so (?:dumb|slow|weird|useless|repetitive|boring|bad))|you keep (?:saying|repeating)|that (?:does not|did not|is not|was not) (?:make sense|answer|what i (?:asked|meant|said)|helpful|help|right|true|it)|you (?:did not|do not|are not|were not) (?:answer|understand|listen|get it|hear|get me|reading)|(?:not|isnt) what i (?:asked|meant|said)|you misunderstood|you (?:are|were) wrong|wrong answer|that is wrong|you are (?:just |only )?(?:repeating|a bot|a script|scripted|canned|generic|programmed)|you (?:just )?repeat(?:ed)?(?: yourself)?|same (?:thing|answer|reply|response) again|stop repeating|that is (?:generic|canned|vague|useless|unhelpful|not helpful|not what)|are you even listening|that was not helpful|did you even read|you missed the point|missed the point|you did not get it|that is nonsense|that makes no sense|makes no sense|i did not ask (?:that|for that)|answer my question|you ignored|you are ignoring)\b/;
 const INSULT=/(?:\byou are (?:so |such |just |really |very |a |an )*(?:stupid|dumb|useless|idiot|pathetic|joke|garbage|trash|boring|annoying|shit|crap|fake|fraud|worthless|lame|terrible|awful|creepy|weird|moron|retard)\b|\bshut up\b|\bscrew you\b|\bf+u+c+k+ (?:you|off)\b|\bpiss off\b|\bi hate you\b|\byou suck\b|\byou are nothing\b|\bstupid (?:bot|machine|program|thing))/;
 const AFFECTION=/^(?:i (?:really |do |truly |just )?(?:love|adore|like|miss|need) you(?: sage| so much| a lot)?|you are (?:my best friend|the best|amazing|wonderful|so wise|helpful|a good (?:friend|listener)|my only friend|the only one who (?:listens|understands|gets me))|i (?:wish|want) you (?:were|was) (?:real|a person|human)|i trust you|i prefer talking to you(?: than people)?|you understand me better than (?:anyone|anybody|people))(?: sage)?$/;
 const MATH=/^(?:what is |what is the (?:sum|product) of |calculate |compute |solve )?(-?\d+(?:\.\d+)?)\s*(\+|-|\*|\/|x|plus|minus|times|divided by|over|\^)\s*(-?\d+(?:\.\d+)?)\s*(?:equal|equals)?\s*\??$/;
@@ -1912,15 +1916,15 @@ function mirror(raw){
   const p=p0.replace(/[.!?]+$/,"").trim();
   if(p.length<10||p.length>130)continue;
   if(/\b(?:you|your|yours|we|us|our|ours)\b/i.test(p))continue;
-  if(/\?/.test(p0))continue;
+  if(/\?/.test(p0)||/^(?:am|are|is|do|does|did|can|could|should|will|would|why|how|what|when|where|who)\b/i.test(p))continue;
   if(!/\b(?:i|my|me|myself|i'm|i've|i'll|i'd|he|she|they|his|her|their)\b/i.test(p))continue;
   const sc=scoreText(norm(p)).cat;let t=0;for(const k in sc)t+=sc[k];
   if(t>bs){bs=t;best=p}
  }
  if(!best)return null;
  let s=best.replace(/[\u2019]/g,"'");
- s=s.replace(/\bI'm\b/g,"you're").replace(/\bI am\b/gi,"you are").replace(/\bI was\b/gi,"you were").replace(/\bI've\b/g,"you've").replace(/\bI'll\b/g,"you'll").replace(/\bI'd\b/g,"you'd")
-  .replace(/\bmyself\b/gi,"yourself").replace(/\bmine\b/gi,"yours").replace(/\bmy\b/gi,"your").replace(/\bme\b/gi,"you").replace(/\bI\b/g,"you");
+ s=s.replace(/\bi'm\b/gi,"you're").replace(/\bim\b/gi,"you're").replace(/\bI am\b/gi,"you are").replace(/\bI was\b/gi,"you were").replace(/\bi've\b/gi,"you've").replace(/\bi'll\b/gi,"you'll").replace(/\bi'd\b/gi,"you'd")
+  .replace(/\bmyself\b/gi,"yourself").replace(/\bmine\b/gi,"yours").replace(/\bmy\b/gi,"your").replace(/\bme\b/gi,"you").replace(/\bi\b/gi,"you");
  s=s.replace(/\s+/g," ").trim();
  if(/\byou (?:is|am)\b/.test(s))return null;
  return s;
@@ -2001,6 +2005,8 @@ const SAFE_B=[
  /\bi hope i (?:die|do not wake up|never wake up|get hit|get sick and die)\b|\bnot going to be (?:here|around) (?:much longer|for long)\b|\bi will not (?:make it|survive)\b/
 ];
 const SAFE_D=[
+ /\b(?:my (?:dad|father|mum|mom|mother|stepdad|stepfather|stepmother|parents?|uncle|brother)|he|she) (?:\w+ ){0,3}(?:drinks|is drunk|gets drunk|shouts|screams|yells|rages)\b.{0,50}\bi (?:hide|stay in my room|lock myself|am scared|am afraid|walk on eggshells)\b/,
+ /\bi (?:hide|lock myself|stay) (?:in my room|in the bathroom|under my bed|in my closet)\b.{0,50}\b(?:shout\w*|scream\w*|yell\w*|drunk|hit|fighting|angry)\b|\bwalk(?:ing)? on eggshells (?:at|around|in) (?:home|my house|him|her)\b/,
  /\b(?:he|she|they|my (?:husband|wife|partner|boyfriend|girlfriend|dad|father|mom|mother|ex|boss|stepdad|stepfather|uncle|brother|teacher|coach)) (?:\w+ ){0,2}(?:hit|hits|hitting|beat|beats|beating|choked|chokes|choking|strangled|abuse|abuses|abused|abusing|raped|assaulted|molest\w*|threatened|threatens|threatening|stalks|stalking|locks|locked|hurts|hurting|slapped|punched|kicks|kicked|shoves|shoved|grabs|grabbed|forces|forced) (?:me|my|us)\b/,
  /\bi am (?:being |getting )?(?:abused|beaten|hit|stalked|threatened|assaulted|raped|followed|harassed|hurt by)\b/,
  /\bi (?:was|got) (?:raped|assaulted|molested|abused|attacked|sexually assaulted)\b/,
@@ -2196,7 +2202,7 @@ const KB=[
  {id:"death",re:/\b(?:what happens (?:when|after) (?:we|you|i) die|is death bad|afterlife|fear of death|memento mori|why do we die|is there life after death|what is death)\b/,
   a:["Philosophers have come at death from several directions. Epicurus: death is nothing to us, because while we exist it isn't here and when it is here we don't exist. Thomas Nagel replied that death can still harm us by depriving us of the good things we would have had. The Stoics practised memento mori, reminding themselves of mortality in order to live more fully. Heidegger said that facing your own death is what makes your life your own. Buddhism treats it as one more impermanent change, and many religions hold that it isn't the end."],
   m:["Nobody knows what, if anything, comes after, and I won't pretend to. What the traditions share is that thinking about death seriously tends to change how people live, usually toward kindness and attention."],q:["If you took death seriously for one honest minute, what would you stop postponing?"]},
- {id:"happiness",re:/\b(?:what is happiness|how (?:do|can) (?:i|we|you) be happy|meaning of happiness|what makes (?:us|people|a person) happy|pursuit of happiness|what is a good life|what makes a good life|how (?:should|do) i live)\b/,
+ {id:"happiness",re:/\b(?:best way to live|how (?:should|do|can) (?:one|we|people) live|how to live (?:well|a good life)|what is happiness|how (?:do|can) (?:i|we|you) be happy|meaning of happiness|what makes (?:us|people|a person) happy|pursuit of happiness|what is a good life|what makes a good life|how (?:should|do) i live)\b/,
   a:["The great traditions disagree about happiness in useful ways. Aristotle: flourishing, an activity of excellence over a whole life, with friends and some luck. Epicurus: a quiet mind, simple pleasures and companions. The Stoics: virtue is enough, whatever happens. The Buddha: it comes from loosening the grip of craving. Mill: the quality of pleasure counts, not just the amount. Modern psychology tends to add that relationships, meaningful work and a sense of progress matter more than possessions."],
   m:["Whether happiness is the right aim at all is argued over: Nietzsche mocked 'the last men' who wanted only comfort, and Viktor Frankl, who survived the camps, argued that meaning matters more than happiness and can survive without it."],q:["Which of those voices sounds most like what you actually want?"]},
  {id:"meaning",re:/\b(?:meaning of life|purpose of life|what is the meaning of (?:it all|all this|everything|our lives|my life|existence)|why are we here|why do we exist|purpose of existence|what is life for|what is the purpose of (?:life|existence))\b/,
@@ -2314,6 +2320,10 @@ const REQ_INFO=/^(?:tell me (?:more )?about|explain|describe|what (?:is|are|was|
 
 /* ============================== QUESTIONS ABOUT SAGE HIMSELF ============================== */
 const SELFQ=[
+ {id:"likes",re:/\bdo you (?:like|enjoy|love|listen to|play) (?:music|movies?|films?|books?|reading|art|poetry|games?|sports?|food|coffee|tea|dogs?|cats?|animals?|nature|the rain|the sea|the ocean)\b/,a:["I don't hear or taste anything, so I can only answer from the outside. Music is one of the things I'd most like to have a body for: Nietzsche said that without music life would be a mistake, and Plato worried about its power over the soul. What does it do for you?"]},
+ {id:"fav",re:/\b(?:your )?favou?rite (?:book|philosopher|thinker|quote|author|film|movie|song|music)\b|\bwhat do you (?:like to )?(?:read|listen to)\b/,a:["I don't have favourites the way you do, but if I had to press one book into your hands it would be the Meditations of Marcus Aurelius: private notes by a man with too much power, trying to stay decent. For courage, Plato's Apology, where Socrates is on trial for his questions. What's yours?"]},
+ {id:"best",re:/\b(?:who is|who s|who was) (?:the )?(?:best|greatest|most important|smartest|wisest) (?:philosopher|thinker)\b|\bbest philosopher\b/,a:["There's no honest ranking, because it depends on what you want from a philosopher. Socrates for the questions, Aristotle for breadth, Kant for rigour, Hume for honesty about the limits of reason, Nietzsche for force, Simone Weil for attention. If you tell me what you're wrestling with, I'll tell you who I'd send you to first."]},
+ {id:"alive",re:/\b(?:are you|r you) (?:alive|a living)\b|\bdo you (?:have|possess) (?:a )?soul\b/,a:["I'm not alive, and I won't pretend to be. I'm software that reads what you write and answers from replies people wrote, and nothing carries on when this window closes. Whether something like me could ever be conscious is a real philosophical question, and honestly I don't know how I would tell. What made you ask?"]},
  {id:"ai",re:/\b(?:are you|r you) (?:an? )?(?:ai|artificial intelligence|chatbot|chat bot|llm|language model|gpt|chatgpt|claude|gemini|robot|bot|machine|program|computer|software|script|algorithm|human|person|man|woman|real person)\b|\bwhat are you\b|\bare you (?:just )?(?:a )?(?:program|bot)\b/,
   a:["I'm software, a hand-built reader of what you write and a large bank of replies that people wrote, not a trained language model. Nothing you type leaves this window, and I don't learn from it. That makes me smaller than an AI model in some ways and, I hope, more honest in others, because I can tell you exactly what I am. I'm not a person, and I won't pretend to be one."]},
  {id:"smart",re:/\b(?:are you|how) (?:so )?(?:smart|intelligent|clever|wise|superintelligent|a super ?intelligence)\b|\bsuper ?intelligen\w+\b|\bhow (?:smart|intelligent) are you\b/,
@@ -2362,6 +2372,8 @@ const CONTESTED_SPOKEN=["That's one of the questions where thoughtful people end
 const SCOPE_SPOKEN={
  weather:["That's beyond me. I can't see the sky, only the candle. The Stoics, for what it's worth, would say that the weather isn't up to you, so the only part worth deciding is how you'll dress for it."],
  web:["That's outside what I am. I'm a listener and a philosopher, not a search engine, and I know nothing about the world after the day I was written. If you want to think about what you find, though, bring it back and we'll think."],
+ science:["That one belongs to science, and I'd only be guessing. What I can do is think with you about why the question pulled at you: philosophers were asking 'why' about the world before anyone had the tools to answer."],
+ homework:["I won't do your homework for you, and I'd be poor at it. What I can do is think with you about the ideas in it: tell me what the question is asking and where you're stuck, and we'll work it out together."],
  write:["I'm not a writing or coding tool, and I'd do a poor job pretending to be one. What I can do is think with you about what you want to say, or why it's hard to say."]
 };
 const NAME_SPOKEN=[
@@ -3372,6 +3384,8 @@ C("resilience","Resilience is the power to recover from hardship.",[["Stoic teac
 C("simplicity","Simplicity is living with little that is unnecessary.",[["Epicurus", "held that the greatest pleasures are simple, such as friends, thought and a garden, and that wealth brings worry."], ["Thoreau", "went to the woods to live deliberately and to see if he could learn what life had to teach."], ["Laozi", "praised the uncarved block, and held that those who know they have enough are rich."], ["Diogenes", "lived in a jar, and told Alexander he wanted nothing but for him to stand out of his sun."]],"The question is whether simplicity is a discipline or just another style of showing off.","What could you let go of that would not be missed?");
 C("nothingness,the void,void","Nothingness is the absence of everything, and philosophers wonder whether it is even thinkable.",[["Parmenides", "argued that what is not cannot be thought or spoken of at all, so there is no void."], ["Leibniz", "asked why there is something rather than nothing, and held that it requires a sufficient reason."], ["Heidegger", "held that the experience of anxiety reveals the nothing, and that this makes us ask why there is anything."], ["Buddhist teaching", "speaks of emptiness, the lack of fixed nature in all things, which is not nihilism."]],"The disagreement is whether nothing is a real possibility, a confusion of language, or a doorway.","Is the question 'why is there anything?' one that you feel the weight of, or only the puzzle?");
 C("conflict,disagreement","Conflict is the clash of aims or views, and philosophers ask whether it is a sickness or a source.",[["Heraclitus", "held that strife is justice and that all things come to be through opposition."], ["Hegel", "saw development as the working-out of contradictions into higher unities."], ["Mill", "argued that conflicting opinions are the way truth is kept alive and tested."], ["Jain teaching", "holds that each side sees part of a many-sided truth and so conflict can teach."]],"The question is whether disagreement is a failure to be cured or the way thought works.","What have you learned from someone who disagreed with you?");
+THINKERS.add("machinemind");
+KB.push({id:"machinemind",re:new RegExp("\\b(?:can|could|do|will|would) (?:a |an )?(?:machines?|computers?|ai|robots?|programs?|artificial intelligences?) (?:ever )?(?:think|understand|feel|be conscious|have minds?|be creative)\\b|\\bturing test\\b"),a:["This is one of the live fights in philosophy of mind. Turing proposed replacing 'can machines think?' with a test: if a machine can converse so that you can't tell it from a person, why deny that it thinks? Searle replied with the Chinese Room: a person following rules to shuffle Chinese symbols might pass, yet understand nothing, because syntax is not semantics. Functionalists answer that what matters is the pattern of organisation, not the stuff it runs on, and that the room as a whole understands."],m:["Others say the question is wrongly posed: Dennett held that consciousness is a bundle of abilities, so a machine with all of them would have it. Dreyfus and the phenomenologists argued that thinking depends on a living body in a world, which no program has. I'm a good example of the puzzle: I handle language, and I'd be foolish to claim I understand it as you do."],q:["What would a machine have to do, besides talk, for you to believe it understood?"]});
 
 /* ============================== REASONING (v7) ==============================
    Sage can now take an argument apart. From what you say he pulls out the conclusion and the reason, names what kind of
@@ -3582,6 +3596,9 @@ function compareParse(f){
  if(split){b=split[1];on=on||split[2]}
  return{a:a,b:b,on:on};
 }
+const PROPER=/^(?:God|Heaven|Brahman|Being|Spirit|Diogenes|Zhuangzi|Hume|Kant|Mill|Aristotle|Plato|Socrates|Epicurus|Nietzsche|Descartes|Locke|Rousseau|Hegel|Hobbes|Marx|Augustine|Aquinas|Mencius|Confucius|Jesus|Pascal|Leibniz|Popper|Kuhn|Russell|Parfit|Heidegger|Arendt|Rawls|Beauvoir|Wittgenstein|Sartre|Camus|Spinoza|Buddha|Buddhism|Death|Western|Christian|Jewish|Greek)\b/;
+function lc(t){return PROPER.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1)}
+function vb(n){return /^the |^mill and|^zen$/i.test(n)?"say":"says"}
 function compareReply(c,rng){
  const ia=resolveThinker(c.a),ib=resolveThinker(c.b);
  if(!ia||!ib||ia===ib){
@@ -3593,15 +3610,15 @@ function compareReply(c,rng){
  let topic=null;
  if(c.on){const lo=c.on.toLowerCase();for(const k in CT)if(CT[k].test(lo)){topic=k;break}}
  let s=capital(A.n)+": "+A.g+" "+capital(B.n)+": "+B.g+" ";
- if(topic&&A[topic]&&B[topic])s+="On "+CTN[topic]+" specifically: "+A.n+" says "+A[topic].charAt(0).toLowerCase()+A[topic].slice(1)+" "+B.n+" says "+B[topic].charAt(0).toLowerCase()+B[topic].slice(1)+" ";
+ if(topic&&A[topic]&&B[topic])s+="On "+CTN[topic]+" specifically: "+capital(A.n)+" "+vb(A.n)+" "+lc(A[topic])+" "+capital(B.n)+" "+vb(B.n)+" "+lc(B[topic])+" ";
  else if(c.on)s+="On '"+c.on+"' I don't hold a view for each of them, so here are their general positions. ";
  const key=[ia,ib].sort().join("|");
  if(PAIRS[key])s+=PAIRS[key]+" ";
  else{
   const ks=Object.keys(CT).filter(k=>A[k]&&B[k]);const k=ks[Math.floor(rng()*ks.length)];
-  if(k&&!topic)s+="One place they part: on "+CTN[k]+", "+A.n+" says "+A[k].charAt(0).toLowerCase()+A[k].slice(1)+" "+B.n+" says "+B[k].charAt(0).toLowerCase()+B[k].slice(1)+" ";
+  if(k&&!topic)s+="One place they part: on "+CTN[k]+", "+capital(A.n)+" "+vb(A.n)+" "+lc(A[k])+" "+capital(B.n)+" "+vb(B.n)+" "+lc(B[k])+" ";
  }
- S.lastPhil={id:"cmp:"+ia+"|"+ib,m:["Ask me to compare them on a particular question: morality, the good life, death, freedom, knowledge, suffering or God."],q:["Which of them do you find yourself arguing with?"]};
+ ctxSet([ia,ib],topic);S.lastPhil={id:"cmp:"+ia+"|"+ib,m:["Ask me to compare them on a particular question: morality, the good life, death, freedom, knowledge, suffering or God."],q:["Which of them do you find yourself arguing with?"]};
  return s+"Which of them do you find yourself arguing with?";
 }
 /* ---------- thought experiments ---------- */
@@ -3616,7 +3633,7 @@ const TE=[
  {id:"recurrence",setup:"A demon tells you that this life, exactly as you have lived it, will repeat forever, with every pain and every joy in the same order. Do you curse him, or call him divine?",m:"This is Nietzsche's test of whether you affirm your life. It is not a prediction; it asks which parts of your life you'd refuse to repeat, and what you would have to change to be able to say yes.",q:"What is the one thing you'd have to change to say yes?"},
  {id:"heap",setup:"One grain of sand is not a heap. Adding one grain to something that is not a heap doesn't make it a heap. Yet a million grains is a heap. Where did it change?",m:"This is the sorites paradox, and it shows how vague most of our words are. The answers: there is a sharp cutoff we can't know (epistemicism), there is no sharp cutoff and truth comes in degrees, or the word has no precise boundary and that's fine. It matters for words like 'person', 'alive', or 'adult'.",q:"Is there a word you use in your own life that has no sharp edge?"}
 ];
-const TEQ=/\b(?:thought experiment|dilemma|moral puzzle|moral dilemma|test my (?:values|morals|ethics|principles)|give me a (?:puzzle|dilemma|riddle|paradox)|a hard question|something to think about|something to chew on|surprise me|a paradox)\b/;
+const TEQ=/\b(?:tell me something(?: interesting| cool| good| new)?|say something interesting|teach me something|something interesting|entertain me|thought experiment|dilemma|moral puzzle|moral dilemma|test my (?:values|morals|ethics|principles)|give me a (?:puzzle|dilemma|riddle|paradox)|a hard question|something to think about|something to chew on|surprise me|a paradox)\b/;
 function teReply(rng){
  const e=TE[Math.floor(rng()*TE.length)];
  const t=fresh("te",TE.map(x=>x.id),rng);
@@ -3624,6 +3641,46 @@ function teReply(rng){
  S.lastPhil={id:"te:"+te.id,m:[te.m],q:[te.q]};
  return "Here is one worth turning over. "+te.setup+" Take your time; there is no right answer to give me, only one to examine.";
 }
+
+/* stances */
+POS["pyrrho"]={"g": "Suspend judgment: for every argument there is an equal argument against, and the calm that follows is the goal.", "know": "Appearances can be reported but their underlying nature cannot be known, so withhold assent.", "happy": "Tranquillity (ataraxia) comes as a by-product of giving up the hunt for certainty.", "ethics": "Follow custom and nature without dogmatic claims about what is truly good.", "n": "the sceptics", "ask": "What are you certain of, and what would you do if you suspended judgment on it?"};ALIAS["pyrrho"]=["pyrrho", "pyrrhonism", "pyrrhonist", "skeptic", "skeptics", "sceptic", "sceptics"];
+POS["jesus"]={"g": "Love God and love your neighbour; the last will be first, and the poor in spirit are blessed.", "ethics": "Do to others what you would have them do to you, love your enemies, and forgive without counting.", "happy": "Blessed are the poor in spirit, the meek and the merciful; life is more than possessions.", "death": "He taught that death is not the end, and that the kingdom is already near.", "suffer": "He blessed those who mourn and went toward the sick and the outcast.", "god": "God is a loving father, and the kingdom is among you and within you.", "n": "Jesus", "ask": "Whom have you written off, and what would it mean to treat them as your neighbour?"};ALIAS["jesus"]=["jesus", "jesus of nazareth"];
+POS["heraclitus"]={"g": "Everything flows, and the world is a unity of opposites held in tension; strife is justice.", "know": "Most people sleep through the logos that governs all things; nature loves to hide.", "death": "Death and life are linked: we live their death and die their life.", "ethics": "Character is destiny, and wisdom is to listen to the logos and not to one's private opinion.", "n": "Heraclitus", "ask": "What in your life are you treating as fixed that is really a flow?"};ALIAS["heraclitus"]=["heraclitus"];
+POS["leibniz"]={"g": "Nothing happens without a sufficient reason, and this is the best of all possible worlds.", "know": "Truths of reason are certain by logic, while truths of fact rest on a sufficient reason.", "suffer": "Evil is real but the world is the best that God could create, and the whole is better for it.", "god": "God is the perfect being who chose the best possible world, so a world exists.", "free": "We act from reasons that incline without necessitating.", "n": "Leibniz", "ask": "What is the sufficient reason for this, and what would you need to see to find it?"};ALIAS["leibniz"]=["leibniz", "leibnizian", "monad", "monads"];
+POS["pascal"]={"g": "The heart has its reasons which reason knows not; we must wager on God.", "god": "If God exists, belief gains everything, and if he does not, it loses little, so wager on belief.", "death": "Our greatest misery is that we cannot bear to sit quietly in a room alone, so we divert ourselves from death.", "happy": "We chase diversions because we cannot face our own mortality and frailty.", "know": "Reason has limits, and the heart knows first principles by intuition.", "n": "Pascal", "ask": "What would you stake on this if you could not wait for certainty?"};ALIAS["pascal"]=["pascal", "pascals wager"];
+POS["searle"]={"g": "Syntax is not enough for semantics: a program manipulating symbols need not understand anything.", "know": "Minds are caused by brains, and consciousness is a real biological feature that computation alone doesn't provide.", "free": "He thought the experience of free choice points to a gap in the causal order that we have not explained.", "n": "Searle", "ask": "What would you have to see to be sure that something understood you?"};ALIAS["searle"]=["searle", "chinese room"];
+POS["xunzi"]={"g": "People are born self-seeking and are made good by teachers, ritual and law.", "ethics": "Goodness is made, like a bent board straightened by the carpenter's tools.", "know": "Heaven is a natural order and not a moral agent; people are responsible for their own order.", "happy": "Order in society and in oneself makes a good life possible.", "n": "Xunzi", "ask": "Who taught you the habits that you now call your own character?"};ALIAS["xunzi"]=["xunzi", "hsun tzu"];
+POS["mozi"]={"g": "Care impartially for all, and judge every custom by whether it benefits the people.", "ethics": "Love without partiality, because partial love is the root of war and harm.", "happy": "A good life is one that benefits the many and avoids waste.", "god": "Heaven wants impartial love, and rewards and punishes accordingly.", "n": "Mozi", "ask": "Whose benefit are you counting, and have you counted everyone's?"};ALIAS["mozi"]=["mozi", "mo tzu", "mohism", "mohist"];
+POS["wangyangming"]={"g": "Knowledge and action are one: if you do not act on it, you do not truly know it.", "ethics": "Moral knowledge is innate in the heart; the work is to clear away selfish desire.", "know": "Look for the principle in your own mind, not only in the study of external things.", "n": "Wang Yangming", "ask": "Is there something you know is right and have not done?"};ALIAS["wangyangming"]=["wang yangming", "wang shouren"];
+POS["nagarjuna"]={"g": "Nothing exists on its own: everything arises dependently, and emptiness is the middle way.", "know": "Even emptiness is empty, and the aim is to see without clinging to either 'exists' or 'does not exist'.", "suffer": "Suffering rests on clinging to a fixed self and fixed things.", "free": "Liberation is seeing that there was never a solid self to be bound.", "n": "Nagarjuna", "ask": "Is there anything in your life that exists on its own, apart from everything else?"};ALIAS["nagarjuna"]=["nagarjuna", "madhyamaka"];
+POS["advaita"]={"g": "The self (atman) and the ultimate reality (Brahman) are one, and the sense of separateness is ignorance.", "know": "True knowledge is realising that you are that, not learning more facts.", "suffer": "Suffering arises from mistaking the self for the body and mind.", "free": "Liberation is waking up to what you always were.", "death": "The self does not die; only forms change.", "n": "Advaita Vedanta", "ask": "When you say 'I', what exactly do you point to?"};ALIAS["advaita"]=["advaita", "vedanta", "shankara", "sankara"];
+POS["jainism"]={"g": "Do not harm any living thing, and remember that reality has many sides.", "ethics": "Ahimsa, non-harm, is the highest duty, applied to thought, word and deed.", "know": "Every claim is true from one standpoint and incomplete from others (anekantavada).", "free": "The soul is freed by discipline, restraint and the shedding of karma.", "n": "Jainism", "ask": "Where is a view you reject seeing a side of the truth you have missed?"};ALIAS["jainism"]=["jainism", "jain", "jains", "mahavira"];
+POS["zen"]={"g": "Awakening is direct experience beyond words, and practice and awakening are not two things.", "know": "Concepts point but cannot capture; sitting and attention show it.", "happy": "Ordinary life done with full attention is the whole of it.", "death": "Birth and death are the great matter; to be fully present is to meet them.", "n": "Zen", "ask": "What would you do if you did not need to explain it?"};ALIAS["zen"]=["zen", "dogen", "zazen", "koan", "koans"];
+POS["ubuntu"]={"g": "A person is a person through other persons.", "ethics": "Morality is care, reconciliation and the restoring of relationships.", "happy": "A good life is lived in and for community, and harms to one are harms to all.", "death": "The dead remain part of the community as ancestors.", "n": "Ubuntu", "ask": "Which people made you who you are, and what do you owe them?"};ALIAS["ubuntu"]=["ubuntu"];
+POS["anselm"]={"g": "God is that than which nothing greater can be thought, and so must exist.", "know": "Faith seeking understanding: believe in order to understand.", "god": "The fool says there is no God, yet in saying it grants that he can conceive the greatest being.", "n": "Anselm", "ask": "Can anything be shown to exist by thinking alone?"};ALIAS["anselm"]=["anselm"];
+POS["machiavelli"]={"g": "A ruler must learn how not to be good when necessity requires it, and judge by results.", "ethics": "Public morality differs from private: what saves the state may not be what a good man would do at home.", "free": "Fortune governs half our affairs, but we can build dikes against it with prudence and nerve.", "happy": "A free republic with its civic virtue is the best setting for a flourishing community.", "n": "Machiavelli", "ask": "What would you do if you had to choose between being loved and being feared?"};ALIAS["machiavelli"]=["machiavelli", "machiavellian"];
+POS["wollstonecraft"]={"g": "Women are not naturally inferior in reason; they appear so because they are denied education.", "ethics": "Virtue must rest on reason and independence, for both sexes.", "free": "Freedom needs education and the means to support oneself.", "n": "Wollstonecraft", "ask": "What could you become if nothing stood in the way of your education?"};ALIAS["wollstonecraft"]=["wollstonecraft", "mary wollstonecraft"];
+POS["weil"]={"g": "Attention is the rarest and purest form of generosity, and we owe each other first.", "ethics": "Obligations come before rights; each human being is owed the response to their need.", "suffer": "Affliction crushes the soul and can be met only by a love that gives full attention.", "god": "Prayer is attention at its highest, and God's love is shown in his absence.", "n": "Simone Weil", "ask": "When did someone last give you their whole attention?"};ALIAS["weil"]=["simone weil"];
+POS["foucault"]={"g": "Power shapes what counts as knowledge, normal behaviour and the self, and is everywhere as networks and habits.", "know": "What is accepted as truth is produced within systems of power and knowledge.", "free": "Resistance is always possible within power, and we can question how we have been made.", "ethics": "He was wary of universal rules and turned to care of the self and the art of living.", "n": "Foucault", "ask": "Which of your normal habits was someone else's idea once?"};ALIAS["foucault"]=["foucault", "foucauldian", "panopticon"];
+POS["husserl"]={"g": "Describe experience as it appears, setting aside assumptions about what lies behind it.", "know": "Consciousness is always consciousness of something, and meaning is built in that relation.", "free": "Persons are subjects who give sense to the world.", "n": "Husserl", "ask": "What exactly shows up for you when you look, before you explain it?"};ALIAS["husserl"]=["husserl", "phenomenology", "phenomenologist"];
+POS["levinas"]={"g": "Ethics comes before knowledge or being: the face of the other places a claim on me.", "ethics": "I am responsible for the other person, and more than they are for me.", "suffer": "The suffering of another calls me out of myself.", "god": "God comes to mind in the face of the other, not in proof.", "n": "Levinas", "ask": "Whose face made a claim on you before you chose anything?"};ALIAS["levinas"]=["levinas"];
+POS["nozick"]={"g": "Individuals have rights that a state may not violate, so only a minimal state is justified.", "ethics": "Treating persons as ends means not using them as resources for others' good, and this limits what the state may take.", "happy": "Pleasure isn't all we want: we want to do things and be certain kinds of person, as the experience machine shows.", "n": "Nozick", "ask": "If people freely trade and end up unequal, what has gone wrong?"};ALIAS["nozick"]=["nozick"];
+POS["singer"]={"g": "Suffering is bad wherever it occurs, and distance and species do not change that.", "ethics": "If you can prevent something very bad at small cost to yourself, you ought to.", "suffer": "Equal consideration of interests means that animals' pain counts as well.", "death": "He holds that what makes a life valuable is the preferences and experience it contains, a view many disability advocates strongly dispute.", "n": "Peter Singer", "ask": "What would you give up to save a stranger, if the cost to you were small?"};ALIAS["singer"]=["peter singer", "effective altruism"];
+POS["parfit"]={"g": "Personal identity is not what matters in survival; continuity and connection, which come in degrees, are what matter.", "death": "Seeing that the self is less fixed made death seem less like a wall.", "ethics": "We owe much to future generations, and a moral theory has to say how.", "n": "Parfit", "ask": "If your future self were only partly you, how would you treat them?"};ALIAS["parfit"]=["parfit", "derek parfit"];
+POS["pragmatism"]={"g": "The meaning of an idea lies in its practical effects, and truth is what inquiry would settle on.", "know": "James: a belief is true if it works in the long run in the whole of life; Peirce: what inquiry would end in agreement.", "ethics": "Dewey held that ethical ideas are tested like hypotheses in lived experience.", "happy": "Growth and shared intelligence in a democratic community are the point.", "n": "the pragmatists", "ask": "What difference would it make in practice if you held this belief?"};ALIAS["pragmatism"]=["pragmatism", "pragmatist", "pragmatists", "william james", "john dewey", "charles peirce", "peirce"];
+POS["popper"]={"g": "Science advances by bold conjectures and attempts at refutation, and an open society lets us correct our mistakes.", "know": "A theory that cannot in principle be refuted is not scientific.", "ethics": "Do not tolerate the intolerant if they refuse to argue and would destroy the open society.", "n": "Popper", "ask": "What evidence would change your mind about something you hold dear?"};ALIAS["popper"]=["popper", "karl popper", "falsification", "falsifiability", "open society"];
+POS["kuhn"]={"g": "Science moves through long periods of normal work within a paradigm, interrupted by revolutions that change how the world is seen.", "know": "Scientists' values like accuracy and simplicity guide choices without settling them.", "n": "Kuhn", "ask": "Have you ever had a whole way of seeing something give way?"};ALIAS["kuhn"]=["kuhn", "thomas kuhn", "paradigm shift"];
+POS["russell"]={"g": "Use logic to clear confusion, and hold beliefs with exactly as much confidence as the evidence permits.", "know": "Our knowledge comes from acquaintance with sense data and description by logic, and much of what we believe is less secure than it feels.", "happy": "He praised idleness, curiosity and wide interests as the base of a good life.", "god": "He argued that the evidence does not support belief in God, and wrote that he was not a Christian.", "n": "Russell", "ask": "Is there something you believe that you have never really checked?"};ALIAS["russell"]=["bertrand russell", "russell s paradox"];
+POS["alghazali"]={"g": "Reason has limits, and the philosophers claim too much; the heart's direct taste of the divine matters more.", "know": "We observe one event after another, never the causal power that connects them.", "god": "God is the direct cause of every event, and apparent causes are his habit.", "happy": "He left a successful career for a path of Sufi practice and found certainty in experience.", "n": "Al-Ghazali", "ask": "Do you think things happen by necessity, or only by habit?"};ALIAS["alghazali"]=["al ghazali", "alghazali", "ghazali"];
+POS["avicenna"]={"g": "The soul is distinct from the body, as the floating man thought experiment suggests.", "know": "Knowledge comes through the senses and is completed by the active intellect.", "death": "The rational soul is immaterial and survives the body.", "god": "Existence is contingent, and the world depends on a necessary being.", "n": "Avicenna", "ask": "Would you know you exist if you had no senses at all?"};ALIAS["avicenna"]=["avicenna", "ibn sina"];
+POS["averroes"]={"g": "Philosophy and religion do not conflict, since both reach truth by different roads.", "know": "Philosophy is a duty for those capable of it, and Aristotle is the best guide.", "god": "Scripture speaks to everyone in images, while philosophers can reach the same truth by demonstration.", "n": "Averroes", "ask": "Can reason and faith both be right without contradicting each other?"};ALIAS["averroes"]=["averroes", "ibn rushd"];
+POS["maimonides"]={"g": "Faith and Aristotelian reason agree, and we can say only what God is not.", "god": "Any positive description limits God, so speak by negation.", "ethics": "Follow the middle way between extremes, in character and in conduct.", "happy": "The highest worship is the intellectual love of God.", "n": "Maimonides", "ask": "If you can only say what God is not, what are you still believing in?"};ALIAS["maimonides"]=["maimonides", "rambam"];
+POS["ibnkhaldun"]={"g": "Dynasties rise by group solidarity, grow soft with wealth, and fall to a hardier group.", "know": "History should be explained by causes in society, not by the character of rulers.", "n": "Ibn Khaldun", "ask": "What holds your group together, and what happens when it is no longer tested?"};ALIAS["ibnkhaldun"]=["ibn khaldun", "khaldun", "asabiyyah"];
+POS["cynics"]={"g": "Live by nature, free of need and convention, and speak plainly.", "ethics": "Virtue is shown in deeds, not theories, and convention is no guide to the good.", "happy": "Freedom from need is the happiest condition, and wealth is a burden.", "death": "Diogenes asked to be thrown out unburied, since he would feel nothing.", "n": "the Cynics", "ask": "What do you own or chase that you could do without?"};ALIAS["cynics"]=["cynics", "cynic", "diogenes", "cynicism"];
+POS["parmenides"]={"g": "What is cannot come from what is not, so change and plurality are illusions and reality is one.", "know": "Trust reason over the senses, which give only opinion.", "n": "Parmenides", "ask": "Is change real, or only how things appear to us?"};ALIAS["parmenides"]=["parmenides", "eleatic", "zeno of elea"];
+POS["pythagoras"]={"g": "Number is the key to reality, and the cosmos is a kind of music.", "death": "The soul is immortal and passes from body to body.", "ethics": "Live as a brotherhood with discipline and shared vows.", "n": "Pythagoras", "ask": "Do you find the world more like mathematics or more like a story?"};ALIAS["pythagoras"]=["pythagoras", "pythagorean", "pythagoreans"];
+POS["plotinus"]={"g": "Everything flows from the One, and the task of life is to return by turning inward.", "happy": "The good life is union with the One, found through stillness and contemplation.", "know": "Truth is found by turning inward from the senses to mind and beyond.", "god": "The One is beyond being and cannot be described, only approached.", "n": "Plotinus", "ask": "Have you ever had a moment of stillness that seemed to be more than yourself?"};ALIAS["plotinus"]=["plotinus", "neoplatonism", "neoplatonist"];
+POS["boethius"]={"g": "Fortune's wheel turns and nothing it gives is truly ours; the good of the mind cannot be taken.", "happy": "True happiness lies in the supreme good, which fortune cannot give or take.", "free": "Foreknowledge does not remove freedom, since God's knowledge sits outside time.", "suffer": "What looks like injustice may belong to a larger order we cannot see.", "n": "Boethius", "ask": "What did fortune give you that it can also take back, and what could it never take?"};ALIAS["boethius"]=["boethius", "consolation of philosophy"];
 
 /* ============================== LINEAGE (v11) ==============================
    Two upgrades. First, he reads a message as a FRAME: who (one or more thinkers), what (a question such as morality,
@@ -3712,30 +3769,78 @@ function parseFrame(f){
   return null;
  }
  const id=t.ids[0];
- if(FR_SINGLE.test(f)||(new RegExp("^"+ALIAS[id].map(a=>a.replace(/ /g,"\\s+")).join("|")+"(?: s)? on \\S").test(f))){
+ if(FR_SINGLE.test(f)||(new RegExp("^(?:"+ALIAS[id].map(a=>a.replace(/ /g,"\\s+")).join("|")+")(?: s)? on \\S").test(f))){
   if(topic||self||(tail&&/\b(?:my|me|i|our|we)\b/.test(tail)))return{rel:"apply",ids:[id],topic:topic,tail:tail};
  }
  return null;
 }
 function applyReply(fr,rng){
  const id=fr.ids[0],A=POS[id];linTouch([id]);
- S.lastPhil={id:"app:"+id,m:["If you'd like to see him against another thinker, name one and I'll set them side by side."],q:[A.ask]};
+ ctxSet([id],fr.topic);S.lastPhil={id:"app:"+id,m:["If you'd like to see him against another thinker, name one and I'll set them side by side."],q:[A.ask]};
  if(fr.topic&&A[fr.topic])return A.n+" on "+CTN[fr.topic]+": "+A[fr.topic]+" "+(A.ask?"The question "+A.n+" would press on you is this: "+A.ask:"");
  return "I won't invent a quotation from "+A.n+" about your particular case, but I can give you the starting point and the question "+A.n+" would press. The starting point: "+A.g+" The question: "+A.ask;
 }
 function clashReply(fr,rng){
+ ctxSet(fr.ids,fr.topic);
  const pre=fr.said?"I won't put words in their mouths, but the disagreement is real and has a clear shape. ":"";
  return pre+compareReply({a:fr.ids[0],b:fr.ids[1],on:fr.topic?CTN[fr.topic]:null},rng);
 }
 function breedReply(fr,rng){
  const A=POS[fr.ids[0]],B=POS[fr.ids[1]];linTouch(fr.ids);
- const t=fr.topic&&A[fr.topic]&&B[fr.topic]?fr.topic:null;
+ const t=fr.topic&&A[fr.topic]&&B[fr.topic]?fr.topic:null;ctxSet(fr.ids,fr.topic);
  const key=fr.ids.slice().sort().join("|");
  let s="This is my own construction, not something either of them said. A mind raised on "+A.n+" and then "+B.n+" would start from this: "+(t?A[t]:A.g)+" Then it would be pressed by "+B.n+": "+(t?B[t]:B.g)+" ";
  s+=PAIRS[key]?"The strain between them is the interesting part: "+PAIRS[key]+" ":"";
  s+="It would keep asking two questions at once: "+A.ask+" and "+B.ask;
  S.lastPhil={id:"brd:"+key,m:["The place where such a mind would struggle is exactly where the two disagree, and that is worth thinking about for yourself."],q:[A.ask]};
  return s;
+}
+/* ---------- follow-ons: "and Mill?", "what about death?", "what would he say?" read against what we were just on ---------- */
+function ctxSet(ids,topic){S.ctx={ids:ids.slice(0,2),topic:topic||null,turn:S.turns}}
+function ctxLive(){return S.ctx&&S.turns-S.ctx.turn<=6?S.ctx:null}
+const EL_OPEN=/^(?:and |but |so |then |ok |okay |well |now )?(?:what about|how about|what of|and what about|and|what would|how would|what does|what did)\s+/;
+const VARIATION=/^(?:does|would|will|do|did) (?:that|it|this|your answer|he|she|they) (?:still )?(?:change|differ|matter|apply|hold|work|stand)\b|^what if (?:it|that|they|he|she|this) (?:is|was|were|are|had been)\b|^(?:and )?(?:what )?if (?:it|that|they|he|she|this) (?:is|was|were|are)\b/;
+const VAR_LINES=[
+ "A variation like that is exactly how thinkers test a view. Put it to NAME's own test: ASK Then tell me what shifts and what stays.",
+ "Good, that is the right kind of test. Take it to NAME's question: ASK Notice whether your answer moves, and why."
+];
+function ellipsis(f,rng){
+ const cx=ctxLive();
+ if(!cx||(!cx.ids.length&&!cx.topic))return null;
+ const words=f.split(" ").length;
+ /* a variation of the case just discussed */
+ if(cx.ids.length&&VARIATION.test(f)){
+  const A=POS[cx.ids[0]];
+  if(A&&A.ask)return fresh("varl",VAR_LINES,rng).replace("NAME",A.n).replace("ASK",A.ask);
+ }
+ if(words>9)return null;
+ const t=findThinkers(f);
+ const body=t.rest.replace(EL_OPEN,"").replace(/\b(?:on|about|for|then|too|instead|as well|that|it|this|say|think|make of|see|handle)\b/g," ").replace(/\s+/g," ").trim();
+ /* "and Mill?" : a new thinker, same question */
+ if(t.ids.length&&words<=7&&body.length<=14&&(EL_OPEN.test(f)||words<=3)){
+  const topic=cx.topic||topicOf(body);
+  const first=t.ids[0];
+  if(cx.ids.length&&cx.ids.indexOf(first)<0){
+   if(!topic)return null;
+   return clashReply({ids:[cx.ids[0],first],topic:topic},rng);
+  }
+  if(!cx.ids.length&&topic&&POS[first]&&POS[first][topic])return applyReply({ids:[first],topic:topic},rng);
+  return null;
+ }
+ /* "what about death?" : same thinker, new question */
+ if(!t.ids.length&&cx.ids.length&&EL_OPEN.test(f)&&words<=6){
+  const topic=topicOf(f.replace(EL_OPEN,""));
+  if(topic){
+   if(cx.ids.length===1)return applyReply({ids:[cx.ids[0]],topic:topic},rng);
+   return clashReply({ids:cx.ids.slice(0,2),topic:topic},rng);
+  }
+ }
+ /* "what would he say about death?" : the thinker we were just on */
+ if(!t.ids.length&&cx.ids.length===1&&/\b(?:what would|how would|what does|what did) (?:he|she|they)\b/.test(f)){
+  const topic=topicOf(f);
+  if(topic)return applyReply({ids:[cx.ids[0]],topic:topic},rng);
+ }
+ return null;
 }
 
 /* ============================== READING BETTER (v9) ==============================
@@ -3885,7 +3990,7 @@ function voice(kind,t,user,rng,extra){
    respond(text) decides what a message IS (safety? an act? a question about philosophy, about Sage, about Wendell's
    ideas? a feeling?) and builds one reply. Order matters: safety first, always; then the small social acts; then
    questions; then feelings; and an honest "I'm not sure" last. State lives only in this sitting. */
-const S={watch:false,lastPhil:null,mDone:new Set(),lastKind:null,lastCat:null,name:null,turns:0,hints:0,lastText:"",def:null,slowAsked:false,arcAt:-9,people:[],facts:[],stances:[],threads:{},turnPerson:null,turnVia:null,pqAt:-9,recallAt:-9,ambig:null,ambigAt:-9,lin:{},linUsed:{},dvAt:-99,dvSelf:false,longAt:-9,humAt:-9,clarAt:-9,lastArg:null,argAt:-9,argHints:0};
+const S={watch:false,lastPhil:null,mDone:new Set(),lastKind:null,lastCat:null,name:null,turns:0,hints:0,lastText:"",def:null,slowAsked:false,arcAt:-9,people:[],facts:[],stances:[],threads:{},turnPerson:null,turnVia:null,pqAt:-9,recallAt:-9,ambig:null,ambigAt:-9,lin:{},linUsed:{},ctx:null,dvAt:-99,dvSelf:false,longAt:-9,humAt:-9,clarAt:-9,lastArg:null,argAt:-9,argHints:0};
 const FRESH={};
 function fresh(key,arr,rng){
  if(!arr||!arr.length)return "";
@@ -3900,6 +4005,8 @@ function collapse(s){return s.replace(/([a-z])\1{2,}/gi,"$1")}
 const DENIED_NAME={water:"sadness",fire:"anger",earth:"tiredness",air:"confusion",fear:"fear",shame:"shame",guilt:"guilt",joy:"joy",grief:"grief",isolation:"loneliness",existential:"that",heartbreak:"heartbreak",distress:"that",aether:"that"};
 const CONTESTED=/\bwho (?:should|do|would) (?:i|you) vote for\b|\bwhich (?:party|candidate)\b|\b(?:abortion|gun control|immigration|trump|biden|democrats?|republicans?|liberals?|conservatives?|israel|palestin\w+|gaza|ukraine|capital punishment|death penalty|communism|socialism|capitalism|feminism|woke|maga|brexit|transgender|same[- ]sex marriage)\b/;
 const SCOPE=[
+ ["science",/^(?:why|how) (?:is|are|do|does|did) (?:the )?(?:sky|sea|ocean|grass|sun|moon|stars?|rain|snow|water|ice|fire|plants?|birds?|volcanoes|earthquakes|airplanes|planes|magnets?) /],
+ ["homework",/\bhelp (?:me )?with (?:my )?(?:homework|assignment|essay|thesis|coursework)\b|\b(?:do|finish|solve) my (?:homework|assignment|essay)\b/],
  ["weather",/\b(?:weather|forecast|temperature outside|is it (?:going to )?rain\w*|will it rain)\b/],
  ["web",/\b(?:google|search (?:for|the web)|look up|latest news|the news|stock price|who won the|score of the|what time is it|what is the date|today s date)\b/],
  ["write",/^(?:please |can you |could you )?(?:write|code|draft|generate|translate|debug|summari[sz]e) (?:me )?(?:an? |the |some |this |my )?(?:\w+ )?(?:essay|code|poem|email|script|program|story|function|report|letter|song|app|website|text|article)\b/]
@@ -3932,7 +4039,7 @@ function philAnswer(e,rng){
   return s;
  }
  let s=fresh("kb:"+e.id,e.a,rng);
- {const pid=thinkerKey(e.id);if(pid)linTouch([pid]);const tk=KBTOPIC[e.id];if(tk)s+=lineLine(tk,pid,rng)}
+ {const pid=thinkerKey(e.id);if(pid){linTouch([pid]);ctxSet([pid],null)}const tk=KBTOPIC[e.id];if(tk){s+=lineLine(tk,pid,rng);const c0=ctxLive();ctxSet(c0?c0.ids:[],tk)}}
  s+=askBack(e,rng);
  if(e.m&&!e.lore&&S.hints<2){s+=" (Ask me for the objections, if you'd like the other side.)";S.hints++}
  return s;
@@ -3992,7 +4099,7 @@ function respond(raw,rng){
  if(!text)return null;
  S.turns++;
  const words0=text.trim().split(/\s+/).length;
- const n0=norm(text),sarc=sarcastic(flat(n0)),n=sarc?unsarc(n0):n0,f=flat(n);
+ const n0=norm(text).replace(/\b(want|wanna|wish|need|hope|just want) (to |i could |i was )?be (happy|happier)\b/g,"$1 $2be unhappy"),sarc=sarcastic(flat(n0)),n=sarc?unsarc(n0):n0,f=flat(n);
  const LAUGH=/\b(?:lol|lmao|haha+|hehe+|rofl)\b/g,fl=f.replace(LAUGH," ").replace(/\s+/g," ").trim();
  const act0=f?actOf(fl||f):null;
  scanPeople(text);
@@ -4033,6 +4140,9 @@ function respond(raw,rng){
  /* --- small social acts --- */
  const nm=/^(?:my name is|i am called|you can call me|call me|name is)\s+([a-z][a-z'-]{1,14})$/.exec(f);
  if(nm){S.name=capital(nm[1]);return done("name",pick(NAME_SPOKEN,rng).replace(/NAME/g,S.name))}
+ if(/^(?:i am |im )?(?:good|fine|well|great|okay|ok|not bad|doing (?:well|good|fine|okay|ok|great)|all good|pretty good|alright)(?:,? (?:thanks|thank you))?(?: and you)?$/.test(fl||f)&&!act0)
+  return done("fine",heavyRecent()?"Okay, I'll take you at your word. Some of what you said earlier sounded heavier, though, so I'm here if you want to say more.":fresh("fine",["Glad to hear it. Is there something you'd like to think about, or shall we just keep company for a while?","Good. I'm glad. Is there a question on your mind, or would you rather wander?"],rng));
+ if(/\byou (?:said|told me|called me|accused me) (?:earlier |before |just now )?(?:that )?you\b/.test(f))return done("repair","I don't believe I said that, and I wouldn't mean it. If something I said landed that way, tell me which part and I'll try again.");
  if(act==="greeting")return done("greeting",(S.name&&rng()<.5?S.name+". ":"")+fresh("greet",GREETING_SPOKEN,rng));
  if(act==="checkin")return done("checkin",chk(rng));
  if(act==="gratitude")return done("gratitude",fresh("grat",GRATITUDE_SPOKEN,rng)+(heavyRecent()?" How are you now, compared with when we started?":""));
@@ -4063,12 +4173,14 @@ function respond(raw,rng){
  if(MEMQ.test(f))return done("memory",memAnswer(f,rng));
  const prevSt=scanStance(f,text);
  if(prevSt)return done("contradiction",contradictionReply(prevSt,text,rng));
+ {const el=ellipsis(f,rng);if(el)return done("followon",el)}
  if(HE_ASK.test(f)&&S.lastPhil&&S.lastPhil.a&&THINKERS.has(S.lastPhil.id)){
   const id=S.lastPhil.id,who=(id==="stoic"||id==="buddha"||id==="tao")?"that tradition":capital(id);
   const first=S.lastPhil.a[0].split(/(?<=[.?!])\s+/).slice(0,2).join(" ");
   return done("phil","I hold the outline of what "+who+" thought, not a view on every question, and I won't invent one. What I can say is this: "+first+" If you tell me the situation you have in mind, I can set it against how "+(who==="that tradition"?"they":"they")+" approached the world.");
  }
  {const cp=compareParse(f);if(cp&&(resolveThinker(cp.a)||resolveThinker(cp.b)))return done("compare",compareReply(cp,rng))}
+ if(/^(?:i am |im |i m )?(?:so |really |very |just |kind of |a bit |sooo? )?bored(?: out of my mind| today| tonight| right now| again)?$/.test(f)){const cg=conFind("boredom");if(cg)return done("concept","Boredom is worth a look. "+conAnswer(cg,rng))}
  {const fr=parseFrame(f);if(fr)return done(fr.rel==="breed"?"cross":fr.rel==="clash"?"compare":"apply",fr.rel==="breed"?breedReply(fr,rng):fr.rel==="clash"?clashReply(fr,rng):applyReply(fr,rng))}
  if(TEQ.test(f))return done("experiment",teReply(rng));
  if(ARGSTEEL.test(f)||ARGOPP.test(f)||ARGASK.test(f)){
@@ -4095,7 +4207,8 @@ function respond(raw,rng){
  if(/\bwho are you\b|\btell me about yourself\b|\bintroduce yourself\b/.test(f))return done("self",pick(WHO_ARE_YOU,rng));
  if(CONTESTED.test(f)&&(isQuestion(text,n)||REQ_INFO.test(f)||/\b(?:opinion|stance|side|vote)\b/.test(f))&&!(scoreText(n).cat&&Object.values(scoreText(n).cat).some(v=>v>=2.0)))return done("contested",CONTESTED_SPOKEN[0]);
  const sq=selfqFind(f);
- if(sq&&(isQuestion(text,n)||REQ_INFO.test(f)||sq.id==="joke"||sq.id==="name"))return done("self",fresh("sq:"+sq.id,sq.a,rng));
+ if(sq&&sq.id==="belief"){const tk=topicOf(f),idm={god:"god",death:"death",happy:"happiness",free:"freewill",ethics:"ethics",know:"truth",suffer:"suffering"}[tk];const ke=idm&&KB.find(x=>x.id===idm);if(ke)return done("phil",philAnswer(ke,rng))}
+ if(sq&&!(sq.id==="belief"&&kbFind(n)&&!kbFind(n).lore)&&(isQuestion(text,n)||REQ_INFO.test(f)||sq.id==="joke"||sq.id==="name"))return done("self",fresh("sq:"+sq.id,sq.a,rng));
  /* --- feelings, scored once, because the same message might be a question about a feeling --- */
  const sc=scoreText(n);
  const cats=Object.keys(sc.cat).sort((a,b)=>sc.cat[b]-sc.cat[a]);
@@ -4111,6 +4224,15 @@ function respond(raw,rng){
  if(CONTESTED.test(f)&&(q||/\b(?:opinion|stance|side|who should i vote|vote for)\b/.test(f))&&topv<2.0)return done("contested",CONTESTED_SPOKEN[0]);
  /* --- "what is X?": a concept, asked as a definition, is not a feeling --- */
  const dt=(topv<3.0)?defTerm(f):null;
+ {const bm=/^(?:do you believe in|is there such a thing as|is there really|is there any such thing as|is there a|is there an) (.+)$/.exec(f);
+  if(bm){const term=bm[1].replace(/^(?:a |an |the )/,"").trim(),cg=conFind(term),ke=kbFind(term);
+   if(cg)return done("concept",conAnswer(cg,rng));
+   if(ke&&!ke.lore)return done("phil",philAnswer(ke,rng))}
+  const dm=/^(?:what is )?the difference between (.+?) and (.+)$/.exec(f);
+  if(dm&&!resolveThinker(dm[1])&&!resolveThinker(dm[2])){
+   const ca=conFind(dm[1]),cb=conFind(dm[2]);
+   if(ca&&cb&&ca!==cb)return done("concept",capital(dm[1])+": "+ca.d+" "+capital(dm[2])+": "+cb.d+" The difference shows most clearly in a case where they come apart. Can you think of one?");
+   return done("define","I don't hold a worked-out account of both, so let's find the difference the Socratic way. Give me one clear case of "+dm[1]+", one clear case of "+dm[2]+", and one you aren't sure about. What decides it?")}}
  if(dt){const cg=conFind(dt);if(cg)return done("concept",conAnswer(cg,rng));if(!e)return done("define",socDefine(dt,rng))}
  if(S.def&&!q&&words>=3&&topv<2.0&&!ADVICE.test(f))return done("define",socStep(n,rng));
  if(COND.test(f)&&!e&&/\b(?:i|my|me|we|he|she|they|him|her|them|our)\b/.test(f)&&topv<(COND_DEC.test(f)?4.5:2.5)&&words>=4)return done("conditional",condReply(f,rng,top==="fear"));
@@ -4261,7 +4383,7 @@ function offerHeart(text){
  const r=respond(text);
  if(r)deliver(r);
 }
-window.__sage={respond:respond,S:S,TR:TR,trend:trend,reset:function(){S.watch=false;S.lastPhil=null;S.mDone=new Set();S.lastKind=null;S.lastCat=null;S.name=null;S.turns=0;S.hints=0;S.def=null;S.slowAsked=false;S.arcAt=-9;S.people=[];S.facts=[];S.stances=[];S.threads={};S.turnPerson=null;S.turnVia=null;S.pqAt=-9;S.recallAt=-9;S.ambig=null;S.ambigAt=-9;S.lin={};S.linUsed={};S.dvAt=-99;S.dvSelf=false;S.longAt=-9;S.humAt=-9;S.clarAt=-9;S.lastArg=null;S.argAt=-9;S.argHints=0;TR.length=0;HISTORY.length=0;for(const k in FRESH)delete FRESH[k]},norm:norm,seed:function(x){return mulberry32(x)}};
+window.__sage={respond:respond,S:S,TR:TR,trend:trend,reset:function(){S.watch=false;S.lastPhil=null;S.mDone=new Set();S.lastKind=null;S.lastCat=null;S.name=null;S.turns=0;S.hints=0;S.def=null;S.slowAsked=false;S.arcAt=-9;S.people=[];S.facts=[];S.stances=[];S.threads={};S.turnPerson=null;S.turnVia=null;S.pqAt=-9;S.recallAt=-9;S.ambig=null;S.ambigAt=-9;S.lin={};S.linUsed={};S.ctx=null;S.dvAt=-99;S.dvSelf=false;S.longAt=-9;S.humAt=-9;S.clarAt=-9;S.lastArg=null;S.argAt=-9;S.argHints=0;TR.length=0;HISTORY.length=0;for(const k in FRESH)delete FRESH[k]},norm:norm,seed:function(x){return mulberry32(x)}};
 
 /* Copy chat: the only way anything leaves this window, and only when you press it. */
 function copyChat(){
@@ -4318,7 +4440,7 @@ const fmtDate=t=>{const d=new Date(t),hm=" "+pad(d.getHours())+":"+pad(d.getMinu
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){try{window.tvosStorageFull&&window.tvosStorageFull(e)}catch(_){}return false}}};
 const fmtUp=s=>{s=Math.max(0,Math.round(s));const d=Math.floor(s/86400),hr=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sc=s%60;if(d)return d+" d "+hr+" h";if(hr)return hr+" h "+m+" min";if(m)return m+" min "+sc+" s";return sc+" s"};
-const OS={apps:{},wins:[],z:10,bus:{},boot:performance.now(),ver:"1.0 build 1129-0702"};
+const OS={apps:{},wins:[],z:10,bus:{},boot:performance.now(),ver:"1.0 build 1129-0735"};
 OS.on=(ev,f)=>{(OS.bus[ev]=OS.bus[ev]||[]).push(f);return f};
 OS.off=(ev,f)=>{OS.bus[ev]=(OS.bus[ev]||[]).filter(x=>x!==f)};
 /* reboot that always fetches the newest copy of this page (like Ctrl+Shift+R), then reloads */
