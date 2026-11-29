@@ -1040,6 +1040,64 @@ Cartridges (cartridge icon, Games)
   their code; each game is sealed in its own frame, but only load packs
   you trust. It has been tested here, not on a real Chromebook or phone.
 
+Sage (person icon, Everyday)
+  Sage: The Sovereign Twin, a philosopher you can talk to. He is not an AI
+  model: a hand-built reader of what you write and a large bank of replies
+  written by people, so he works completely offline and nothing you type
+  ever leaves the window. Version 4 is a much bigger mind than the first.
+  - He reads sentences, not keywords. Contractions, slang, typos, stretched
+    letters ("sooo tireddd") and emoji are cleaned up first; every clause is
+    scored on its own; negation and contrast are understood ("I'm not sad,
+    just tired" is tiredness, not sadness; "I can't stop crying" is crying;
+    "I used to be depressed but I'm fine" is mostly past). He recognises
+    many feelings at once (tiredness, sadness, anger, confusion, loneliness,
+    grief, fear, shame, guilt, joy, heartbreak, a wish for meaning), names the
+    part of life it touches (work, family, a partner, money, health, a pet),
+    and echoes back your own words before he answers.
+  - He knows about 60 thinkers and questions (Stoics, Taoism, Buddhism,
+    Epicurus, Socrates, Plato, Aristotle, Kant, Hume, Descartes, Nietzsche,
+    Sartre, Camus, Spinoza, Leibniz, Hegel, Marx, Arendt, Confucius, the
+    trolley problem, the ship of Theseus, the Chinese Room, free will, the
+    meaning of life, the problem of evil...). He lays out the sides and does
+    not hand you a verdict; say "tell me more" or "what are the objections?"
+    for the other side. On contested politics he says so and offers to lay
+    out each case.
+  - He knows Wendell's own ideas (E=L, the Hinata Trap, the B coordinate, the
+    Recursive Floor, the Mythocratic Calendar, Republicka, Judge Bobo) and
+    says plainly when he would only be guessing (the Hume Tree, the Electric
+    Soul: "ask Wendell"). When you are weighed down by guilt, Judge Bobo's
+    gifts may come up.
+  - He is honest about himself: he is software, not a person and not an AI
+    model; he remembers only this sitting and forgets it when the window
+    closes; he can't diagnose or replace a therapist. He also does small
+    things: arithmetic, a joke, a short reading list, and saying "that is
+    beyond me" for the weather or code.
+  - Safety comes first and is tested hardest. A separate layer recognises
+    thoughts of suicide, self-harm, abuse, violence, medical emergencies and
+    panic, in plain and indirect wording, and separates them from idioms
+    ("this deadline is killing me") and from philosophical discussion ("what
+    does Camus say about suicide?"). Ambiguous lines get one direct, kind
+    question and his next reply follows your answer. He answers in plain words
+    and points to a real person and to the emergency number where you live.
+    CHANGE FROM BEFORE: he used to avoid any mention of emergency services at
+    all; the crisis replies now say "the emergency number where you live"
+    without naming any number or service. If you prefer the old wording, the
+    SAFETY_SPOKEN lists in sage.html are the only place to edit.
+  - Nothing is saved. Closing the window ends the conversation, on
+    purpose: Sage does not carry a sitting over to the next one.
+  - The Ambience button turns on a soft background sound (off at start).
+  - On a phone the Send button sits on the left so Sophia, who walks the
+    bottom-right corner, never covers it. Enter also sends.
+  - Sage runs in a sealed frame: no storage, no network, no access to
+    your files or the rest of the OS. About 200 KB of the OS file.
+  - Testing: sage-test.js (delivered beside this file) is a regression
+    suite of about 250 sentences, including 40 safety cases that must
+    flag and 15 that must not. Run it with Node and Playwright:
+        node sage-test.js path/to/sage.html
+    It exercises the standalone page, which the OS embeds as text; to extract
+    it, copy the contents of the sagesrc script tag. Any time you edit Sage,
+    run it before shipping.
+
 Sophia (paw icon, Companions)
   Sophia is a long-haired Chihuahua, black with a white chest, tan
   eyebrow dots, tan legs and big, bright eyes, and she lives on your
