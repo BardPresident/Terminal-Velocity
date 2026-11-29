@@ -1090,6 +1090,17 @@ Sage (person icon, Everyday)
     replies when it is heavy. Ask "how have I been?" for a recap.
   - He answers in the register you wrote in: short for short, fuller for
     long, and a light touch of humour only when you are light.
+  - He loves telling stories. Ask "tell me a story", "tell me a Greek
+    myth" or "tell me about Orpheus" and he tells a myth from Greece, the
+    Norse lands, Mesopotamia, Japan, China or West Africa, slowly, in
+    three parts: say "go on" for the next, "stop" to leave it. Afterwards
+    "what does it mean?" gets his reading and the other side of it. Or he
+    makes up a bedtime tale of his own, fresh each time, with helpers like
+    Sophia, Rainbow and Judge Bobo. If you cannot sleep he offers one.
+    Stories that belong to living peoples as sacred knowledge, such as
+    Aboriginal Dreaming stories, are not his to retell, and he says so
+    and points you to their own storytellers. He says so too when he has
+    no story from a tradition yet.
   - He knows Wendell's own ideas (E=L, the Hinata Trap, the B coordinate,
     the Recursive Floor, the Mythocratic Calendar, Republicka, Judge Bobo)
     and says plainly when he would only be guessing: "ask Wendell".
