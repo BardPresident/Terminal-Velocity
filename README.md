@@ -279,7 +279,7 @@ Desktop icons (how the desktop is laid out, and what you can change)
     right-click menu.
   On a phone, the first time the OS is opened, a few rarely used apps are
   hidden so the desktop fits one screen (Terminal, Task Manager, Cleaner,
-  Benchmark, Quine, Metronome, Minesweeper, App Runner, Toolbox, BookBinder
+  Benchmark, Quine, Metronome, App Runner, Toolbox, BookBinder
   and Manifest Maker). They are one tap away in Start, and Settings >
   Desktop > Show all hidden icons brings them back. Once you hide or show
   anything yourself, your own choices are used on every screen size.
@@ -821,7 +821,7 @@ Programs
 
 --- GAMES ------------------------------------------------------------
 
-Terminal Velocity (the game, section 11), Snake and Minesweeper.
+Terminal Velocity (the game, section 11).
 
 Hearth (flame icon, Accessories)
   A cozy fireplace to sit by, with a small, calm game of tending it.
@@ -887,71 +887,6 @@ Firework (star icon, Games)
   is focused: Space surprise, A auto, S slow, M mute, H hide the controls,
   F fullscreen. Quality is Auto by default: it watches the frame rate and
   steps down on a weak machine. Settings are remembered on this device.
-
-Circuit Temple (chip icon, Games)
-  A cozy motherboard-repair game for kids and anyone curious. Customers
-  bring broken gadgets; you find what is wrong, scrape the green mask off
-  a broken trace, bridge it with a wire, solder it, swap dead parts, and
-  deliver the board for money. Spend it in the Shop on better tools and
-  cosy workshop items. Nothing has a clock.
-  The Lounge is the resting screen: when you have no job (or press the
-  house button) you see your rank, boards repaired, money, time at the
-  bench, boards fixed per star level, your recent repairs and a fun
-  electronics fact. No board is shown, so you can just relax. Continue
-  repair takes you back to the bench.
-  The Job board lets you pick any star level at any time (1 to 5 stars,
-  nothing is locked). Each level has several jobs; "Show different
-  boards" brings new ones. More stars pay more.
-  A part you lift off that is bad (dead, burnt, shorted or the wrong
-  value) goes to the Parts tray marked "bad" in red, with the reason, and
-  you get a warning if you put a bad part back on the board.
-  Your repair is remembered: close the window or the whole OS and the
-  same board comes back exactly as you left it.
-  The NEXT bar always tells you what to do. In Settings you can turn the
-  tutorial hints off once you know the game, and turn off auto-solder.
-  Keys while the window is focused: 1 to 9 pick a tool, P power, T heat
-  view, B parts, M map, U or Ctrl+Z undo, 0 fit the board.
-  Money never runs out of uses: the Shop has a Give a repair kit card. You
-  send a toolkit, a repair bench or a whole repair lab to a school, club or
-  workshop, as often as you like, and they write back with a thank-you
-  note. Gifts earn hearts, and hearts earn kind titles. Once every tool and
-  workshop item is bought, the card moves to the top of the Shop.
-  Saved on this device under tvos_circuit, so it is included in Backup
-  and Restore, and shows in Clean-up as "Circuit Temple progress".
-
-SysAdmin (server icon, Games)
-  A cozy server-building game, a sister to Circuit Temple. Customers bring
-  you servers to build or fix. You open the lid and fit real-looking parts
-  into a drawn machine: processors, heatsinks, memory, drives, power
-  supplies and cards. Nothing has a clock, there is no strict budget and
-  you never need to do any maths: the game checks that parts fit and tells
-  you in plain words when one does not.
-  The Job board asks what kind of job you want (Build a server from
-  scratch, Fix a server, or Surprise me) and how hard (1 to 5 stars, nothing
-  is locked). A few hand-made jobs come first; after that the jobs never
-  run out, because new customers and new problems are made as you go.
-  Each job gives you a job card (who they are and what they want), a small
-  parts tray that holds only that customer's parts, and a Parts shop where
-  the game counts how many of each part the job needs and how many you
-  already have. Tap a part, then tap its glowing spot (or drag it up onto
-  the machine). A part that does not fit never goes in; it says why.
-  Building ends with Power on, a short self-test, and for builds the
-  customer's operating system to install. Fixing uses the Paste and Brush
-  tools (tap the tool, then tap the chip or a fan), a Power on to read the
-  screen, and swapping out the part that has failed.
-  The Lounge is the resting screen: your rank, jobs finished, servers built
-  and fixed, credits, time at the bench, jobs finished per star level,
-  recent servers (every finished job gets a photo on the Shelf) and a fun
-  fact. Credits pay for cozy workshop items in the Shop. When the
-  workshop is full the Shop has a second tab, Give a server: you send a
-  server to a school, library, clinic or shelter, as often as you like, and
-  they write back with a thank-you note. Gifts earn hearts, and hearts earn
-  kind titles, so credits are always worth earning. The NEXT bar
-  always tells you what to do; Settings can turn the hints off.
-  Your job is remembered: close the window or the whole OS and the same
-  machine comes back as you left it.
-  Saved on this device under tvos_sysadmin, so it is included in Backup and
-  Restore (as its own area), and shows in Clean-up as "SysAdmin progress".
 
 Cartridges (cartridge icon, Games)
   The place for games that live outside the OS. Programs is for your own
@@ -1039,6 +974,10 @@ Cartridges (cartridge icon, Games)
   Honest limits. Loading a pack of games from someone else means running
   their code; each game is sealed in its own frame, but only load packs
   you trust. It has been tested here, not on a real Chromebook or phone.
+  Circuit Temple, SysAdmin and My Sky are no longer built into the OS: they
+  are cartridges in the games pack, which keeps the OS small. Progress made
+  while they were built in is carried over automatically the first time the
+  OS starts, and appears when you install them from the Store.
 
 Sage (person icon, Everyday)
   Sage: The Sovereign Twin, a philosopher you can talk to. He is not an AI
@@ -1218,27 +1157,6 @@ Sophia (paw icon, Companions)
   Saved on this device under tvos_sophia, so it is included in Backup and
   Restore (as its own area), and shows in Clean-up as "Sophia".
 
-My Sky (sparkle icon, Games)
-  A cozy star-hunting game with no sound. You fly a small ship across a
-  map of invented stars, visit systems, and name what you find: the
-  system, each world, and each animal. Every star is a place on the map,
-  so a seed (shown as MS2 and a code like Q2C5-VRPG) always shows the
-  same system, and you can share one so a friend can fly to it.
-  The Ship is the home screen: your stats, your places, your journal and
-  the seed sheet. The Star chart is a real map. Tap a star, then Fly. You
-  can only jump so far at a time, shown by the dashed ring.
-  The scanner hears faint signals before you arrive: a purple diamond
-  means something strange (a paradox or two worlds merged into one), a
-  green sparkle means a paradise world. Paradise worlds are mild, lush and
-  full of animals, and are common enough to hunt.
-  Saved (star) is only a bookmark so you can fly back. Claimed (flag)
-  means the system is yours: naming anything there claims it for you.
-  Make home sets a system you can fly back to from anywhere. There is no
-  home until you choose one. The Places sheet lists your saved, claimed,
-  paradise and strange systems and where you have been recently.
-  Saved on this device under tvos_mysky, so it is included in Backup and
-  Restore, and shows in Clean-up as "My Sky progress".
-
 Theseus (bottle icon, Games)
   A cozy ship-in-a-bottle game about the Ship of Theseus. An old, mossy ship
   is sealed in a bottle. Replace it one part at a time until nothing
@@ -1300,7 +1218,7 @@ THE BACKUP ICON IN THE TRAY
   right now, open the Backup app, or turn reminders off.
   Only things you made count: Diary pages, files in /home/user, tasks,
   calendar notes, sequencer patterns, Themes Den, bookmarks, installed
-  programs, Circuit Temple and SysAdmin progress and the game save. Moving windows, changing settings or
+  programs, Cartridges game progress and the game save. Moving windows, changing settings or
   themes, history and reading places never count and never nag.
   A reminder appears at most once a day, and only after a week without a
   backup (or a day, if you have made a lot), or two days after you first
