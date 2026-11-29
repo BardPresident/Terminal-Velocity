@@ -982,84 +982,25 @@ Cartridges (cartridge icon, Games)
 Sage (person icon, Everyday)
   Sage: The Sovereign Twin, a philosopher you can talk to. He is not an AI
   model: a hand-built reader of what you write and a large bank of replies
-  written by people, so he works completely offline and nothing you type
-  ever leaves the window. He is text only: there is no sound at all.
-  - He reads sentences, not keywords. Contractions, slang, typos, stretched
-    letters and emoji are cleaned up first; negation and contrast are
-    understood ("I'm not sad, just tired" is tiredness, not sadness), as is
-    sarcasm ("oh great, another Monday"). He recognises many feelings at
-    once, names the part of life they touch, and echoes your own words.
-  - He is a philosopher first. He knows a wide and growing library of
-    thinkers, schools and traditions (Greek, Roman, Chinese, Indian,
-    Japanese, African, medieval Islamic and Jewish, modern and
-    contemporary) and of ideas (love, hate, hope, justice, identity, regret,
-    home, and many more). He lays out the sides and does not hand you a
-    verdict; say "tell me more" or "what are the objections?" for the
-    other side. For ideas he does not hold, he says so and asks you the
-    Socratic questions instead of bluffing. On contested politics he says
-    so and offers to lay out each case.
-  - He can reason with you. Say "I think X because Y" and he finds the
-    conclusion and the reason, says what kind of reason it is, and gently
-    names slips like "everyone does it", a slippery slope or a false
-    either/or. Ask him to "steelman my argument" or "argue against me". He
-    can compare two thinkers ("Kant and Mill", "Stoicism vs Epicureanism")
-    and offer a thought experiment.
-  - He can hold several thinkers at once. "What would Nietzsche say about
-    Kant's duty?", "Stoicism and Epicurus on grief" or "how would
-    Confucius approach my job?" are read as who, what and how, and
-    answered from a stance written for each thinker (about 70 of the thinkers
-    and traditions he knows can be mixed this way). The thinkers who keep
-    coming up in a sitting quietly shape what he reaches for later, and
-    now and then he brings in a voice that has not been in the room. Ask
-    for "the child of Kant and Nietzsche" and he builds a cross, labelled
-    as his own construction and never as a quotation.
-  - He follows short follow-ups. After "Kant on lying", "and Mill?" means
-    Mill on lying, "what about death?" means Kant on death, "what would he
-    say about happiness?" means Kant again, and "does that change if it's a
-    stranger?" is put to the thinker's own test. They hold for a few turns
-    and are dropped when the conversation moves to something else.
-  - He remembers this sitting, and only this sitting. People you mention,
-    what you told him about them, and what you said you believe are held
-    in your own words. He can bring them back, tell you what he holds
-    ("what have I told you?"), notice if you contradict yourself, and at
-    goodbye mention what he never came back to. When two people could be
-    "she", he asks which. Closing the window ends it all, on purpose.
-  - He traces your mood across the conversation: whether something has
-    lifted, shifted or grown heavier, and he slows down and shortens his
-    replies when it is heavy. Ask "how have I been?" for a recap.
-  - He answers in the register you wrote in: short for short, fuller for
-    long, and a light touch of humour only when you are light.
-  - He loves telling stories. Ask "tell me a story", "tell me a Greek
-    myth" or "tell me about Orpheus" and he tells a myth from Greece, the
-    Norse lands, Mesopotamia, Japan, China or West Africa, slowly, in
-    three parts: say "go on" for the next, "stop" to leave it. Afterwards
-    "what does it mean?" gets his reading and the other side of it. Or he
-    makes up a bedtime tale of his own, fresh each time, with helpers like
-    Sophia, Rainbow and Judge Bobo. If you cannot sleep he offers one.
-    Stories that belong to living peoples as sacred knowledge, such as
-    Aboriginal Dreaming stories, are not his to retell, and he says so
-    and points you to their own storytellers. He says so too when he has
-    no story from a tradition yet.
-  - He knows Wendell's own ideas (E=L, the Hinata Trap, the B coordinate,
-    the Recursive Floor, the Mythocratic Calendar, Republicka, Judge Bobo)
-    and says plainly when he would only be guessing: "ask Wendell".
-  - He is honest about himself: he is software, not a person and not an AI
-    model; he remembers only this sitting; he can't diagnose or replace a
-    therapist or a doctor.
-  - Safety comes first. A separate layer recognises thoughts of suicide,
-    self-harm, abuse (to you, or to someone you tell him about),
-    violence, medical emergencies and panic, in plain and indirect
-    wording, and separates them from idioms and from philosophy. Ambiguous
-    lines get one direct, kind question. After someone says they or a
-    friend are being hurt at home, he does not answer questions about home
-    or what to do in the abstract: he stays with that. He points to a real
-    person and to the emergency number where you live, never to a
-    particular service or number.
-  - The Copy chat button (top right) copies the conversation to your
-    clipboard so you can paste it to someone and say what went wrong.
-    Nothing is sent anywhere unless you press it.
-  - Sage runs in a sealed frame: no storage, no network, no access to
-    your files or the rest of the OS.
+  written by people, so he works completely offline. He is a philosopher
+  first, he lays out the sides of a question and does not hand you a
+  verdict, and he is honest that he is software. He is also built to notice
+  when someone is hurting and to stay with them.
+  Sage is not inside this OS. He lives in his own file, sage.html, and is
+  developed on his own, so he keeps growing without this OS ever needing to
+  change. This app is a window onto that file. It looks for sage.html in
+  the same folder as the OS, then at https://republicka.life/sage.html,
+  then uses the last good copy kept on this device, so he still opens when
+  you are offline. If none of those is there, "Open a file..." lets you
+  choose a sage.html from your computer. "Download sage.html" saves the
+  exact file you are talking to, and you can open that file in any browser
+  on its own.
+  Sage runs in a sealed frame: no storage, no network, no access to your
+  files or the rest of the OS. He keeps nothing between sittings. The Copy
+  chat button inside him copies the conversation so you can paste it to
+  someone; nothing is sent anywhere unless you press it.
+  What he knows and can do is described in sage.html itself and keeps
+  changing, so it is deliberately not listed here.
 
 Sophia (paw icon, Companions)
   Sophia is a long-haired Chihuahua, black with a white chest, tan
