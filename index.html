@@ -3563,6 +3563,7 @@ const PAIRS={
 };
 function resolveThinker(term){
  const t=term.toLowerCase().replace(/^(?:the |a |an )/,"").replace(/[^a-z ]/g,"").trim();
+ if(POS[t])return t;
  for(const id in ALIAS)if(ALIAS[id].indexOf(t)>=0)return id;
  const e=kbFind(t);
  if(e){for(const id in ALIAS)if(id===e.id||(e.id==="utilitar"&&id==="utilitar")||(e.id==="stoic"&&id==="stoic")||(e.id==="buddha"&&id==="buddha")||(e.id==="marcus"&&id==="stoic")||(e.id==="epictetus"&&id==="stoic")||(e.id==="seneca"&&id==="stoic"))return id}
@@ -3588,10 +3589,10 @@ function compareReply(c,rng){
   const missing=!ia?c.a:c.b;
   return "I don't hold enough on '"+missing+"' to compare it fairly, and I won't invent a comparison. I can set any two of these side by side: "+names.join(", ")+". Which pair?";
  }
- const A=POS[ia],B=POS[ib];
+ const A=POS[ia],B=POS[ib];linTouch([ia,ib]);
  let topic=null;
- if(c.on){for(const k in CT)if(CT[k].test(c.on)){topic=k;break}}
- let s=A.n+": "+A.g+" "+B.n+": "+B.g+" ";
+ if(c.on){const lo=c.on.toLowerCase();for(const k in CT)if(CT[k].test(lo)){topic=k;break}}
+ let s=capital(A.n)+": "+A.g+" "+capital(B.n)+": "+B.g+" ";
  if(topic&&A[topic]&&B[topic])s+="On "+CTN[topic]+" specifically: "+A.n+" says "+A[topic].charAt(0).toLowerCase()+A[topic].slice(1)+" "+B.n+" says "+B[topic].charAt(0).toLowerCase()+B[topic].slice(1)+" ";
  else if(c.on)s+="On '"+c.on+"' I don't hold a view for each of them, so here are their general positions. ";
  const key=[ia,ib].sort().join("|");
@@ -3622,6 +3623,119 @@ function teReply(rng){
  const te=TE.filter(x=>x.id===t)[0]||e;
  S.lastPhil={id:"te:"+te.id,m:[te.m],q:[te.q]};
  return "Here is one worth turning over. "+te.setup+" Take your time; there is no right answer to give me, only one to examine.";
+}
+
+/* ============================== LINEAGE (v11) ==============================
+   Two upgrades. First, he reads a message as a FRAME: who (one or more thinkers), what (a question such as morality,
+   death or freedom, or a situation in your own words) and how (apply, clash, or cross). "What would Nietzsche say about
+   Kant's duty?" and "Stoicism and Epicurus on grief" are the same frame with different fillers. Second, a LINEAGE: the
+   thinkers that keep coming up in this sitting form a weighted mix (it fades as the talk moves on), and that mix quietly
+   decides which voices he reaches for and which angle he adds. A rare wildcard brings in a thinker who has not been in
+   the room. Nothing about the mix is announced. Everything he says for a thinker comes from a stance written for that
+   thinker; a "cross" is labelled as his own construction, never as a quotation. */
+Object.assign(POS,{
+ confucius:{n:"Confucius",g:"A good society grows from cultivated persons: family, ritual and learning make people humane.",ethics:"Be humane and treat others as you would wish to be treated; moral life is practised in relationships, through role and ritual.",happy:"Joy lies in learning, in friends who come from afar, and in a settled character, not in wealth or fame.",death:"He turned attention from death to serving people now: understand life first.",free:"We choose to cultivate ourselves and follow the way, within what Heaven allows.",know:"To know is to know what you know and what you do not.",suffer:"Hardship tests character, and a gentleman stays steady in it.",god:"Revere Heaven and the spirits, but keep a respectful distance and attend to human duties."},
+ tao:{n:"the Taoists",g:"Follow the Tao, the way things move, without forcing; the soft overcomes the hard.",ethics:"Act without strain and stay simple; goodness follows when you stop contriving virtue.",happy:"Contentment is knowing that you have enough.",death:"Life and death are a cycle; Zhuangzi is said to have drummed on a basin when his wife died, then came to see it as the seasons turning.",free:"Spontaneity: act in accord with your nature and the situation, not against it.",know:"Words never capture the Way; Zhuangzi even doubted who was dreaming whom.",suffer:"Much suffering is resisting what is; bend like water.",god:"The Tao is not a person; heaven and earth are impartial."},
+ augustine:{n:"Augustine",g:"Our hearts are restless until they rest in God; the will is divided and needs grace.",ethics:"Love rightly ordered: love God first and other things in him.",happy:"True happiness is the enjoyment of God, the highest good.",death:"Death is the soul's passage, not its end.",free:"The will is free but wounded and needs grace to choose the good.",know:"Believe in order to understand; he also wrote 'I err, therefore I am', which anticipates Descartes.",suffer:"Evil is a privation of good and not a thing; suffering comes from the misdirected will.",god:"God is the source of all being and truth, closer to me than I am to myself."},
+ aquinas:{n:"Aquinas",g:"Faith and reason agree, and what is good for a thing follows from its nature.",ethics:"Natural law: do good and avoid evil, as reason sees what fits our nature; the virtues are completed by faith, hope and charity.",happy:"Perfect happiness is the vision of God; imperfect happiness is virtue and contemplation here.",death:"The soul survives death and will be reunited with the body at the resurrection.",free:"We choose freely because reason can weigh goods, and providence works through our choices.",know:"Knowledge begins in the senses and rises by reason.",suffer:"God permits evil for a greater good, and evil is the lack of a good.",god:"Five ways from motion, cause, contingency, degrees of being and purpose lead to a first cause."},
+ locke:{n:"Locke",g:"The mind starts as a blank slate, and legitimate government rests on consent and protects natural rights.",ethics:"By the law of nature, no one ought to harm another in life, health, liberty or possessions.",happy:"Happiness is pleasure and freedom from pain, pursued with reason.",death:"A person continues as long as memory and consciousness do, which makes survival a question of consciousness and not substance.",free:"We are free when we can act on our will, and suspending a desire to deliberate is the key.",know:"All ideas come from sensation and reflection, and much of what we believe is only probable.",suffer:"Pain and pleasure move us, and reason disciplines them.",god:"Reason can show that God exists, and faith must be tested by reason."},
+ rousseau:{n:"Rousseau",g:"People are born good and free, and are corrupted by inequality and vanity; the general will can restore freedom.",ethics:"Conscience is an inner voice of justice that society muffles.",happy:"Happiness lies in simple living near nature and being true to oneself.",death:"A life lived well leaves little to fear.",free:"Man is born free, and true freedom is obeying the law you give yourself.",know:"Feeling and conscience guide us where reasoning alone fails.",suffer:"Most of our misery is made by society, not by nature.",god:"A simple natural religion: a good God known by the heart."},
+ hegel:{n:"Hegel",g:"History is the unfolding of freedom through contradiction, resolved at higher levels.",ethics:"Real freedom is lived in institutions (family, civil society, state), not in private conscience alone.",happy:"Fulfilment is being recognised by others as free and sharing in a rational community.",death:"The individual's death is part of Spirit's larger movement.",free:"Freedom is self-determination, achieved through mutual recognition.",know:"The truth is the whole, reached through the clash and resolution of partial views.",suffer:"Conflict and negation drive development, and history's wreckage has its meaning only in the long run.",god:"Spirit, God and the world are bound in one development: religion pictures it, philosophy grasps it."},
+ arendt:{n:"Arendt",g:"Politics is acting together in public, and evil can be banal: ordinary people who stop thinking.",ethics:"Think for yourself, judge, and refuse to take part in what you know to be wrong.",happy:"Fulfilment is acting and speaking among equals, where something new begins.",death:"Natality, the fact that each of us is a new beginning, answers mortality.",free:"Freedom is the capacity to begin something new, and it appears only in public with others.",know:"Thinking is a silent dialogue with oneself, and it guards against thoughtlessness.",suffer:"Totalitarianism shows how people can be made superfluous; the answer is to rebuild a shared world.",god:"She kept away from theology, though she wrote on Augustine and on forgiveness as a human power."},
+ rawls:{n:"Rawls",g:"A just society is one chosen behind a veil of ignorance, where no one knows their place in it.",ethics:"Justice as fairness: equal basic liberties, and inequalities only if they benefit the least advantaged.",happy:"A good life fits a rational plan, in a society that lets everyone pursue theirs.",death:"He wrote little on it; his focus was how we treat one another while alive.",free:"Persons are free and equal, with a capacity for a sense of justice and for a conception of the good.",know:"We reach principles by weighing them against considered judgments until they fit (reflective equilibrium).",suffer:"Natural luck must not decide who ends up worst off.",god:"Reasonable people differ about religion, so public rules must be justifiable to all."},
+ heidegger:{n:"Heidegger",g:"Being is the question; we are thrown into a world, and become ourselves by facing our mortality.",ethics:"He distrusted ethics as a system; authenticity means owning your existence and not dissolving into 'the they'.",happy:"Not comfort, but being at home in your own finitude and letting things be.",death:"Being-toward-death: only by facing mortality do you take your life as your own.",free:"Freedom is resolute choosing among possibilities in a situation you did not pick.",know:"Truth is unconcealment: things show themselves and we do not simply construct them.",suffer:"Anxiety reveals the nothing beneath busyness and the freedom behind it.",god:"Late in life he spoke of waiting for a god, and said only a god could save us."},
+ beauvoir:{n:"Beauvoir",g:"One is not born but becomes; freedom is real only when it is shared with the freedom of others.",ethics:"An ethics of ambiguity: we are free and finite, so will your own freedom by willing others' too.",happy:"Fulfilment is in freely chosen projects and in reciprocal relations.",death:"Death makes life finite, and the old are treated as outsiders; ageing belongs to life.",free:"We are free but situated, and oppression narrows what is possible and must be fought.",know:"Experience is lived through a body in a situation, and self-knowledge includes that.",suffer:"Oppression turns persons into things, and refusing to be a thing is an act of freedom.",god:"An atheist: meaning has to be made without a guarantee."},
+ wittgenstein:{n:"Wittgenstein",g:"Meaning is use, and many philosophical problems are confusions of language gone on holiday.",ethics:"Ethics cannot be said, only shown in how one lives.",happy:"A happy life is lived in harmony with the world, and its worth is shown, not said.",death:"Death is not an event in life; we do not live to experience it.",free:"Not a puzzle to solve but a confusion to dissolve by looking at how we use the word 'free'.",know:"Doubt needs grounds, and certainty rests on hinges of practice that we don't question.",suffer:"He suffered a great deal, and valued honesty and work over comfort.",god:"What we cannot speak about we must pass over in silence; the mystical shows itself."},
+ mencius:{n:"Mencius",g:"Human nature is good in its sprouts, and morality is tending them.",ethics:"Four sprouts, compassion, shame, deference and a sense of right and wrong, grow into benevolence, righteousness, ritual and wisdom.",happy:"The greatest joy is to look within and find oneself sincere.",death:"Accept what Heaven decrees and do not shorten or hasten life by foolish acts.",free:"We can nurture or neglect our nature; that choice is ours.",know:"The heart knows moral truths directly when it is not clouded.",suffer:"Heaven tests a person before giving a great task, and hardship hardens the will.",god:"Heaven is a moral power that sees through the people."}
+});
+Object.assign(ALIAS,{confucius:["confucius","confucian","confucianism","kongzi"],tao:["taoism","taoist","taoists","daoism","daoist","laozi","lao tzu","zhuangzi","chuang tzu"],augustine:["augustine","saint augustine"],aquinas:["aquinas","thomas aquinas","thomist"],locke:["locke","lockean"],rousseau:["rousseau"],hegel:["hegel","hegelian"],arendt:["arendt","hannah arendt"],rawls:["rawls","rawlsian"],heidegger:["heidegger"],beauvoir:["beauvoir","de beauvoir","simone de beauvoir"],wittgenstein:["wittgenstein"],mencius:["mencius","mengzi"]});
+Object.assign(PAIRS,{
+ "hobbes|locke":"Both start from a state of nature. Hobbes finds a war of all against all, so we hand our power to a sovereign; Locke finds natural rights and holds that a government which betrays its trust may rightly be resisted.",
+ "hobbes|rousseau":"Hobbes thinks people are fearful and competitive and need a strong sovereign; Rousseau thinks they are born good and made bad by society. Both end up with a sovereign, but for Rousseau it is the people themselves.",
+ "hegel|marx":"Marx took Hegel's dialectic of contradiction and moved it from ideas to material conditions: he said he stood Hegel on his feet.",
+ "confucius|tao":"Confucius builds order through ritual, roles and learning; the Taoists distrust deliberate virtue as strain and trust the natural way. Both want harmony, one by cultivation and the other by letting go.",
+ "aquinas|aristotle":"Aquinas takes Aristotle's ethics and science and fits them to Christian faith, adding grace and a final end beyond this life.",
+ "augustine|plato":"Augustine takes Plato's unchanging Good and makes it God. The soul still ascends by love, but only with grace, because the will is wounded.",
+ "arendt|heidegger":"Arendt was Heidegger's student and kept his attention to being in the world, but she made plurality and public action central, where his thinking was solitary.",
+ "beauvoir|sartre":"Both hold that existence precedes essence. Beauvoir pressed that freedom is situated and shaped by oppression, and tied to the freedom of others more firmly than the early Sartre.",
+ "rawls|utilitar":"Rawls's main target was utilitarianism, which he said treats persons as interchangeable and trades one person's loss for another's gain. He asks what rules we would choose not knowing who we would be.",
+ "augustine|aquinas":"Augustine, steeped in Plato, finds God by turning inward and by love; Aquinas, steeped in Aristotle, builds from the senses up through reason, and argues that faith and reason can be shown to agree.",
+ "mencius|xunzi":"Mencius says goodness sprouts naturally and must be tended; Xunzi says people are crude and are made good by ritual, teachers and law."
+});
+(function(){const A={kant:"Could you will everyone to do what you are about to do?",utilitar:"Who is affected, and by how much, if you do it?",aristotle:"What would a person of good character do here, and what habit are you building?",plato:"What is the Good here, apart from what is merely pleasant or popular?",stoic:"What part of this is up to you, and what is not?",epicurus:"What would be enough here, and what is just anxiety about more?",nietzsche:"Would you will this life again, exactly as it is?",sartre:"What are you pretending you have no choice about?",camus:"How do you keep going without a guarantee of meaning?",hume:"What do you actually feel here, and what are you only reasoning your way to?",buddha:"What are you clinging to, and what would letting go cost?",spinoza:"What is the cause of this feeling, and does understanding it loosen it?",hobbes:"What are you afraid of, and who protects you from it?",marx:"Who gains from things being as they are?",schopenhauer:"What are you wanting that can never be satisfied?",kierkegaard:"What would you choose if you could not hide in the crowd?",socrates:"What do you mean by that, and can you give an example?",descartes:"What can you be certain of, and what only seems so?",confucius:"Which of your roles, as child, parent, friend or citizen, are you neglecting?",tao:"Where are you forcing something that might go better if you let it move?",augustine:"What do you love most, and is it in the right order?",aquinas:"What would it mean for you to flourish as the kind of creature you are?",locke:"What is your own consent worth in the rules you live under?",rousseau:"Which of your wants did you choose, and which came from other people's opinion?",hegel:"Which opposition in your life might be two halves of something larger?",arendt:"What new thing could you begin that nobody has done before?",rawls:"What rules would you accept if you did not know who you would be?",heidegger:"What would you do differently if you took your death seriously?",beauvoir:"Which of your choices were really yours, and which were assigned to you?",wittgenstein:"What exactly do you mean by that word in this sentence?",mencius:"What did you feel before you thought, the last time you saw someone in need?"};
+ for(const k in A)if(POS[k])POS[k].ask=A[k];
+ CT.suffer=/\b(?:suffer\w*|pain|hardship|evil|grief|grieving|loss|mourning|illness|sorrow)\b/;
+ CT.ethics=/\b(?:ethic\w*|moral\w*|right and wrong|lying|lies|lie|honest\w*|duty|justice|stealing|good and evil|fairness|obligation)\b/;
+})();
+const ALPAIRS=[];for(const id in ALIAS)for(const a of ALIAS[id])ALPAIRS.push([a,id,new RegExp("\\b"+a.replace(/ /g,"\\s+")+"\\b")]);
+ALPAIRS.sort((x,y)=>y[0].length-x[0].length);
+function findThinkers(f){
+ let s=f;const hits=[];
+ for(const p of ALPAIRS){const m=p[2].exec(s);if(m){hits.push({id:p[1],pos:m.index});s=s.slice(0,m.index)+" ".repeat(m[0].length)+s.slice(m.index+m[0].length)}}
+ hits.sort((a,b)=>a.pos-b.pos);
+ const out=[];for(const h of hits)if(out.indexOf(h.id)<0)out.push(h.id);
+ return{ids:out,rest:s.replace(/\s+/g," ").trim()};
+}
+function topicOf(s){for(const k in CT)if(CT[k].test(s))return k;return null}
+/* the lineage: a fading weight for each thinker who has been in the room */
+function linTouch(ids){for(const k in S.lin)S.lin[k]*=.8;for(const id of ids)if(POS[id])S.lin[id]=(S.lin[id]||0)+1}
+function linNames(){const o=[];for(const k in S.lin)if(S.lin[k]>=.7&&ALIAS[k])o.push(ALIAS[k][0]);return o}
+function linTop(topic,excl){
+ const ks=Object.keys(S.lin).filter(k=>S.lin[k]>=.7&&POS[k]&&POS[k][topic]&&(!excl||excl.indexOf(k)<0)).sort((a,b)=>S.lin[b]-S.lin[a]);
+ return ks[0]||null;
+}
+const KBTOPIC={death:"death",happiness:"happy",freewill:"free",god:"god",ethics:"ethics",lying:"ethics",suffering:"suffer",evil:"suffer",truth:"know",reality:"know",justice:"ethics",meaning:"happy",forgive:"ethics"};
+function thinkerKey(id){return POS[id]?id:resolveThinker(id)}
+function lineLine(topic,self,rng){
+ const top=linTop(topic,self?[self]:null);
+ if(top){
+  const key=top+":"+topic;
+  if(!S.linUsed[key]){S.linUsed[key]=1;return" One more angle, from "+POS[top].n+": "+POS[top][topic]}
+ }
+ if(rng()<.125){
+  const pool=Object.keys(POS).filter(k=>POS[k][topic]&&k!==self&&!S.lin[k]);
+  if(pool.length){const k=pool[Math.floor(rng()*pool.length)];return" From a different corner, "+POS[k].n+" would come at it this way: "+POS[k][topic]}
+ }
+ return"";
+}
+const FR_BREED=/\b(?:child of|children of|offspring of|hybrid|a mix of|mixture of|cross between|blend of|combine|combined|merge|merged|fusion of|raised by)\b/;
+const FR_CLASH=/\b(?:agree|disagree|versus|vs|differ|clash|argue with|respond to|reply to|say to|say about|think of|thinks of|think about|thinks about|criticis\w+|critique\w*|object to|answer|make of)\b/;
+const FR_SINGLE=/\b(?:what|how) (?:would|might|could) |\bwhat (?:does|did|do) \S+ (?:say|think|believe|argue) (?:about|of|on)\b|\bhow (?:does|did|do) \S+ (?:see|handle|approach|view|deal with|treat|respond to|think about)\b|\b(?:view|views|take|thoughts|position|stance|advice|approach|answer) (?:on|to|about|for)\b/;
+function parseFrame(f){
+ const t=findThinkers(f);
+ if(!t.ids.length)return null;
+ const topic=topicOf(t.rest),self=/\b(?:i|my|me|myself|mine)\b/.test(f.replace(/\b(?:tell|show|teach|give|let|ask) me\b/g," "));
+ const tail=(/\b(?:about|on|with|when|if|over|regarding)\s+(.+)$/.exec(t.rest)||[])[1]||"";
+ if(t.ids.length>=2){
+  if(FR_BREED.test(f))return{rel:"breed",ids:t.ids.slice(0,2),topic:topic,tail:tail};
+  if(FR_CLASH.test(f)||(!self&&(topic||/\bon\b/.test(f))))return{rel:"clash",ids:t.ids.slice(0,2),topic:topic,tail:tail,said:/\bsay (?:to|about)|\bthink (?:of|about)|\bmake of|\brespond to|\breply to|\banswer\b/.test(f)};
+  return null;
+ }
+ const id=t.ids[0];
+ if(FR_SINGLE.test(f)||(new RegExp("^"+ALIAS[id].map(a=>a.replace(/ /g,"\\s+")).join("|")+"(?: s)? on \\S").test(f))){
+  if(topic||self||(tail&&/\b(?:my|me|i|our|we)\b/.test(tail)))return{rel:"apply",ids:[id],topic:topic,tail:tail};
+ }
+ return null;
+}
+function applyReply(fr,rng){
+ const id=fr.ids[0],A=POS[id];linTouch([id]);
+ S.lastPhil={id:"app:"+id,m:["If you'd like to see him against another thinker, name one and I'll set them side by side."],q:[A.ask]};
+ if(fr.topic&&A[fr.topic])return A.n+" on "+CTN[fr.topic]+": "+A[fr.topic]+" "+(A.ask?"The question "+A.n+" would press on you is this: "+A.ask:"");
+ return "I won't invent a quotation from "+A.n+" about your particular case, but I can give you the starting point and the question "+A.n+" would press. The starting point: "+A.g+" The question: "+A.ask;
+}
+function clashReply(fr,rng){
+ const pre=fr.said?"I won't put words in their mouths, but the disagreement is real and has a clear shape. ":"";
+ return pre+compareReply({a:fr.ids[0],b:fr.ids[1],on:fr.topic?CTN[fr.topic]:null},rng);
+}
+function breedReply(fr,rng){
+ const A=POS[fr.ids[0]],B=POS[fr.ids[1]];linTouch(fr.ids);
+ const t=fr.topic&&A[fr.topic]&&B[fr.topic]?fr.topic:null;
+ const key=fr.ids.slice().sort().join("|");
+ let s="This is my own construction, not something either of them said. A mind raised on "+A.n+" and then "+B.n+" would start from this: "+(t?A[t]:A.g)+" Then it would be pressed by "+B.n+": "+(t?B[t]:B.g)+" ";
+ s+=PAIRS[key]?"The strain between them is the interesting part: "+PAIRS[key]+" ":"";
+ s+="It would keep asking two questions at once: "+A.ask+" and "+B.ask;
+ S.lastPhil={id:"brd:"+key,m:["The place where such a mind would struggle is exactly where the two disagree, and that is worth thinking about for yourself."],q:[A.ask]};
+ return s;
 }
 
 /* ============================== READING BETTER (v9) ==============================
@@ -3771,7 +3885,7 @@ function voice(kind,t,user,rng,extra){
    respond(text) decides what a message IS (safety? an act? a question about philosophy, about Sage, about Wendell's
    ideas? a feeling?) and builds one reply. Order matters: safety first, always; then the small social acts; then
    questions; then feelings; and an honest "I'm not sure" last. State lives only in this sitting. */
-const S={watch:false,lastPhil:null,mDone:new Set(),lastKind:null,lastCat:null,name:null,turns:0,hints:0,lastText:"",def:null,slowAsked:false,arcAt:-9,people:[],facts:[],stances:[],threads:{},turnPerson:null,turnVia:null,pqAt:-9,recallAt:-9,ambig:null,ambigAt:-9,dvAt:-99,dvSelf:false,longAt:-9,humAt:-9,clarAt:-9,lastArg:null,argAt:-9,argHints:0};
+const S={watch:false,lastPhil:null,mDone:new Set(),lastKind:null,lastCat:null,name:null,turns:0,hints:0,lastText:"",def:null,slowAsked:false,arcAt:-9,people:[],facts:[],stances:[],threads:{},turnPerson:null,turnVia:null,pqAt:-9,recallAt:-9,ambig:null,ambigAt:-9,lin:{},linUsed:{},dvAt:-99,dvSelf:false,longAt:-9,humAt:-9,clarAt:-9,lastArg:null,argAt:-9,argHints:0};
 const FRESH={};
 function fresh(key,arr,rng){
  if(!arr||!arr.length)return "";
@@ -3818,6 +3932,7 @@ function philAnswer(e,rng){
   return s;
  }
  let s=fresh("kb:"+e.id,e.a,rng);
+ {const pid=thinkerKey(e.id);if(pid)linTouch([pid]);const tk=KBTOPIC[e.id];if(tk)s+=lineLine(tk,pid,rng)}
  s+=askBack(e,rng);
  if(e.m&&!e.lore&&S.hints<2){s+=" (Ask me for the objections, if you'd like the other side.)";S.hints++}
  return s;
@@ -3848,6 +3963,7 @@ function conFind(term){
 function conAnswer(c,rng){
  const idx=c.v.map((_,i)=>i);
  for(let i=idx.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const x=idx[i];idx[i]=idx[j];idx[j]=x}
+ {const pn=linNames();if(pn.length){const hit=idx.filter(i=>pn.some(p=>c.v[i][0].toLowerCase().indexOf(p)>=0)).slice(0,2);if(hit.length){const r2=idx.filter(i=>hit.indexOf(i)<0);idx.splice(0,idx.length,...hit,...r2)}}}
  const use=idx.slice(0,3).sort((a,b)=>a-b),rest=idx.slice(3).sort((a,b)=>a-b);
  const fmt=i=>c.v[i][0]+" "+c.v[i][1];
  S.def=null;
@@ -3953,6 +4069,7 @@ function respond(raw,rng){
   return done("phil","I hold the outline of what "+who+" thought, not a view on every question, and I won't invent one. What I can say is this: "+first+" If you tell me the situation you have in mind, I can set it against how "+(who==="that tradition"?"they":"they")+" approached the world.");
  }
  {const cp=compareParse(f);if(cp&&(resolveThinker(cp.a)||resolveThinker(cp.b)))return done("compare",compareReply(cp,rng))}
+ {const fr=parseFrame(f);if(fr)return done(fr.rel==="breed"?"cross":fr.rel==="clash"?"compare":"apply",fr.rel==="breed"?breedReply(fr,rng):fr.rel==="clash"?clashReply(fr,rng):applyReply(fr,rng))}
  if(TEQ.test(f))return done("experiment",teReply(rng));
  if(ARGSTEEL.test(f)||ARGOPP.test(f)||ARGASK.test(f)){
   const mode=ARGSTEEL.test(f)?"steel":ARGOPP.test(f)?"oppose":"analyse";
@@ -4144,7 +4261,7 @@ function offerHeart(text){
  const r=respond(text);
  if(r)deliver(r);
 }
-window.__sage={respond:respond,S:S,TR:TR,trend:trend,reset:function(){S.watch=false;S.lastPhil=null;S.mDone=new Set();S.lastKind=null;S.lastCat=null;S.name=null;S.turns=0;S.hints=0;S.def=null;S.slowAsked=false;S.arcAt=-9;S.people=[];S.facts=[];S.stances=[];S.threads={};S.turnPerson=null;S.turnVia=null;S.pqAt=-9;S.recallAt=-9;S.ambig=null;S.ambigAt=-9;S.dvAt=-99;S.dvSelf=false;S.longAt=-9;S.humAt=-9;S.clarAt=-9;S.lastArg=null;S.argAt=-9;S.argHints=0;TR.length=0;HISTORY.length=0;for(const k in FRESH)delete FRESH[k]},norm:norm,seed:function(x){return mulberry32(x)}};
+window.__sage={respond:respond,S:S,TR:TR,trend:trend,reset:function(){S.watch=false;S.lastPhil=null;S.mDone=new Set();S.lastKind=null;S.lastCat=null;S.name=null;S.turns=0;S.hints=0;S.def=null;S.slowAsked=false;S.arcAt=-9;S.people=[];S.facts=[];S.stances=[];S.threads={};S.turnPerson=null;S.turnVia=null;S.pqAt=-9;S.recallAt=-9;S.ambig=null;S.ambigAt=-9;S.lin={};S.linUsed={};S.dvAt=-99;S.dvSelf=false;S.longAt=-9;S.humAt=-9;S.clarAt=-9;S.lastArg=null;S.argAt=-9;S.argHints=0;TR.length=0;HISTORY.length=0;for(const k in FRESH)delete FRESH[k]},norm:norm,seed:function(x){return mulberry32(x)}};
 
 /* Copy chat: the only way anything leaves this window, and only when you press it. */
 function copyChat(){
@@ -4201,7 +4318,7 @@ const fmtDate=t=>{const d=new Date(t),hm=" "+pad(d.getHours())+":"+pad(d.getMinu
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){try{window.tvosStorageFull&&window.tvosStorageFull(e)}catch(_){}return false}}};
 const fmtUp=s=>{s=Math.max(0,Math.round(s));const d=Math.floor(s/86400),hr=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sc=s%60;if(d)return d+" d "+hr+" h";if(hr)return hr+" h "+m+" min";if(m)return m+" min "+sc+" s";return sc+" s"};
-const OS={apps:{},wins:[],z:10,bus:{},boot:performance.now(),ver:"1.0 build 1129-0644"};
+const OS={apps:{},wins:[],z:10,bus:{},boot:performance.now(),ver:"1.0 build 1129-0702"};
 OS.on=(ev,f)=>{(OS.bus[ev]=OS.bus[ev]||[]).push(f);return f};
 OS.off=(ev,f)=>{OS.bus[ev]=(OS.bus[ev]||[]).filter(x=>x!==f)};
 /* reboot that always fetches the newest copy of this page (like Ctrl+Shift+R), then reloads */
