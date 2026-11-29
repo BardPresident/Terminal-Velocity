@@ -4608,7 +4608,7 @@ const fmtDate=t=>{const d=new Date(t),hm=" "+pad(d.getHours())+":"+pad(d.getMinu
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){try{window.tvosStorageFull&&window.tvosStorageFull(e)}catch(_){}return false}}};
 const fmtUp=s=>{s=Math.max(0,Math.round(s));const d=Math.floor(s/86400),hr=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sc=s%60;if(d)return d+" d "+hr+" h";if(hr)return hr+" h "+m+" min";if(m)return m+" min "+sc+" s";return sc+" s"};
-const OS={apps:{},wins:[],z:10,bus:{},boot:performance.now(),ver:"1.0 build 1129-0838"};
+const OS={apps:{},wins:[],z:10,bus:{},boot:performance.now(),ver:"1.0 build 1129-0849"};
 OS.on=(ev,f)=>{(OS.bus[ev]=OS.bus[ev]||[]).push(f);return f};
 OS.off=(ev,f)=>{OS.bus[ev]=(OS.bus[ev]||[]).filter(x=>x!==f)};
 /* reboot that always fetches the newest copy of this page (like Ctrl+Shift+R), then reloads */
@@ -11810,7 +11810,7 @@ const CT={
   CT.meta=[];CT.packs=[];CT.dups=[];const seen=Object.create(null);
   for(const p of all){const off=CT.S.off.indexOf(p.id)>=0;CT.packs.push({id:p.id,name:p.name,from:p.from,file:p.file||"",listed:!!p.listed,gone:!!p.gone,probed:p.probed||0,order:p.order||0,more:p.more||[],h:p.h,added:p.added,checked:p.checked||0,n:p.games.length,size:p.size||0,len:p.len||0,off,ids:p.games.map(g=>g.id)});
    if(off)continue;
-   for(const g of p.games){if(seen[g.id]){CT.dups.push({id:g.id,name:g.meta.name,pack:p.name,first:seen[g.id]});continue}seen[g.id]=p.name;CT.meta.push(Object.assign({},g.meta,{id:g.id,packId:p.id,size:g.size||0}))}}},
+   for(const g of p.games){if(seen[g.id]){CT.dups.push({id:g.id,name:g.meta.name,pack:p.name,first:seen[g.id]});continue}seen[g.id]=p.name;CT.meta.push(Object.assign({},g.meta,{id:g.id,packId:p.id,size:g.size||0}))}}CT.meta.sort(CT.byName)},
  clean(m,id){const s=(v,n)=>String(v==null?"":v).slice(0,n);return{name:s(m.name,60)||id,sub:s(m.sub,80),desc:s(m.desc,400),status:s(m.status,24),color:/^#[0-9a-f]{6}$/i.test(m.color||"")?m.color:"#8a94a6",glyph:/^[MmLlHhVvCcSsQqTtAaZz0-9 .,\-eE]{1,700}$/.test(m.glyph||"")?m.glyph:"M5 3h14v14l-3 4H8l-3-4z M9 3v4h6V3",tags:Array.isArray(m.tags)?m.tags.slice(0,3).map(t=>s(t,20)):[]}},
  parse(text,fallbackId){const d=new DOMParser().parseFromString(text,"text/html"),gs=[];
   d.querySelectorAll("script.cartsrc").forEach(el=>{let m;try{m=JSON.parse(el.getAttribute("data-meta"))}catch(e){return}if(!m||typeof m!=="object")return;const id=String(m.id||"").replace(/[^a-z0-9_-]/gi,"").slice(0,40);if(!id||id==="__proto__"||id==="constructor"||id==="prototype")return;
@@ -11895,7 +11895,8 @@ const CT={
  async rmPack(id){try{await CT.tx("readwrite",s=>s.delete(id))}catch(e){}const pk=CT.packs.find(q=>q.id===id),gone=pk?pk.ids:[];CT.S.inst=CT.S.inst.filter(x=>gone.indexOf(x)<0);CT.S.off=CT.S.off.filter(x=>x!==id);CT.save();await CT.reindex()},
  async src(g){const p=await CT.tx("readonly",s=>s.get(g.packId));const x=p&&p.games.find(q=>q.id===g.id);return x?x.src:null},
  hostOf(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}},
- all(){return CT.meta.map(g=>Object.assign({kind:"own"},g)).concat(CT.S.urls.map(u=>({id:u.id,name:u.name,sub:"Online cartridge",kind:"url",url:u.url,color:"#4a5568",glyph:"M12 3a9 9 0 100 18 9 9 0 000-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18",desc:"A game from "+CT.hostOf(u.url)+". It needs an internet connection.",tags:["Online"]})))},
+ byName(x,y){const p=String(x.name||"").toLowerCase(),q=String(y.name||"").toLowerCase();return p<q?-1:p>q?1:0},
+ all(){return CT.meta.map(g=>Object.assign({kind:"own"},g)).concat(CT.S.urls.map(u=>({id:u.id,name:u.name,sub:"Online cartridge",kind:"url",url:u.url,color:"#4a5568",glyph:"M12 3a9 9 0 100 18 9 9 0 000-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18",desc:"A game from "+CT.hostOf(u.url)+". It needs an internet connection.",tags:["Online"]}))).sort(CT.byName)},
  find(id){return CT.all().find(g=>g.id===id)},
  isIn:id=>CT.S.inst.indexOf(id)>=0,
  inject(src,sc){let m=/<head(?=[\s>])[^>]*>/i.exec(src)||/<html(?=[\s>])[^>]*>/i.exec(src)||/<!doctype[^>]*>/i.exec(src);if(!m)return sc+src;const i=m.index+m[0].length;return src.slice(0,i)+sc+src.slice(i)},
