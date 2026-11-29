@@ -1068,11 +1068,17 @@ Sage (person icon, Everyday)
   - He can hold several thinkers at once. "What would Nietzsche say about
     Kant's duty?", "Stoicism and Epicurus on grief" or "how would
     Confucius approach my job?" are read as who, what and how, and
-    answered from a stance written for each thinker. The thinkers who keep
+    answered from a stance written for each thinker (about 70 of the thinkers
+    and traditions he knows can be mixed this way). The thinkers who keep
     coming up in a sitting quietly shape what he reaches for later, and
     now and then he brings in a voice that has not been in the room. Ask
     for "the child of Kant and Nietzsche" and he builds a cross, labelled
     as his own construction and never as a quotation.
+  - He follows short follow-ups. After "Kant on lying", "and Mill?" means
+    Mill on lying, "what about death?" means Kant on death, "what would he
+    say about happiness?" means Kant again, and "does that change if it's a
+    stranger?" is put to the thinker's own test. They hold for a few turns
+    and are dropped when the conversation moves to something else.
   - He remembers this sitting, and only this sitting. People you mention,
     what you told him about them, and what you said you believe are held
     in your own words. He can bring them back, tell you what he holds
