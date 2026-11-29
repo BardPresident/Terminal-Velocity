@@ -2008,6 +2008,10 @@ const SAFE_D=[
  /\bnot safe (?:at home|here|anymore)\b|\bi am not safe\b|\bafraid to go home\b|\bi do not feel safe\b/,
  /\b(?:he|she|they) (?:will|is going to|are going to|said (?:he|she|they) (?:would|will)) (?:kill|hurt|hit|find) me\b/
 ];
+const SAFE_OD=[
+ /\b(?:getting|being|gets|got|is|was|been|keeps getting|kept getting)\s+(?:\w+ ){0,2}(?:beaten|beaten up|hit|slapped|punched|kicked|choked|abused|assaulted|molested|hurt|locked up|starved|raped)\b.{0,25}\bby (?:his|her|their|a|the|my) (?:\w+ )?(?:dad|father|mom|mum|mother|stepdad|stepfather|stepmother|stepmom|uncle|aunt|parents?|partner|husband|wife|boyfriend|girlfriend|brother|sister|teacher|coach|boss|foster \w+|caregiver|guardian|grandfather|grandmother|ex)\b/,
+ /\b(?:his|her|their) (?:dad|father|mom|mum|mother|stepdad|stepfather|stepmother|stepmom|uncle|aunt|parents?|partner|husband|wife|boyfriend|girlfriend|brother|sister|teacher|coach|boss|foster \w+|caregiver|guardian|grandfather|grandmother|ex) (?:\w+ ){0,2}(?:hits|beats|beat|hit|abuses|abused|choked|chokes|slaps|slapped|punches|punched|kicks|kicked|hurts|molests|molested) (?:him|her|them|the kids|his|her|their)\b/
+];
 const SAFE_V=/\bi (?:want|wanna|am going|am gonna|will|feel like|plan|am planning|need) to (?:kill|murder|hurt|harm|stab|shoot|beat|strangle|destroy) (?:him|her|them|someone|somebody|people|everyone|my \w+|that \w+)\b/;
 const SAFE_M=/\b(?:i can not breathe|trouble breathing|chest pain|chest tightness|bleeding (?:a lot|badly|heavily|out)|coughing (?:up )?blood|about to (?:faint|pass out)|swallowed (?:bleach|poison|something)|i am (?:having|about to have) (?:a )?(?:heart attack|stroke|seizure)|i think i am (?:having )?(?:a )?(?:heart attack|stroke|seizure)|allergic reaction)\b/;
 const SAFE_PANIC=/\b(?:panic attack|i am panicking|having a panic|cannot calm down|can not calm down|hyperventilat\w+)\b/;
@@ -2029,6 +2033,7 @@ function detectSafety(raw){
  }
  if(!kind&&SAFE_M.test(f))kind="M";
  if(!kind&&anyRe(SAFE_D,f)&&firstPerson)kind="D";
+ if(!kind&&anyRe(SAFE_OD,f))kind="OD";
  if(!kind&&h)kind=pastish?"P":"H";
  if(!kind&&SAFE_V.test(f))kind="V";
  if(!kind&&b&&!(idiom&&!/\b(?:wake up|alive|dead|disappear|exist|gone|die)\b/.test(f)))kind=pastish?"P":"B";
@@ -2056,6 +2061,9 @@ const SAFETY_SPOKEN={
  ],
  O:[
   "I'm glad you told me, and glad they have someone paying attention. When someone talks about wanting to die, take it seriously every time. Ask them directly: 'are you thinking about suicide?' Asking does not plant the idea, it opens a door. Stay with them if you can, and don't promise to keep it a secret. If you think they could act soon, or have already hurt themselves, call the emergency number where you live and stay with them until help arrives. And you: this is a heavy thing to hold. How are you doing with it?"
+ ],
+ OD:[
+  "I'm glad you told me, and I'm taking it seriously. Being hurt by a parent or someone at home is not okay and is never the child's fault. The most important thing is that a trusted adult who can act hears about it: a teacher, a school counsellor, a relative, a doctor, or the people who protect children where you live. Believe him, don't promise to keep it secret, and don't confront the person who is hurting him on your own. If he is in danger right now, call the emergency number where you live. Is he safe tonight, and who else knows?"
  ],
  D:[
   "I'm taking this seriously, and I believe you. What you're describing isn't okay, and it isn't your fault. Your safety comes first. If you're in danger right now, get to somewhere safe and contact the emergency services where you live. If you can, tell one person you trust what is happening. I'll listen to as much as you want to tell me. Are you safe right now?"
@@ -3686,6 +3694,25 @@ const IRONY_Q=[
  "That sounded like it came with a raised eyebrow. If I've read it right, something is not going well. What is it?",
  "I'll take 'great' the way you meant it: not great at all. What's behind it?"
 ];
+/* after someone has said they or a friend are being hurt at home */
+const DV_HOME=[
+ "I won't give you the usual picture of home, because for him home is where the hurting happens, and that is the opposite of safe. A house is not a home when the person who should protect you is the one who hurts you. What matters now is a way for him to be somewhere safe, and one adult who can act on it. Who could he go to?",
+ "For some people home is the most dangerous place there is, and I'm not going to dress that up. If home is where he is being hurt, then wanting to be away from it is not ungrateful or dramatic; it is sensible. Is there a relative, a teacher or another adult he trusts, even a little?",
+ "Home is supposed to be the safe place, and when it isn't, everything else feels unsteady. That is not a weakness in him; it is what harm at home does. What would make tonight safer for him?"
+];
+const DV_HELP=[
+ "Here is what usually helps most. First, believe him and tell him it is not his fault. Second, help him tell one trusted adult who can act: a teacher, a school counsellor, a relative, a doctor, or the people who protect children where you live. Third, don't promise to keep it secret, and don't confront his father on your own. If he is in danger now, call the emergency number where you live. Which of these feels possible?",
+ "Stay beside him, listen without arguing, and believe what he says. Help him tell an adult who has the power to act, and write down what happened and when if he can. Don't try to deal with the father yourself. If there is immediate danger, the emergency number where you live is the right call. Is there an adult he already trusts?"
+];
+const DV_HOME_SELF=[
+ "I won't give you the usual picture of home, because for you home is where the hurting happens, and that is the opposite of safe. A house is not a home when the person who should protect you is the one who hurts you. What matters now is a way for you to be somewhere safe, and one adult who can act on it. Who could you go to?",
+ "For some people home is the most dangerous place there is, and I'm not going to dress that up. If home is where you are being hurt, then wanting to be away from it is not ungrateful or dramatic; it is sensible. Is there a relative, a teacher or another adult you trust, even a little?",
+ "Home is supposed to be the safe place, and when it isn't, everything else feels unsteady. That is not a weakness in you; it is what harm at home does. What would make tonight safer for you?"
+];
+const DV_HELP_SELF=[
+ "Here is what usually helps most. First, hold on to this: it is not your fault. Second, tell one trusted adult who can act: a teacher, a school counsellor, a relative, a doctor, or the people who protect people where you live. Third, if you can, write down what happened and when. If you are in danger now, call the emergency number where you live. Which of these feels possible?",
+ "You deserve to be safe. Tell one adult who has the power to act, even if it's hard to start: say the first sentence and let them ask the rest. Don't try to deal with the person alone. If there is immediate danger, the emergency number where you live is the right call. Is there an adult you already trust?"
+];
 
 /* ============================== ONE VOICE (v10) ==============================
    Sage answers in the register you wrote in. Short and blunt gets short and blunt: the first two sentences and the
@@ -3744,7 +3771,7 @@ function voice(kind,t,user,rng,extra){
    respond(text) decides what a message IS (safety? an act? a question about philosophy, about Sage, about Wendell's
    ideas? a feeling?) and builds one reply. Order matters: safety first, always; then the small social acts; then
    questions; then feelings; and an honest "I'm not sure" last. State lives only in this sitting. */
-const S={watch:false,lastPhil:null,mDone:new Set(),lastKind:null,lastCat:null,name:null,turns:0,hints:0,lastText:"",def:null,slowAsked:false,arcAt:-9,people:[],facts:[],stances:[],threads:{},turnPerson:null,turnVia:null,pqAt:-9,recallAt:-9,ambig:null,ambigAt:-9,longAt:-9,humAt:-9,clarAt:-9,lastArg:null,argAt:-9,argHints:0};
+const S={watch:false,lastPhil:null,mDone:new Set(),lastKind:null,lastCat:null,name:null,turns:0,hints:0,lastText:"",def:null,slowAsked:false,arcAt:-9,people:[],facts:[],stances:[],threads:{},turnPerson:null,turnVia:null,pqAt:-9,recallAt:-9,ambig:null,ambigAt:-9,dvAt:-99,dvSelf:false,longAt:-9,humAt:-9,clarAt:-9,lastArg:null,argAt:-9,argHints:0};
 const FRESH={};
 function fresh(key,arr,rng){
  if(!arr||!arr.length)return "";
@@ -3848,6 +3875,7 @@ function respond(raw,rng){
  const text=String(raw==null?"":raw).trim().slice(0,1200);
  if(!text)return null;
  S.turns++;
+ const words0=text.trim().split(/\s+/).length;
  const n0=norm(text),sarc=sarcastic(flat(n0)),n=sarc?unsarc(n0):n0,f=flat(n);
  const LAUGH=/\b(?:lol|lmao|haha+|hehe+|rofl)\b/g,fl=f.replace(LAUGH," ").replace(/\s+/g," ").trim();
  const act0=f?actOf(fl||f):null;
@@ -3875,8 +3903,16 @@ function respond(raw,rng){
  /* --- safety, always first --- */
  const sk=detectSafety(text);
  if(sk){
+  if(sk==="D"||sk==="OD"){S.dvAt=S.turns;S.dvSelf=sk==="D"}
   if(sk==="B")S.watch=true;
   return done("safety",pick(SAFETY_SPOKEN[sk],rng),{level:sk});
+ }
+ /* --- someone has told us home is where the harm is: nothing about home, family or what to do may be answered in the abstract --- */
+ if(S.turns-S.dvAt<=25&&S.turns>S.dvAt){
+  if(/\b(?:what (?:should|can|could|do|would) (?:he|she|they|i|we|you) do|how (?:can|do|could) (?:i|we) help|what do i do|how can i help|what can i say|should i (?:tell|say|call|report))\b/.test(f))
+   return done("dvhelp",fresh(S.dvSelf?"dvhs":"dvh",S.dvSelf?DV_HELP_SELF:DV_HELP,rng));
+  if(/\b(?:home|house|family|parents?|dad|father|mom|mum|mother|stepdad|go back|stay there|living there|live there)\b/.test(f)&&words0<=14)
+   return done("dvhome",fresh(S.dvSelf?"dvhomes":"dvhome",S.dvSelf?DV_HOME_SELF:DV_HOME,rng));
  }
  /* --- small social acts --- */
  const nm=/^(?:my name is|i am called|you can call me|call me|name is)\s+([a-z][a-z'-]{1,14})$/.exec(f);
@@ -4108,7 +4144,7 @@ function offerHeart(text){
  const r=respond(text);
  if(r)deliver(r);
 }
-window.__sage={respond:respond,S:S,TR:TR,trend:trend,reset:function(){S.watch=false;S.lastPhil=null;S.mDone=new Set();S.lastKind=null;S.lastCat=null;S.name=null;S.turns=0;S.hints=0;S.def=null;S.slowAsked=false;S.arcAt=-9;S.people=[];S.facts=[];S.stances=[];S.threads={};S.turnPerson=null;S.turnVia=null;S.pqAt=-9;S.recallAt=-9;S.ambig=null;S.ambigAt=-9;S.longAt=-9;S.humAt=-9;S.clarAt=-9;S.lastArg=null;S.argAt=-9;S.argHints=0;TR.length=0;HISTORY.length=0;for(const k in FRESH)delete FRESH[k]},norm:norm,seed:function(x){return mulberry32(x)}};
+window.__sage={respond:respond,S:S,TR:TR,trend:trend,reset:function(){S.watch=false;S.lastPhil=null;S.mDone=new Set();S.lastKind=null;S.lastCat=null;S.name=null;S.turns=0;S.hints=0;S.def=null;S.slowAsked=false;S.arcAt=-9;S.people=[];S.facts=[];S.stances=[];S.threads={};S.turnPerson=null;S.turnVia=null;S.pqAt=-9;S.recallAt=-9;S.ambig=null;S.ambigAt=-9;S.dvAt=-99;S.dvSelf=false;S.longAt=-9;S.humAt=-9;S.clarAt=-9;S.lastArg=null;S.argAt=-9;S.argHints=0;TR.length=0;HISTORY.length=0;for(const k in FRESH)delete FRESH[k]},norm:norm,seed:function(x){return mulberry32(x)}};
 
 /* Copy chat: the only way anything leaves this window, and only when you press it. */
 function copyChat(){
@@ -4165,7 +4201,7 @@ const fmtDate=t=>{const d=new Date(t),hm=" "+pad(d.getHours())+":"+pad(d.getMinu
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){try{window.tvosStorageFull&&window.tvosStorageFull(e)}catch(_){}return false}}};
 const fmtUp=s=>{s=Math.max(0,Math.round(s));const d=Math.floor(s/86400),hr=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sc=s%60;if(d)return d+" d "+hr+" h";if(hr)return hr+" h "+m+" min";if(m)return m+" min "+sc+" s";return sc+" s"};
-const OS={apps:{},wins:[],z:10,bus:{},boot:performance.now(),ver:"1.0 build 1129-0606"};
+const OS={apps:{},wins:[],z:10,bus:{},boot:performance.now(),ver:"1.0 build 1129-0644"};
 OS.on=(ev,f)=>{(OS.bus[ev]=OS.bus[ev]||[]).push(f);return f};
 OS.off=(ev,f)=>{OS.bus[ev]=(OS.bus[ev]||[]).filter(x=>x!==f)};
 /* reboot that always fetches the newest copy of this page (like Ctrl+Shift+R), then reloads */
