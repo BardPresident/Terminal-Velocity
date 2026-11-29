@@ -1055,12 +1055,23 @@ Sage (person icon, Everyday)
     part of life it touches (work, family, a partner, money, health, a pet),
     and echoes back your own words before he answers.
   - "What is X?" is a definition, not a feeling. A concept library of about
-    60 ideas (hate, sorrow, liberation, signs, hope, courage, trust, power,
+    110 ideas (hate, sorrow, liberation, signs, hope, courage, trust, power,
     art, language, what a human being is...) answers by joining three
     named voices, then the live disagreement between them, then a question
     back. "Tell me more" brings the other voices. For an idea he does not
     know he does not bluff: he runs the Socratic test (give me a clear case,
     and something that only looks like it), then tests your answer.
+  - He remembers what you said, for this sitting only. People you mention
+    ("my sister Anna") are kept with who they are, and "she" or "he" is
+    worked out from them (he says so the first time). He keeps what you
+    told him in your own words and can bring it back later ("Earlier you
+    told me that your mum is sick..."), answers "what have I told you?" or
+    "what did I say about my mum?", repeats or shortens his last reply
+    ("say that again", "simpler"), and handles "what would he say about it?"
+    after a thinker without making anything up. If you state a belief and
+    later state the opposite, he sets the two sentences side by side and asks
+    which you would stand behind. At goodbye he mentions anything you raised
+    that he never came back to, and says he will not remember it.
   - He traces your mood across the conversation. Each feeling is placed on
     three axes (low to high, calm to agitated, stuck to moving) and the
     trajectory decides his reply: he can say that something has lifted, that
@@ -1070,10 +1081,44 @@ Sage (person icon, Everyday)
     once, plainly, whether you are having thoughts of hurting yourself.
     Ask "how have I been?" and he recaps the arc. All of it lives in memory
     for this sitting only.
+  - He can take an argument apart. Say "I think X because Y" and he finds
+    the conclusion and the reason, says what kind of reason it is (results,
+    duty, character, nature, authority, gut feeling, a definition), gives
+    what its best friends and best critics say, and gently names a few
+    classic slips (everyone-does-it, slippery slope, false either/or, one
+    case to all, going in a circle). He offers this unprompted at most once
+    every few turns, never when you are describing a feeling. Say "steelman
+    my argument" for the strongest version, or "argue against me" for the
+    strongest case against. He never says whether you are right.
+  - "Compare Kant and Mill", "Stoicism vs Epicureanism", "difference between
+    Plato and Aristotle on happiness" set two of eighteen thinkers side by
+    side. For a thinker he does not hold he says so. "Give me a thought
+    experiment" offers one of nine (experience machine, veil of ignorance,
+    Gyges' ring, teleporter, Mary's room, the drowning child, the prisoner's
+    dilemma, eternal recurrence, the heap); "tell me more" gives the
+    philosophy behind it.
+  - He reads more carefully. Sarcasm ("oh great, another Monday", "I'm so
+    thrilled to be working all weekend") is taken as the opposite of its
+    words. A "what if" or "if I quit, would I regret it?" is treated as
+    something imagined, not as news, and he answers it as a decision or a
+    fear. When a guess would be easy to get wrong he asks: which "she" you
+    mean when two people are in play, which of two feelings is louder when
+    you say "happy but terrified", and what "it's complicated" is about.
+  - He answers in the register you wrote in. A short, blunt message gets a
+    short reply: the first two sentences and the question. A long, careful
+    one is acknowledged as long. A light, joking one may get a small
+    philosophical joke back, never when the mood is heavy and never more
+    than once in a while. He will not open two replies in a row in the same
+    words. Safety replies, recaps, memory answers and clarifying questions
+    are never trimmed or joked with.
   - The Copy chat button (top right) copies the conversation to your
     clipboard so you can paste it to Claude when he gets something wrong;
     nothing is sent anywhere unless you press it.
-  - He knows about 60 thinkers and questions (Stoics, Taoism, Buddhism,
+  - He knows about 100 thinkers, traditions and questions, including Mencius,
+    Xunzi, Mozi, Nagarjuna, Advaita Vedanta, Jainism, Zen, Ubuntu, Aquinas,
+    Machiavelli, Locke, Rousseau, Wollstonecraft, Beauvoir, Foucault, Heidegger,
+    Al-Ghazali, Avicenna, Averroes, Maimonides, Ibn Khaldun and more. The
+    first group, as it was (Stoics, Taoism, Buddhism,
     Epicurus, Socrates, Plato, Aristotle, Kant, Hume, Descartes, Nietzsche,
     Sartre, Camus, Spinoza, Leibniz, Hegel, Marx, Arendt, Confucius, the
     trolley problem, the ship of Theseus, the Chinese Room, free will, the
@@ -1102,14 +1147,19 @@ Sage (person icon, Everyday)
     all; the crisis replies now say "the emergency number where you live"
     without naming any number or service. If you prefer the old wording, the
     SAFETY_SPOKEN lists in sage.html are the only place to edit.
+  - Adding to what he knows is plain text: the file sage-src/library.txt
+    holds every newer thinker and concept in a simple format (a '@thinker'
+    or '@concept' line, then lines for what he says, the objections, and a
+    question back). The build script turns it into code, so adding an entry
+    needs no programming.
   - Nothing is saved. Closing the window ends the conversation, on
     purpose: Sage does not carry a sitting over to the next one.
   - On a phone the Send button sits on the left so Sophia, who walks the
     bottom-right corner, never covers it. Enter also sends.
   - Sage runs in a sealed frame: no storage, no network, no access to
-    your files or the rest of the OS. About 260 KB of the OS file.
+    your files or the rest of the OS. About 395 KB of the OS file.
   - Testing: sage-test.js (delivered beside this file) is a regression
-    suite of about 285 cases, including 40 safety cases that must
+    suite of about 350 cases, including 40 safety cases that must
     flag and 15 that must not, mood sequences and the concept library. Run it with Node and Playwright:
         node sage-test.js path/to/sage.html
     It exercises the standalone page, which the OS embeds as text; to extract
