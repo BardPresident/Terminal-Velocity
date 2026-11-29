@@ -1044,7 +1044,7 @@ Sage (person icon, Everyday)
   Sage: The Sovereign Twin, a philosopher you can talk to. He is not an AI
   model: a hand-built reader of what you write and a large bank of replies
   written by people, so he works completely offline and nothing you type
-  ever leaves the window. Version 4 is a much bigger mind than the first.
+  ever leaves the window. He is text only: there is no sound at all.
   - He reads sentences, not keywords. Contractions, slang, typos, stretched
     letters ("sooo tireddd") and emoji are cleaned up first; every clause is
     scored on its own; negation and contrast are understood ("I'm not sad,
@@ -1054,6 +1054,25 @@ Sage (person icon, Everyday)
     grief, fear, shame, guilt, joy, heartbreak, a wish for meaning), names the
     part of life it touches (work, family, a partner, money, health, a pet),
     and echoes back your own words before he answers.
+  - "What is X?" is a definition, not a feeling. A concept library of about
+    60 ideas (hate, sorrow, liberation, signs, hope, courage, trust, power,
+    art, language, what a human being is...) answers by joining three
+    named voices, then the live disagreement between them, then a question
+    back. "Tell me more" brings the other voices. For an idea he does not
+    know he does not bluff: he runs the Socratic test (give me a clear case,
+    and something that only looks like it), then tests your answer.
+  - He traces your mood across the conversation. Each feeling is placed on
+    three axes (low to high, calm to agitated, stuck to moving) and the
+    trajectory decides his reply: he can say that something has lifted, that
+    one feeling has given way to another, or that the weight is building,
+    and then he slows down and keeps his reply short. After five heavy turns
+    in a row that include loneliness, shame or a loss of meaning he asks
+    once, plainly, whether you are having thoughts of hurting yourself.
+    Ask "how have I been?" and he recaps the arc. All of it lives in memory
+    for this sitting only.
+  - The Copy chat button (top right) copies the conversation to your
+    clipboard so you can paste it to Claude when he gets something wrong;
+    nothing is sent anywhere unless you press it.
   - He knows about 60 thinkers and questions (Stoics, Taoism, Buddhism,
     Epicurus, Socrates, Plato, Aristotle, Kant, Hume, Descartes, Nietzsche,
     Sartre, Camus, Spinoza, Leibniz, Hegel, Marx, Arendt, Confucius, the
@@ -1085,14 +1104,13 @@ Sage (person icon, Everyday)
     SAFETY_SPOKEN lists in sage.html are the only place to edit.
   - Nothing is saved. Closing the window ends the conversation, on
     purpose: Sage does not carry a sitting over to the next one.
-  - The Ambience button turns on a soft background sound (off at start).
   - On a phone the Send button sits on the left so Sophia, who walks the
     bottom-right corner, never covers it. Enter also sends.
   - Sage runs in a sealed frame: no storage, no network, no access to
-    your files or the rest of the OS. About 200 KB of the OS file.
+    your files or the rest of the OS. About 260 KB of the OS file.
   - Testing: sage-test.js (delivered beside this file) is a regression
-    suite of about 250 sentences, including 40 safety cases that must
-    flag and 15 that must not. Run it with Node and Playwright:
+    suite of about 285 cases, including 40 safety cases that must
+    flag and 15 that must not, mood sequences and the concept library. Run it with Node and Playwright:
         node sage-test.js path/to/sage.html
     It exercises the standalone page, which the OS embeds as text; to extract
     it, copy the contents of the sagesrc script tag. Any time you edit Sage,
