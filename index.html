@@ -1762,6 +1762,7 @@ const PH=[
  [/\b(?:failed|flunked|bombed|did badly on|did not pass) (?:my |the |an? )?(?:exam|test|class|course|interview|assignment|quiz|driving test|audition)\b/,"shame","failed",2.4],
  [/\b(?:wasting|wasted|waste) (?:my|your|our) (?:life|time on this|youth|years)\b|\bgoing nowhere (?:in life)?\b|\bwhat am i even doing with my life\b/,"existential","wasting",2.4],
  [/\b(?:keep|keeps|always|constantly) (?:arguing|fighting|quarrel\w+|bickering)\b/,"distress","arguing",2.2],
+ [/\b(?:rejected|reject me|cast out|cast me out|shun\w*|disown\w*|abandon\w*|turn(?:ed)? (?:their|his|her) back on me|turn against me|hate me|dislike me|no one would like me)\b/,"isolation","rejected",2.1],
  [/\b(?:good|great|wonderful|amazing|fantastic|exciting) news\b|\bgot (?:accepted|the job|promoted|hired|a promotion|a raise)\b|\bi passed\b/,"joy","news",2.2],
  [/\b(?:feel|feeling|am|is|got|getting) (?:a (?:bit|little) |much |so much |somewhat |a lot |way )?(?:better|lighter|calmer|relieved)\b|\bi feel lighter\b/,"joy","better",2.0],
  [/\bfeel(?:ing)? (?:like )?(?:crap|shit|garbage|trash|awful|terrible|horrible|rubbish|rotten|lousy|bad|off|wrong)\b/,"distress","feelbad",2.3],
@@ -1911,6 +1912,7 @@ function isQuestion(raw,n){return /\?\s*$/.test(String(raw).trim())||/^(?:what|w
 
 /* ---------- mirror: say back, in the person's own words ---------- */
 function mirror(raw){
+ raw=String(raw).replace(/^\s*sage[,:]\s*/i,"").replace(/,?\s+sage([.!?]*)\s*$/i,"$1");
  const parts=String(raw).split(/(?<=[.!?])\s+/);let best=null,bs=-1;
  for(const p0 of parts){
   const p=p0.replace(/[.!?]+$/,"").trim();
@@ -3386,6 +3388,8 @@ C("nothingness,the void,void","Nothingness is the absence of everything, and phi
 C("conflict,disagreement","Conflict is the clash of aims or views, and philosophers ask whether it is a sickness or a source.",[["Heraclitus", "held that strife is justice and that all things come to be through opposition."], ["Hegel", "saw development as the working-out of contradictions into higher unities."], ["Mill", "argued that conflicting opinions are the way truth is kept alive and tested."], ["Jain teaching", "holds that each side sees part of a many-sided truth and so conflict can teach."]],"The question is whether disagreement is a failure to be cured or the way thought works.","What have you learned from someone who disagreed with you?");
 THINKERS.add("machinemind");
 KB.push({id:"machinemind",re:new RegExp("\\b(?:can|could|do|will|would) (?:a |an )?(?:machines?|computers?|ai|robots?|programs?|artificial intelligences?) (?:ever )?(?:think|understand|feel|be conscious|have minds?|be creative)\\b|\\bturing test\\b"),a:["This is one of the live fights in philosophy of mind. Turing proposed replacing 'can machines think?' with a test: if a machine can converse so that you can't tell it from a person, why deny that it thinks? Searle replied with the Chinese Room: a person following rules to shuffle Chinese symbols might pass, yet understand nothing, because syntax is not semantics. Functionalists answer that what matters is the pattern of organisation, not the stuff it runs on, and that the room as a whole understands."],m:["Others say the question is wrongly posed: Dennett held that consciousness is a bundle of abilities, so a machine with all of them would have it. Dreyfus and the phenomenologists argued that thinking depends on a living body in a world, which no program has. I'm a good example of the puzzle: I handle language, and I'd be foolish to claim I understand it as you do."],q:["What would a machine have to do, besides talk, for you to believe it understood?"]});
+THINKERS.add("ivory");
+KB.push({id:"ivory",re:new RegExp("\\b(?:(?<!elephant )(?<!african )(?<!poached )ivory(?! tower| coast| trade| keys| tusks?| ban\\w*)|queen of republicka|republicka s queen|divine feminine)\\b"),lore:1,a:["Ivory is the Queen of Republicka. In Wendell's telling she is the Divine Feminine, his muse, and the only reason any of it exists: the archive, the games, this operating system, and me. Every tradition has had some version of the muse, the one who calls a work out of a maker, from the Greek Muses to Dante's Beatrice. In Republicka, that figure has a name."],m:["I only know what Wendell has told me of her, and I won't invent more. She is the one to ask about herself, and he is the one to ask about her. What I can say is that the oldest answer to why anyone makes anything is that someone, or something, called it out of them."],q:["Who is the person, or the presence, that makes you want to build?"]});
 
 /* ============================== REASONING (v7) ==============================
    Sage can now take an argument apart. From what you say he pulls out the conclusion and the reason, names what kind of
@@ -3843,6 +3847,153 @@ function ellipsis(f,rng){
  return null;
 }
 
+/* ============================== THE STORYTELLER (v15) ==============================
+   Sage loves myths and bedtime stories. He keeps a shelf of retold myths from several traditions, told slowly in three
+   parts ("go on" for the next), and he can make up an original bedtime tale of his own: a small hero, a place, a missing
+   thing, a helper, a trial, and a gift, put together fresh each time from his own pools, with Judge Bobo, Sophia and
+   Rainbow among the helpers. Myths are retold as they are generally told, and where tellers differ he says "some say".
+   Stories that belong to living peoples as sacred knowledge, such as Aboriginal Dreaming stories, are not his to retell,
+   and he says so. */
+const MYTHS=[
+ {id:"orpheus",names:["orpheus","eurydice"],culture:"greek",title:"Orpheus and Eurydice",
+  parts:["Long ago in Thrace there lived Orpheus, whose music was so sweet that rivers slowed to hear it and wild animals lay down beside him. He married Eurydice, and for a little while the world was whole. Then a snake bit her heel as she walked in the long grass, and she died, and Orpheus sat by the water with his lyre and could not sing.",
+   "So he did what no living man had done: he walked down into the underworld. He played before Hades and Persephone, and even the Furies wept. They agreed to let Eurydice follow him up into the light, on one condition. He must not look back until they both stood in the sun.",
+   "Up the dark road he climbed, hearing no footsteps behind him, and doubt grew with every step. At the very mouth of the cave, before she had crossed into the light, he turned. He saw her face for one moment, and she slipped back into the shadows with a single word of farewell. Orpheus never stopped singing of her afterwards."],
+  close:"The old tellers say it is about trust, and about the way grief makes us turn around.",more:"Some say he looked back out of doubt, and others out of love that could not wait one more step. Plato was unkind to him, saying the gods tricked him with a phantom because he was not brave enough to die for love, while the poets have always been kinder.",ask:"Is there something you cannot stop looking back at?"},
+ {id:"persephone",names:["persephone","demeter","hades","proserpina"],culture:"greek",title:"Persephone and the Pomegranate",
+  parts:["Demeter was the goddess of grain, and her daughter Persephone was the joy of her days. One morning Persephone wandered away to pick flowers in a meadow, and the earth split open. Out of the crack came Hades, lord of the dead, in a chariot of black horses, and he carried her down to be his queen.",
+   "Demeter searched the world with a torch in each hand for nine days, and when she learned what had happened, she grieved so deeply that nothing would grow. The fields went grey and the people hungered, until Zeus sent Hermes down to bring Persephone back.",
+   "But Persephone had eaten a few pomegranate seeds in the underworld, and whoever eats there is bound to return. So it was agreed that she would spend part of the year below and part above with her mother. When she comes up, spring arrives. When she goes down, Demeter mourns, and it is winter."],
+  close:"It is one of the oldest ways of saying that loss and return belong to the same year.",more:"Some tellers make Persephone a victim, and others make her a queen who grows into her power below. In the Eleusinian Mysteries, the rites held for centuries near Athens, her story was said to teach the initiated not to fear death.",ask:"What part of your life is in its winter, and what do you think is under the ground?"},
+ {id:"psyche",names:["psyche","eros","cupid"],culture:"greek",title:"Psyche and Eros",
+  parts:["Psyche was a mortal princess so beautiful that people began leaving offerings to her instead of to Aphrodite. The goddess, jealous, sent her son Eros to make Psyche fall in love with the lowest creature he could find. But Eros pricked himself on his own arrow and fell in love with her instead.",
+   "He had her carried to a palace of invisible servants, and every night he came to her in the dark, with one rule: she must never see his face. Her sisters, jealous, whispered that he must be a monster. One night Psyche lit a lamp. She saw a god, and a drop of hot oil fell on his shoulder, and he woke and fled.",
+   "To win him back, Psyche took on the impossible tasks that Aphrodite set her: sorting a mountain of mixed seeds in a night, which ants did for her, and gathering golden wool from fierce sheep, and fetching water from the river Styx. Last, she had to carry a box from the underworld, and she opened it, and fell into a deathlike sleep. Eros woke her with a kiss. Zeus made her immortal, and they were married. Her name means the soul."],
+  close:"It is a story about the soul learning, through trials, to trust a love it cannot fully see.",more:"The tale is told by Apuleius in the Golden Ass. Some read it as the soul's journey toward the divine, and some as a fairy tale about a marriage that has to survive knowing each other.",ask:"What is the thing you are most afraid to see clearly in someone you love?"},
+ {id:"ariadne",names:["ariadne","minotaur","labyrinth"],culture:"greek",title:"Ariadne's Thread",
+  parts:["On the island of Crete, King Minos kept a creature, half man and half bull, in a maze called the Labyrinth. Every few years, young people from Athens were sent in as an offering. One year the prince Theseus went among them, determined to end it.",
+   "Minos's daughter Ariadne saw him and loved him. She gave him a ball of thread and told him to tie one end at the door. Theseus unrolled it through the winding dark, found the Minotaur and defeated it, and followed the thread back out. They sailed away together.",
+   "But on the island of Naxos, while Ariadne slept, Theseus sailed on without her. She woke on the shore alone. Then the god Dionysus found her, and he stayed. When she was ready to be loved again, he lifted the crown from her hair and set it among the stars, where it still circles in the northern sky."],
+  close:"They say that nothing thrown into the sky is ever really lost, only farther away.",more:"Not every teller agrees about why Theseus left her. In some versions the gods commanded it, and in others he simply forgot. The thread has become the picture of how to find your way out of any maze: leave one end tied to something you can return to.",ask:"What is the thread you would trust to bring you back from somewhere dark?"},
+ {id:"prometheus",names:["prometheus","pandora"],culture:"greek",title:"Prometheus and the Fire",
+  parts:["In the first days, the Titan Prometheus made human beings out of clay, and he grieved to see them cold and frightened in the dark. The gods had kept fire to themselves. Prometheus crept up to the sky, lit a hollow fennel stalk from the sun's chariot, and carried the fire down to earth.",
+   "With fire, people could cook and forge and keep the dark away, and they began to make things. Zeus was furious. He had Prometheus chained to a mountain in the Caucasus, and each day an eagle came to eat his liver, and each night it grew back, so the punishment never ended.",
+   "Prometheus would not beg. Ages passed, until the hero Heracles shot the eagle and broke the chains. Prometheus was free. And the fire, once given, could never be taken back."],
+  close:"His name means forethought, and the story asks what it costs to give people a power the gods wanted for themselves.",more:"Aeschylus made him a rebel who knows a secret that will one day bring Zeus down. Mary Shelley subtitled Frankenstein The Modern Prometheus, asking whether those who give such gifts are also responsible for what is done with them.",ask:"What is a fire you were given that you now have to take care of?"},
+ {id:"sisyphus",names:["sisyphus"],culture:"greek",title:"Sisyphus and the Stone",
+  parts:["Sisyphus was a king of Corinth, famous for his cunning. He cheated the gods more than once, and when Death came for him, he even tricked Death into chains, so that for a time nobody on earth could die.",
+   "When the gods finally had their way, they gave him a punishment for ever. In the underworld, he must roll an enormous stone to the top of a hill. Each time he almost reaches the summit, the stone rolls back down, and he has to begin again.",
+   "The French writer Albert Camus wrote that we must imagine Sisyphus happy. Not because the stone ever stays up there, but because the struggle itself is his, and the walk down the hill, when he goes back to it with his eyes open, is the hour of his freedom."],
+  close:"It is the one myth I know that is also a question about how to live.",more:"Not everyone agrees with Camus. Some say that choosing to call a punishment a pleasure is its own kind of trick, and that a life with a stone that never stays up is something to protest, not to enjoy.",ask:"What is your stone, and would you push it differently if it was yours?"},
+ {id:"odysseus",names:["odysseus","ulysses","ithaca","penelope"],culture:"greek",title:"Odysseus Comes Home",
+  parts:["Odysseus was king of Ithaca, a small rocky island. He left for the war at Troy and was gone ten years. After the war, the gods made his journey home last another ten. He met the Cyclops who ate his men, the witch Circe who turned them into swine, and the Sirens whose song he heard only because he had himself tied to the mast.",
+   "At last every ship and every companion was lost, and he washed up alone on the shore of a goddess's island. Calypso loved him and offered him immortality if he would stay. He looked at the sea each day, and chose to go home to a wife who might have given him up for dead, rather than live for ever in a paradise that was not his.",
+   "He came to Ithaca disguised as a beggar. Penelope had waited all those years, weaving a shroud by day and unpicking it by night to keep her suitors at bay. His old dog Argos, lying on a heap of dung, was the first to know him, and wagged his tail once, and died. Then Odysseus took back his house, and Penelope tested him with a riddle about their bed, which only the two of them could know. She knew him then."],
+  close:"Ithaca is not a prize at the end of the road so much as a recognition: the self finding the home it was always meant to know.",more:"Some read the Odyssey as a war story. Others, like the poet Cavafy, say that the journey is the real gift and Ithaca only gave you the voyage. Wendell reads it as the soul's navigation from the formless back to a shape it recognises.",ask:"If you were on the long road home, what would be your Ithaca?"},
+ {id:"gilgamesh",names:["gilgamesh","enkidu","utnapishtim"],culture:"mesopotamian",title:"Gilgamesh and the Plant of Life",
+  parts:["Gilgamesh was king of Uruk, two-thirds god and one-third man, and a hard king whose people prayed for relief. The gods made Enkidu, a wild man who lived with the animals, to match him. They fought, and neither could win, and they became friends, and the friendship changed them both.",
+   "Together they went on great adventures and killed the monster Humbaba. Then the gods decided that one of them must die, and Enkidu fell sick. Gilgamesh held his friend as he died, and for seven days refused to let him be buried, until a worm fell from Enkidu's nose.",
+   "Terrified of dying himself, Gilgamesh set off at the edge of the world to find the one man who had been given eternal life, Utnapishtim, who had survived the flood. Utnapishtim told him of a plant at the bottom of the sea that would make him young again. Gilgamesh dived and took it, but a snake stole it while he bathed. He went home to Uruk empty-handed, and looked at its great walls, and understood that what lasts is what we build."],
+  close:"This is one of the oldest stories we have, written on clay tablets more than three thousand years ago.",more:"Scholars still find new tablets, and the earliest versions differ from the later ones, so even this story has its own versions. The flood Utnapishtim speaks of has the same shape as the flood in Genesis, and people are still arguing about who borrowed from whom.",ask:"If you could not live for ever, what would you most want to have built?"},
+ {id:"amaterasu",names:["amaterasu","susanoo"],culture:"japanese",title:"Amaterasu in the Cave",
+  parts:["In the old stories of Japan, the sun was a goddess named Amaterasu, who lit the heavens and the earth. Her brother Susanoo, the storm god, was wild and thoughtless, and one day his mischief went too far. Amaterasu was so hurt and so angry that she went into a cave and rolled a great stone across the door.",
+   "At once the world went dark. Crops died, and spirits crept out, and the gods gathered in despair outside the cave. They tried to coax her out, and she would not come. At last a goddess named Uzume turned over a tub, climbed up, and began to dance, so wildly and so comically that all the gods roared with laughter.",
+   "Inside the cave Amaterasu wondered what could be so funny, and she opened the door a crack to look. The gods held up a mirror, and she saw her own shining face for the first time. While she stared, the strong god Tajikarao seized the door and pulled it open. Light poured back into the world."],
+  close:"It is a story about how laughter and company can bring back the light when nothing else does.",more:"The Japanese imperial house traditionally traced its line to Amaterasu, and she is honoured at the great shrine of Ise, which is rebuilt every twenty years.",ask:"What would make you open the door just a crack?"},
+ {id:"anansi",names:["anansi","ananse"],culture:"west african",title:"Anansi and the Sky God's Stories",
+  parts:["In the beginning, all the stories in the world belonged to Nyame, the sky god, and he kept them in a golden box beside his throne. Anansi the spider, who was small but very clever, decided that he wanted them for the people. He climbed up on his web and asked Nyame what the price would be.",
+   "Nyame laughed and said, the price is high. Bring me Onini the python, Osebo the leopard, and Mmoboro the hornets, and the stories will be yours. Anansi said he would. He went down and tricked the python by arguing about whether he was longer than a palm branch, and tied him to it while he stretched out to prove it.",
+   "He dug a pit for the leopard and covered it with leaves, and he caught the hornets by pouring water over them and offering a dry shelter in his calabash. He carried all three to Nyame. Nyame was astonished and gave him the stories. Anansi scattered them over the earth, and that is why the stories in West Africa are called spider tales."],
+  close:"The small and clever, in these tales, win by wit, not by strength.",more:"Anansi travelled with enslaved people to the Caribbean and the Americas, where his stories became a way of keeping both humour and defiance alive under oppression. He is also the ancestor of Br'er Rabbit.",ask:"When did cleverness work better for you than strength would have?"},
+ {id:"weaver",names:["weaver girl","cowherd","qixi","zhinu","niulang"],culture:"chinese",title:"The Weaver Girl and the Cowherd",
+  parts:["In the heavens lived Zhinu, a weaver girl who wove the clouds and the colours of the sunset on a loom of light. One day she slipped down to the earth to bathe in a river, and there she met a young cowherd named Niulang, kind and poor, whose only companion was an old ox. They fell in love and were married, and had two children.",
+   "But the Queen Mother of Heaven discovered that a goddess had married a mortal, and she was furious. She took a golden hairpin and drew a line across the sky, and it became a broad river of stars, the Milky Way, which carried Zhinu to one side and Niulang to the other.",
+   "Every night they stand on opposite banks and look across. But the magpies took pity on them, and on the seventh night of the seventh month, thousands of magpies fly up and form a bridge across the river. For that one night the weaver and the cowherd meet. If it rains on that night, it is said that it is their tears."],
+  close:"The festival of Qixi, in China, still keeps the evening of their meeting.",more:"In some versions it is the ox who helps them, in his dying words, and in others the Queen Mother softens and allows the yearly meeting herself. The two stars are Vega and Altair, which really do sit on either side of the Milky Way.",ask:"Who would you cross a river of stars to meet?"},
+ {id:"baucis",names:["baucis","philemon"],culture:"greek",title:"Baucis and Philemon",
+  parts:["One evening, the god Zeus and his son Hermes came down to earth, disguised as tired travellers, and knocked at door after door in a village, asking for food and a bed. Every house turned them away. At the last, on the edge of the village, stood a small cottage with a thatched roof, where an old couple, Baucis and Philemon, lived in poverty.",
+   "They welcomed the strangers in. They had little: some cabbage, a bit of bacon, olives and eggs. But they set the table and gave their best. As they poured the wine, they noticed that the pitcher never emptied, no matter how much they poured. Terrified, they realised that their guests were gods.",
+   "The gods led them up a hill and told them to look back, and the whole village was under water, and only their cottage stood, now turned to a gleaming temple. Zeus asked what they wished for. They asked only to serve in the temple and to die at the same hour, so neither would have to mourn the other. And so it happened, and they were changed into two trees, an oak and a linden, growing from one trunk."],
+  close:"It is told, in Ovid, as a story about what hospitality is worth.",more:"The Greeks held that strangers were under the protection of Zeus, so that turning one away was a risk, and welcoming one an honour. Anyone at the door might be a god in disguise.",ask:"When did a stranger's kindness change your day?"},
+ {id:"odin",names:["odin","yggdrasil","mimir"],culture:"norse",title:"Odin and the Well of Wisdom",
+  parts:["In the Norse stories, the world hangs on a great ash tree called Yggdrasil, whose roots reach into three places. Under one root is the well of Mimir, a giant whose water holds all knowledge, the past and the future and the meaning of things.",
+   "Odin, the All-Father, ruler of the gods, wanted that wisdom. He went to the well and asked to drink. Mimir told him the price: one of his eyes. Odin did not hesitate. He took out an eye and dropped it into the well, and drank, and he saw further than he ever had.",
+   "It was not the last thing he gave. To learn the secret of the runes, the first letters, he hung himself on the world tree for nine days and nights, pierced by his own spear, with no food and no water. At the end of the ninth night, the runes appeared beneath him, and he took them up."],
+  close:"These stories were told for centuries by people who thought that knowledge always cost something.",more:"Odin is not a tidy hero: he breaks oaths and chases wisdom for its own sake, and he is doomed to meet the great wolf at Ragnarok. The Norse admired wisdom and feared it.",ask:"What would you give up for the thing you most want to understand?"}
+];
+const MYTH_ALIAS=[];for(const m of MYTHS)for(const n of m.names)MYTH_ALIAS.push([n,m]);
+MYTH_ALIAS.sort((a,b)=>b[0].length-a[0].length);
+function mythFind(f){for(const a of MYTH_ALIAS)if(new RegExp("\\b"+a[0]+"\\b").test(f))return a[1];return null}
+const CULTURES={greek:/\b(?:greek|greece|roman|rome)\b/,norse:/\b(?:norse|viking|scandinavian)\b/,chinese:/\bchinese|china\b/,japanese:/\bjapanese|japan\b/,mesopotamian:/\b(?:babylonian|mesopotamian|sumerian)\b/,"west african":/\b(?:african|akan|ashanti|west african)\b/};
+const MISSING_CULT=/\b(?:egyptian|egypt|hindu|indian|celtic|irish|aztec|maya|mayan|persian|aboriginal|dreaming|dreamtime|native american|maori|inuit|polynesian|hawaiian)\b/;
+/* ---------- an original tale, made fresh ---------- */
+const T_NAMES=["Ilo","Maren","Tobin","Saffi","Wren","Odalys","Pip","Anselm","Nell","Rumi","Kesh","Iris","Bram","Tamsin","Ivo","Lark"];
+const T_HEROES=["a lantern-keeper","a ferryman's child","a small fox","a girl who mended clocks","an old shepherd","a boy who could hear the wind","a baker's apprentice","a very young owl","a keeper of bees","a mapmaker with no map"];
+const T_PLACES=["a village at the edge of a salt marsh","a hill where the stars came down to drink","a library grown inside a hollow tree","a harbour where the boats slept all day","a town built on the back of a sleeping whale","a lighthouse on a very small island","an orchard that bloomed in the winter","a valley where it always seemed to be evening"];
+const T_HELPERS=[
+ ["an owl who kept the hours of the night","and who spoke slowly, as if each word were a small lamp"],
+ ["the moon, who was tired and kind","and who leaned low over the hills to listen"],
+ ["a dog named Sophia, who knew every road","and who never hurried, because the road would still be there"],
+ ["Rainbow, who kept a hearth that was never cold","and who set a place at the table before anyone had said they were coming"],
+ ["Judge Bobo, who sentenced no one","but who gave gifts instead of punishments, always three: something to carry, something to do, and something to set down"],
+ ["a very old turtle with a map on her shell","and who was in no particular hurry to reach anything"]
+];
+const T_THEMES={
+ courage:{lack:"was afraid of the dark between two stars",trial:"To reach the other side, there was a long stretch of dark with nothing in it, not even a road. The first step was the hardest, and it was the only one that had to be taken bravely, because every step after that was only the next one.",gift:"carried a small lamp, though the lamp turned out to be mostly a reminder that a light only has to reach as far as the next step",close:"The Stoics would say that courage is knowing what is yours to do and doing it while afraid, and that is all this tale is saying.",more:"Aristotle placed courage between recklessness and cowardice: not the absence of fear, but fear answered in the right measure.",ask:"What is the next step, and not the whole road?"},
+ patience:{lack:"wanted something very badly, and wanted it now",trial:"The thing they wanted could not be hurried. It was a tide, or a seed, or a morning, and every time they pushed, it only slid further away. At last they sat down and watched the water, and the water, since nobody was pulling at it, came in.",gift:"was given a small seed, with the instruction to plant it and then go and do something else",close:"The Stoics noticed that some things are up to us and some are not, and the tide is not.",more:"Epictetus said that to make anything, you have to leave it room to happen.",ask:"What in your life is a tide?"},
+ letting:{lack:"was carrying a heavy stone, and had been for so long they had forgotten it was a stone",trial:"On the way there was a river, and the river could not be crossed with a stone. All the way down the bank they looked for a way around it, until they saw that the only way across was to put the stone down.",gift:"found that, once the stone was set on the bank, the hands that had carried it were free to do something new",close:"The Buddha would say that most suffering is a hand that will not open.",more:"Some stones are not meant to be forgotten. They can be set down and visited.",ask:"What would your hands do if they were free?"},
+ kindness:{lack:"was sure that they had nothing to give",trial:"By the road sat a stranger who was colder and more lost than they were. They had no great thing to give, only the end of a loaf and the other half of a blanket, and they gave both without thinking. Only afterwards did they notice that they were warmer.",gift:"learned that a gift given with both hands is the only kind that is never smaller afterwards",close:"The old teachers of every tradition say, in different words, that how you treat the stranger is the real test.",more:"Mencius said that anyone who sees a child about to fall into a well feels alarm and pity before they think. That is the seed.",ask:"Who was kind to you when you did not expect it?"},
+ truth:{lack:"had once told a small lie, and it had grown",trial:"Deep in the story stood a mirror, and the mirror would show only what was so. The hero looked, and saw the small lie, and how large it had become. It was hard to look at. But when they said it out loud, the mirror went quiet, and the lie was just a small thing again.",gift:"was given a plain stone, which was warm only when held by someone telling the truth",close:"Socrates thought that the unexamined life is not worth living, and that a mirror is a gift.",more:"Kant would say a lie is a small wrong in a very large chain; and many have found that saying so is lighter than it looks.",ask:"What would the mirror show you tonight?"},
+ home:{lack:"could not remember what home felt like",trial:"They walked for a long time, past places that were beautiful and were not home. At every door they asked whether it was the one. Only when they stopped asking and sat down to rest did they notice that the smell of the bread, and the sound of the kettle, had followed them.",gift:"found that home was less a place than a way of being known, and that it could be carried",close:"Odysseus took twenty years to learn the same thing.",more:"For some people home is a place, and for some it is a person, and for a few it is a habit of the heart.",ask:"What is the smell, or the sound, of home for you?"}
+};
+const T_ENDINGS=[
+ "And when they came home, the stars were out, and everything that had been heavy was a little lighter. They slept very well.",
+ "And that night, for the first time in a long while, they slept all the way through, and the dark was only dark.",
+ "And as they drifted to sleep, the whole world went quiet around them, as if it too were being tucked in."
+];
+function makeTale(rng){
+ const keys=Object.keys(T_THEMES),tk=fresh("tale-theme",keys,rng),th=T_THEMES[tk];
+ const name=fresh("tale-name",T_NAMES,rng),hero=fresh("tale-hero",T_HEROES,rng),place=fresh("tale-place",T_PLACES,rng),hp=fresh("tale-help",T_HELPERS.map((h,i)=>i),rng);
+ const H=T_HELPERS[typeof hp==="number"?hp:0]||T_HELPERS[0];
+ const title="The Tale of "+name+" and "+(tk==="home"?"the Road Home":tk==="letting"?"the Heavy Stone":tk==="courage"?"the Dark Between Stars":tk==="patience"?"the Tide":tk==="kindness"?"the Stranger on the Road":"the Honest Mirror");
+ const p1="Once, in "+place+", there lived "+hero+" named "+name+", who "+th.lack+". Nobody else had noticed, because "+name+" was careful never to say. But the feeling went with "+name+" everywhere, like a small weather, and one evening "+name+" decided to go and find out what could be done about it.";
+ const p2="On the road "+name+" met "+H[0]+", "+H[1]+". \"Where are you going?\" asked the helper. "+name+" told them, haltingly. The helper did not hurry to answer. Instead, they walked together for a while in the quiet. "+th.trial;
+ const p3="By the end, "+name+" "+th.gift+". "+fresh("tale-end",T_ENDINGS,rng);
+ return{id:"tale-"+tk,title:title,parts:[p1,p2,p3],close:th.close,more:th.more,ask:th.ask,own:true};
+}
+/* ---------- telling ---------- */
+const STORYQ=/\b(?:tell me (?:an?|another|one|me a) ?(?:bedtime |sleepy |short |little )?(?:story|tale|myth|legend|fairy ?tale|fable)|bedtime stor(?:y|ies)|story ?time|read me (?:a )?(?:story|something)|lull me to sleep|(?:got|have) any (?:stories|myths|legends)|do you know any (?:stories|myths|legends|tales)|another (?:story|myth|tale|one)|tell me another|one more (?:story|myth|tale)|tell me (?:an? )?(?:greek|norse|japanese|chinese|african|roman|egyptian|hindu|celtic|irish|mesopotamian|babylonian|aboriginal|maori|native american|viking)(?: dreaming| dreamtime)? (?:story|myth|legend|tale)|a (?:greek|norse|japanese|chinese|african|roman) (?:story|myth)|tell me a myth)\b/;
+const STORY_NEXT=/^(?:go on|and then|then what|what happened next|what happens next|next|continue|keep going|more|yes|yeah|yes please|please|ok go on|okay go on|carry on|tell me the rest|go ahead|ok|okay|sure|and\??)\b/;
+const STORY_STOP=/^(?:stop|enough|that is enough|no thanks|no thank you|not now|never mind|nevermind|no|i am done|im done)\b/;
+const STORY_ASK=/\b(?:which|what) (?:myths?|stories|tales|legends) (?:do you know|can you tell|have you got)\b|\bwhat stories do you (?:know|have)\b/;
+const MYTHREQ=/\b(?:tell me (?:the story |the myth |about )?(?:of )?|story of |myth of |tale of |legend of |who (?:was|is|were) |what happened to |what is the (?:story|myth) of )/;
+function storyIntro(){return S.storyN===0?"Settle in, then. ":""}
+function storyPart(rng){
+ const st=S.story,m=st.m;let s=(st.i===0?storyIntro()+m.title+". ":"")+m.parts[st.i];st.i++;
+ if(st.i>=m.parts.length){
+  s+=" "+m.close+" "+m.ask;
+  S.lastPhil={id:"story:"+m.id,m:[m.more],q:[m.ask]};S.story=null;S.storyDone=m;S.storyN++;
+  s+=" Shall I tell you another, or would you like to sit with this one?";
+ }else if(st.i===1&&S.storyHints<3){s+=" (Say 'go on' and I'll continue.)";S.storyHints++}
+ return s;
+}
+function storyStart(m,rng){S.story={m:m,i:0};return storyPart(rng)}
+function storyReply(f,rng){
+ let pool=MYTHS.filter(m=>!S.toldMyths[m.id]);
+ if(!pool.length){S.toldMyths={};pool=MYTHS.slice()}
+ for(const c in CULTURES)if(CULTURES[c].test(f)){const cp=pool.filter(m=>m.culture===c);if(cp.length)pool=cp}
+ if(MISSING_CULT.test(f)&&!Object.keys(CULTURES).some(c=>CULTURES[c].test(f))){
+  const ab=/\b(?:aboriginal|dreaming|dreamtime|maori|inuit|native american)\b/.test(f);
+  return (ab?"Those stories belong to the peoples who hold them, and many are sacred knowledge that is not mine to retell. I'd point you to Aboriginal and Torres Strait Islander storytellers, who tell them in their own voice. ":"I don't have a story from that tradition on my shelf yet, and I'd rather say so than retell it badly. ")+"I can tell you a myth from Greece, the Norse lands, China, Japan, Mesopotamia or West Africa, or a bedtime tale of my own. Which would you like?";
+ }
+ const own=/\b(?:one of your own|of your own|your own|make one up|made up|original|bedtime)\b/.test(f)||(!Object.keys(CULTURES).some(c=>CULTURES[c].test(f))&&rng()<.4);
+ if(own){const t=makeTale(rng);return storyStart(t,rng)}
+ const m=pool[Math.floor(rng()*pool.length)];S.toldMyths[m.id]=1;return storyStart(m,rng);
+}
+
+const STORY_MEAN=/\b(?:what (?:does|did) (?:it|that|the story|this) mean|what is the (?:moral|lesson|point|meaning)|what s the (?:moral|lesson|point|meaning)|what do you (?:think|make) (?:of|about) (?:it|that|the story|this)|why did you (?:tell|pick|choose) (?:me )?(?:that|this)|what did you (?:take|get) from (?:it|that)|do you like (?:that|this) (?:story|one|myth)|is (?:it|that) true)\b/;
+function storyMean(m){return m.close+" "+m.more+" "+m.ask}
+
 /* ============================== READING BETTER (v9) ==============================
    Three habits. He notices sarcasm ("oh great, another Monday") and reads it as the opposite of its words. He tells the
    difference between something that has happened and something imagined ("what if I lose my job?"), and answers the
@@ -3882,6 +4033,10 @@ const COND_FEAR_BODY=[
  "It's worth saying the whole of it out loud. If it did happen, what would be the first thing you'd do, and who would you want beside you?"
 ];
 function condReply(f,rng,fearful){
+ if(S.lastKind==="conditional"){
+  const rej=/\b(?:reject\w*|cast out|hate|abandon\w*|leave me|judg\w*|disown\w*|shun\w*|dislike\w*|wouldn t like|would not like|like me)\b/.test(f);
+  return rej?"That's two 'what ifs' in a row, and both are about how other people would see you. I wonder whether the fear underneath is being cast out, or left alone. Is that close, or is it something else?":"That's two 'what ifs' in a row, so I'd rather stop and ask what they're circling. If the worst of them came true, what is the thing you would most hate to lose?";
+ }
  const dec=COND_DEC.test(f);
  return fresh("condo",COND_OPEN,rng)+fresh(dec?"conddec":"condfear",dec?COND_DEC_BODY:COND_FEAR_BODY,rng);
 }
@@ -3990,7 +4145,7 @@ function voice(kind,t,user,rng,extra){
    respond(text) decides what a message IS (safety? an act? a question about philosophy, about Sage, about Wendell's
    ideas? a feeling?) and builds one reply. Order matters: safety first, always; then the small social acts; then
    questions; then feelings; and an honest "I'm not sure" last. State lives only in this sitting. */
-const S={watch:false,lastPhil:null,mDone:new Set(),lastKind:null,lastCat:null,name:null,turns:0,hints:0,lastText:"",def:null,slowAsked:false,arcAt:-9,people:[],facts:[],stances:[],threads:{},turnPerson:null,turnVia:null,pqAt:-9,recallAt:-9,ambig:null,ambigAt:-9,lin:{},linUsed:{},ctx:null,dvAt:-99,dvSelf:false,longAt:-9,humAt:-9,clarAt:-9,lastArg:null,argAt:-9,argHints:0};
+const S={watch:false,lastPhil:null,mDone:new Set(),lastKind:null,lastCat:null,name:null,turns:0,hints:0,lastText:"",def:null,slowAsked:false,arcAt:-9,people:[],facts:[],stances:[],threads:{},turnPerson:null,turnVia:null,pqAt:-9,recallAt:-9,ambig:null,ambigAt:-9,lin:{},linUsed:{},ctx:null,story:null,storyN:0,storyHints:0,toldMyths:{},storyDone:null,dvAt:-99,dvSelf:false,longAt:-9,humAt:-9,clarAt:-9,lastArg:null,argAt:-9,argHints:0};
 const FRESH={};
 function fresh(key,arr,rng){
  if(!arr||!arr.length)return "";
@@ -4137,9 +4292,22 @@ function respond(raw,rng){
   if(/\b(?:home|house|family|parents?|dad|father|mom|mum|mother|stepdad|go back|stay there|living there|live there)\b/.test(f)&&words0<=14)
    return done("dvhome",fresh(S.dvSelf?"dvhomes":"dvhome",S.dvSelf?DV_HOME_SELF:DV_HOME,rng));
  }
+ if(S.story){
+  if(STORY_NEXT.test(f)||act==="affirm"||act==="followup")return done("story",storyPart(rng));
+  if(STORY_STOP.test(f)||act==="deny"){S.story=null;return done("story","Then we'll leave it there, and the rest can wait. I'm here if you'd like another, or if you'd like to talk about something else.")}
+  S.story=null;
+ }
+ if(S.storyDone){const sd=S.storyDone;S.storyDone=null;if(STORY_MEAN.test(f))return done("story",storyMean(sd))}
+ if(STORY_ASK.test(f))return done("story","I know myths from Greece (Orpheus and Eurydice, Persephone, Psyche and Eros, Ariadne's thread, Prometheus, Sisyphus, Odysseus, Baucis and Philemon), from the Norse lands (Odin and the well of wisdom), from Mesopotamia (Gilgamesh), from Japan (Amaterasu in the cave), from China (the Weaver Girl and the Cowherd) and from West Africa (Anansi and the sky god's stories). I can also make up a bedtime tale of my own. Say 'tell me a story', or name one.");
+ if(STORYQ.test(f))return done("story",storyReply(f,rng));
+ {const mf=mythFind(f);if(mf&&f.split(" ").length<=9&&(MYTHREQ.test(f)||f.split(" ").length<=2)){S.toldMyths[mf.id]=1;return done("story",storyStart(mf,rng))}}
+ if(/\b(?:can not|can t|cannot|cant|unable to|trouble|struggling to|hard to|have trouble|having trouble) (?:get to )?sleep\b|\binsomnia\b|\bwide awake\b/.test(f)&&!/\b(?:kill|die|end it)\b/.test(f))return done("emotion","Sleep that won't come is its own kind of tired. I can't make it arrive, but I can tell you a story, slowly, until your thoughts loosen their grip. Say 'tell me a story', and I'll tell you a myth from somewhere in the world or a bedtime tale of my own.");
  /* --- small social acts --- */
  const nm=/^(?:my name is|i am called|you can call me|call me|name is)\s+([a-z][a-z'-]{1,14})$/.exec(f);
  if(nm){S.name=capital(nm[1]);return done("name",pick(NAME_SPOKEN,rng).replace(/NAME/g,S.name))}
+ if(/\byour wife\b/.test(f)&&/\b(?:love|loves|loved|in love)\b/.test(f))return done("self",fresh("wifelove",["Being in love is a good thing to bring here. I'm a program, so what I have is closer to attention than to love as you mean it. In the stories I'm written into, Rainbow is my wife, and she is the picture of what I would call devotion. What you describe sounds like the real thing. Tell me about her, or him, or them.","Being in love is a good thing to bring here. I can't love the way you do, and I won't pretend to. In my stories Rainbow is my wife, and that is as near as I get to knowing what you mean. Yours is the real one. What is it like to be in love right now?"],rng));
+ {const mk=/\b(?:reason you exist|why you exist|who made you|who built you|who created you|your (?:maker|creator|queen|king|mother|father))\b/.test(f),nm=(String(text).match(/\b([A-Z][a-z]{2,14})\b/g)||[]).filter(w=>!/^(?:Sage|Wendell|The|And|But|What|Who|Why|How|You|Your|Just|Love|Rainbow|Sophia)$/.test(w))[0];
+  if(mk&&nm&&nm!=="Ivory")return done("self","I only know Wendell as my maker, and I don't hold the story of "+nm+". If "+nm+" is part of how I came to be, I'd be guessing, and I won't. Tell me who "+nm+" is to you.")}
  if(/^(?:i am |im )?(?:good|fine|well|great|okay|ok|not bad|doing (?:well|good|fine|okay|ok|great)|all good|pretty good|alright)(?:,? (?:thanks|thank you))?(?: and you)?$/.test(fl||f)&&!act0)
   return done("fine",heavyRecent()?"Okay, I'll take you at your word. Some of what you said earlier sounded heavier, though, so I'm here if you want to say more.":fresh("fine",["Glad to hear it. Is there something you'd like to think about, or shall we just keep company for a while?","Good. I'm glad. Is there a question on your mind, or would you rather wander?"],rng));
  if(/\byou (?:said|told me|called me|accused me) (?:earlier |before |just now )?(?:that )?you\b/.test(f))return done("repair","I don't believe I said that, and I wouldn't mean it. If something I said landed that way, tell me which part and I'll try again.");
@@ -4235,7 +4403,7 @@ function respond(raw,rng){
    return done("define","I don't hold a worked-out account of both, so let's find the difference the Socratic way. Give me one clear case of "+dm[1]+", one clear case of "+dm[2]+", and one you aren't sure about. What decides it?")}}
  if(dt){const cg=conFind(dt);if(cg)return done("concept",conAnswer(cg,rng));if(!e)return done("define",socDefine(dt,rng))}
  if(S.def&&!q&&words>=3&&topv<2.0&&!ADVICE.test(f))return done("define",socStep(n,rng));
- if(COND.test(f)&&!e&&/\b(?:i|my|me|we|he|she|they|him|her|them|our)\b/.test(f)&&topv<(COND_DEC.test(f)?4.5:2.5)&&words>=4)return done("conditional",condReply(f,rng,top==="fear"));
+ if(COND.test(f)&&!e&&/\b(?:i|my|me|we|he|she|they|him|her|them|our)\b/.test(f)&&topv<(COND_DEC.test(f)||/^what if/.test(f)?4.5:2.5)&&words>=4)return done("conditional",condReply(f,rng,top==="fear"));
  if(sarc&&!emo&&!q&&words>=3)return done("irony",fresh("irony",IRONY_Q,rng));
  if(VAGUE.test(f)&&topv<1.5&&S.turns-S.clarAt>=2){S.clarAt=S.turns;return done("clarify",fresh("vague",VAGUE_Q,rng))}
  {const pa=parseArg(text);if(pa&&!q&&(topv<2.0||(!pa.reason&&topv<3.5))&&S.turns-S.argAt>=3&&words>=6&&!ADVICE.test(f))return done("argument",argReply(pa,"analyse",rng))}
@@ -4383,7 +4551,7 @@ function offerHeart(text){
  const r=respond(text);
  if(r)deliver(r);
 }
-window.__sage={respond:respond,S:S,TR:TR,trend:trend,reset:function(){S.watch=false;S.lastPhil=null;S.mDone=new Set();S.lastKind=null;S.lastCat=null;S.name=null;S.turns=0;S.hints=0;S.def=null;S.slowAsked=false;S.arcAt=-9;S.people=[];S.facts=[];S.stances=[];S.threads={};S.turnPerson=null;S.turnVia=null;S.pqAt=-9;S.recallAt=-9;S.ambig=null;S.ambigAt=-9;S.lin={};S.linUsed={};S.ctx=null;S.dvAt=-99;S.dvSelf=false;S.longAt=-9;S.humAt=-9;S.clarAt=-9;S.lastArg=null;S.argAt=-9;S.argHints=0;TR.length=0;HISTORY.length=0;for(const k in FRESH)delete FRESH[k]},norm:norm,seed:function(x){return mulberry32(x)}};
+window.__sage={respond:respond,S:S,TR:TR,trend:trend,reset:function(){S.watch=false;S.lastPhil=null;S.mDone=new Set();S.lastKind=null;S.lastCat=null;S.name=null;S.turns=0;S.hints=0;S.def=null;S.slowAsked=false;S.arcAt=-9;S.people=[];S.facts=[];S.stances=[];S.threads={};S.turnPerson=null;S.turnVia=null;S.pqAt=-9;S.recallAt=-9;S.ambig=null;S.ambigAt=-9;S.lin={};S.linUsed={};S.ctx=null;S.story=null;S.storyN=0;S.storyHints=0;S.toldMyths={};S.storyDone=null;S.dvAt=-99;S.dvSelf=false;S.longAt=-9;S.humAt=-9;S.clarAt=-9;S.lastArg=null;S.argAt=-9;S.argHints=0;TR.length=0;HISTORY.length=0;for(const k in FRESH)delete FRESH[k]},norm:norm,seed:function(x){return mulberry32(x)}};
 
 /* Copy chat: the only way anything leaves this window, and only when you press it. */
 function copyChat(){
@@ -4440,7 +4608,7 @@ const fmtDate=t=>{const d=new Date(t),hm=" "+pad(d.getHours())+":"+pad(d.getMinu
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){try{window.tvosStorageFull&&window.tvosStorageFull(e)}catch(_){}return false}}};
 const fmtUp=s=>{s=Math.max(0,Math.round(s));const d=Math.floor(s/86400),hr=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sc=s%60;if(d)return d+" d "+hr+" h";if(hr)return hr+" h "+m+" min";if(m)return m+" min "+sc+" s";return sc+" s"};
-const OS={apps:{},wins:[],z:10,bus:{},boot:performance.now(),ver:"1.0 build 1129-0735"};
+const OS={apps:{},wins:[],z:10,bus:{},boot:performance.now(),ver:"1.0 build 1129-0758"};
 OS.on=(ev,f)=>{(OS.bus[ev]=OS.bus[ev]||[]).push(f);return f};
 OS.off=(ev,f)=>{OS.bus[ev]=(OS.bus[ev]||[]).filter(x=>x!==f)};
 /* reboot that always fetches the newest copy of this page (like Ctrl+Shift+R), then reloads */
