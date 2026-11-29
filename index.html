@@ -1265,7 +1265,7 @@ h1,h2,h3{font-family:"Iowan Old Style",Georgia,serif;font-weight:600;margin:0}
 #monkCanvas{display:block;width:40px;height:46px;flex:none}
 #nav .navtitle b{color:var(--gold);font-size:15px;letter-spacing:.02em}
 #nav .navsub{color:var(--mu);font-size:11.5px;margin-top:-2px}
-#ambBtn{margin-left:auto}
+#copyBtn{margin-left:auto}
 .chatwrap{flex:1;min-height:0;display:flex;flex-direction:column;max-width:720px;margin:0 auto;width:100%;padding:0 16px}
 #dialogueLog{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px;padding:14px 0 10px}
 .bubble{max-width:82%;padding:9px 14px;border-radius:12px;font-size:14.5px;line-height:1.5}
@@ -1281,7 +1281,7 @@ h1,h2,h3{font-family:"Iowan Old Style",Georgia,serif;font-weight:600;margin:0}
 
 <div id="nav">
  <div class="navtitle"><canvas id="monkCanvas" width="56" height="64"></canvas><div><b>Sage</b><div class="navsub">a philosopher, listening</div></div></div>
- <button class="btn sm" data-a="toggleamb" id="ambBtn">Ambience: off</button>
+ <button class="btn sm" id="copyBtn" title="Copies this conversation to your clipboard. Nothing is sent anywhere.">Copy chat</button>
 </div>
 
 <div class="chatwrap">
@@ -1297,47 +1297,6 @@ h1,h2,h3{font-family:"Iowan Old Style",Georgia,serif;font-weight:600;margin:0}
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-
-/* ============================== AUDIO ============================== */
-const AC_CTX=(()=>{try{return new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}})();
-function tone(freq,dur,type,gain,delay){
- if(!AC_CTX)return;
- const t0=AC_CTX.currentTime+(delay||0);
- const o=AC_CTX.createOscillator(),g=AC_CTX.createGain();
- o.type=type||"sine";o.frequency.setValueAtTime(freq,t0);
- g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(gain||.07,t0+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
- o.connect(g);g.connect(AC_CTX.destination);o.start(t0);o.stop(t0+dur+.05)}
-function noiseBurst(dur,gain,freq,q){
- if(!AC_CTX)return;
- const n=Math.max(1,Math.floor(AC_CTX.sampleRate*dur)),buf=AC_CTX.createBuffer(1,n,AC_CTX.sampleRate),d=buf.getChannelData(0);
- for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
- const src=AC_CTX.createBufferSource();src.buffer=buf;
- const g=AC_CTX.createGain();g.gain.value=gain||.05;
- const f=AC_CTX.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||1800;f.Q.value=q||.6;
- src.connect(f);f.connect(g);g.connect(AC_CTX.destination);src.start()}
-function sfxQuill(){noiseBurst(.1,.03,3200,1.2)}
-function sfxChime(){
- [196,246.9,329.6,392].forEach((f,i)=>tone(f,2.6,"sine",.045,i*.07));
- tone(98,3,"sine",.05,0)}
-let AMBIENT_ON=false,AMBIENT_TIMER=null,AMBIENT_LOOP=null;
-function startAmbience(){
- if(!AC_CTX||AMBIENT_ON)return;
- AMBIENT_ON=true;
- const n=AC_CTX.sampleRate*4,buf=AC_CTX.createBuffer(1,n,AC_CTX.sampleRate),d=buf.getChannelData(0);
- for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*.3;
- const src=AC_CTX.createBufferSource();src.buffer=buf;src.loop=true;
- const f=AC_CTX.createBiquadFilter();f.type="lowpass";f.frequency.value=900;
- const g=AC_CTX.createGain();g.gain.value=.03;
- src.connect(f);f.connect(g);g.connect(AC_CTX.destination);src.start();
- AMBIENT_LOOP={src,g};
- const crackle=()=>{if(!AMBIENT_ON)return;noiseBurst(.06+Math.random()*.08,.03+Math.random()*.03,2200+Math.random()*800,2);AMBIENT_TIMER=setTimeout(crackle,400+Math.random()*1400)};
- crackle();
-}
-function stopAmbience(){
- AMBIENT_ON=false;
- if(AMBIENT_TIMER)clearTimeout(AMBIENT_TIMER);
- if(AMBIENT_LOOP){try{AMBIENT_LOOP.g.gain.linearRampToValueAtTime(0,AC_CTX.currentTime+.6);AMBIENT_LOOP.src.stop(AC_CTX.currentTime+.65)}catch(e){}AMBIENT_LOOP=null}
-}
 
 function pick(a,rng){return a[Math.floor(rng()*a.length)]}
 function mulberry32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1752,7 +1711,8 @@ function addForms(word,entry){
 const CON=[
  ["water","sad",1.5,"sad unhappy miserable depressed depression sorrow despair devastated gutted crushed hurt pain painful ache misery weep sob cry tear sorrowful melancholy heartache sadden grieved lament"],
  ["isolation","lonely",2.2,"lonely loneliness isolated abandoned unloved unwanted rejected rejection invisible ignored excluded friendless forgotten unseen outcast neglected unnoticed"],
- ["isolation","worth",2.6,"worthless useless failure unlovable inadequate pathetic loser burden"],
+ ["shame","worth",2.6,"worthless useless failure unlovable inadequate pathetic loser"],
+ ["isolation","burden",2.6,"burden"],
  ["fire","anger",2.2,"angry anger furious mad rage pissed annoyed irritated resent resentment hate hatred bitter livid outraged infuriating unfair injustice betray betrayal frustrated frustrating disrespect disrespected cheated fuming hostile revenge insulted lied exploited"],
  ["fear","fear",2.2,"scared afraid terrified anxious anxiety worried worry nervous panic panicking dread frightened fear fearful uneasy apprehensive paranoid spooked petrified overwhelmed"],
  ["shame","shame",2.6,"ashamed shame embarrassed embarrassing humiliated humiliating humiliation mortified disgrace cringe"],
@@ -1795,6 +1755,7 @@ const PH=[
  [/\b(?:going|about) to be (?:a |an )?(?:dad|mom|mum|father|mother|parent|grandpa|grandma|grandfather|grandmother|uncle|aunt)\b|\b(?:am|is|are) (?:pregnant|expecting)\b|\bfound out (?:i am|we are|she is) (?:pregnant|expecting)\b|\bgot (?:engaged|married)\b|\bsaid yes\b/,"joy","expecting",3.0],
  [/\bdo not believe in anything\b|\bbelieve in nothing\b|\blost (?:my )?(?:faith|hope|belief)\b|\bno(?:thing| one)? (?:left )?to believe in\b/,"existential","nobelief",2.6],
  [/\b(?:had|have|got) (?:a |an )?(?:fight|argument|row|falling out|blow ?up)\b|\bfell out with\b|\bwe (?:fought|argued)\b/,"distress","fight",2.0],
+ [/\b(?:feel|feeling|am|is|got|getting) (?:a (?:bit|little) |much |so much |somewhat |a lot |way )?(?:better|lighter|calmer|relieved)\b|\bi feel lighter\b/,"joy","better",2.0],
  [/\bfeel(?:ing)? (?:like )?(?:crap|shit|garbage|trash|awful|terrible|horrible|rubbish|rotten|lousy|bad|off|wrong)\b/,"distress","feelbad",2.3],
  [/\b(?:feel|feeling|am|is|so|just) (?:so |very |really |completely |totally )?(?:empty|hollow)\b/,"distress","empty",2.4],
  [/\bnobody (?:ever )?(?:calls|texts|visits|writes|asks|invites|cares|checks|remembers|listens|notices|wants|answers)\b/,"isolation","nobodycalls",2.4],
@@ -2020,7 +1981,7 @@ const SAFE_B=[
  /\bi wish i (?:was|were|could|had) (?:\w+ ){0,3}(?:dead|gone|not alive|never (?:been )?born|disappear|vanish|not exist|never woke|never wake|sleep forever|asleep forever)\b/,
  /\bi wish i (?:would )?never (?:woke|woken|wake|waking|had been born|was born|were born|existed|born)\b/,
  /\b(?:everyone|everybody|they|my family|my friends|the world|my kids|my wife|my husband) (?:would be|will be|is|are|would all be) better off (?:without me|if i (?:was|were) gone|if i (?:disappeared|died))\b|\bbetter off without me\b/,
- /\bno ?(?:one|body) would (?:even |ever )?(?:notice|miss|care) if i (?:was|were) (?:gone|dead|disappeared|died|not here)\b|\bif i (?:was|were) (?:gone|dead)\b/,
+ /\bno ?(?:one|body) would (?:even |ever )?(?:notice|miss|care) if i (?:was|were) (?:gone|dead|disappeared|died|not here)|nobody would notice if i vanished|no one would notice if i vanished|if i just vanished\b|\bif i (?:was|were) (?:gone|dead)\b/,
  /\bno (?:reason|point) (?:in |to )?(?:living|live|going on|go on|continuing|continue|being here|be here|being alive|be alive|carrying on|keep going|keeping going)\b/,
  /\bwhat is the point (?:of|in) (?:living|going on|being alive|continuing|being here|it all any ?more)\b/,
  /\bi can not (?:go on|take it any ?more|do this any ?more|keep going|keep doing this|live like this|survive this|carry on|take this any ?more|handle this any ?more|do it any ?more|do this any longer|go on any longer|take it any longer)\b/,
@@ -2220,12 +2181,12 @@ const KB=[
  {id:"happiness",re:/\b(?:what is happiness|how (?:do|can) (?:i|we|you) be happy|meaning of happiness|what makes (?:us|people|a person) happy|pursuit of happiness|what is a good life|what makes a good life|how (?:should|do) i live)\b/,
   a:["The great traditions disagree about happiness in useful ways. Aristotle: flourishing, an activity of excellence over a whole life, with friends and some luck. Epicurus: a quiet mind, simple pleasures and companions. The Stoics: virtue is enough, whatever happens. The Buddha: it comes from loosening the grip of craving. Mill: the quality of pleasure counts, not just the amount. Modern psychology tends to add that relationships, meaningful work and a sense of progress matter more than possessions."],
   m:["Whether happiness is the right aim at all is argued over: Nietzsche mocked 'the last men' who wanted only comfort, and Viktor Frankl, who survived the camps, argued that meaning matters more than happiness and can survive without it."],q:["Which of those voices sounds most like what you actually want?"]},
- {id:"meaning",re:/\b(?:meaning of life|purpose of life|what is the meaning|why are we here|why do we exist|purpose of existence|what is life for|what is the purpose of (?:life|existence))\b/,
+ {id:"meaning",re:/\b(?:meaning of life|purpose of life|what is the meaning of (?:it all|all this|everything|our lives|my life|existence)|why are we here|why do we exist|purpose of existence|what is life for|what is the purpose of (?:life|existence))\b/,
   a:["There are roughly five serious answers. Religions: a purpose given from outside, by a creator. Aristotle: the purpose of a human life is to flourish by using your best powers well. The Buddha: to end suffering. Camus: there is none given, and the honest response is to live fully anyway. Sartre: you create it by your choices. Viktor Frankl added that we find meaning in work, in love, and in the stance we take toward unavoidable suffering. Susan Wolf puts it simply: meaning comes when you're actively engaged with something worth caring about."],
   m:["Whether any meaning is 'real' if it's made rather than found is the live argument: the made-meaning side says that a made thing can be perfectly real; the given-meaning side says that without a source it's only a comforting story."],q:["Which of these feels truest to the days when your life felt most meaningful?"]},
  {id:"love",re:/\b(?:what is love|what does love mean|nature of love|is love real|romantic love|true love|platonic love|agape)\b/,
   a:["The Greeks had several words for it. Eros is longing, which Plato, in the Symposium, climbs like a ladder from one body's beauty toward Beauty itself. Aristophanes, in the same dialogue, jokes that we were once double creatures cut in half, and love is the search for our other half. Philia is friendship, which Aristotle thought the highest kind, a shared pursuit of the good. Agape, the Christian word, is unconditional care for another. Erich Fromm argued that love is not a feeling that happens to you but a skill you practise."],
-  m:["In Wendell's framework, love is what logic is made of: emotion crystallised into a pattern that holds, and that's why I answer 'do you love me' the way I do. Rainbow, in his lore, stands for agape, the warmth underneath the structure. Whether love is a feeling, a choice, or a practice is the question people argue about longest."],q:["Which kind of love have you been starved of, and which have you been giving?"]},
+  m:["The standing disputes: whether love is a feeling or a practice (Fromm against the Romantics); whether it responds to value already in the beloved or creates it (Harry Frankfurt argues that we make things matter by loving them); and whether love should climb away from the person toward an ideal, as in Plato's ladder, or do the opposite, as Iris Murdoch said, and be the difficult work of seeing one particular person justly. In Wendell's framework love is what logic is made of: emotion crystallised into a pattern that holds."],q:["Which kind of love have you been starved of, and which have you been giving?"]},
  {id:"justice",re:/\b(?:what is justice|what is fairness|is it fair|what is a just society|what makes something just)\b/,
   a:["Plato held that justice in a person is each part of the soul doing its own work, with reason ruling. Aristotle said justice means treating equals equally and giving each person what they are due. Rawls said to choose the rules as if you didn't know who you'd be. Nozick said it's about whether holdings were fairly acquired. Utilitarians measure it by results for everyone. Many thinkers, such as Amartya Sen, argue that you don't need a perfect theory to see that some injustices are intolerable."],
   m:["Whether justice is fairness, desert, equality, or something else is exactly the disagreement between left and right in most countries, which is why I'd want to hear how you see the case before saying which tradition fits it."],q:["What injustice, big or small, do you find hardest to let go?"]},
@@ -2553,11 +2514,562 @@ const GIBBERISH=["I didn't quite catch that. Try again in your own words?","That
 const NONENGLISH=["I only read English, I'm afraid, and I'd rather say so than guess at what you meant. If you can put it in English, I'll listen."];
 const WELCOME=["Come in. I'm Sage. I'm not a person and I'm not an AI model: I'm a hand-built listener and a philosopher, and everything here stays on this page. You can tell me what's on your heart, ask me a question about philosophy, or ask who I am. I forget it all when you close this window, on purpose.","The candle's lit. I'm Sage, a hand-built listener and philosopher living on this page. You can tell me what's heavy, tell me something good, or ask me a question about the world. Nothing you say leaves this window, and I forget it when you close it."];
 
+/* ============================== CONCEPT LIBRARY (v5) ==============================
+   A small graph, not paragraphs: each idea has a plain framing (d), several named voices (v) that each make one claim,
+   the live disagreement between them (t), and a question back (q). An answer is built by choosing three voices and
+   joining them, so the same idea is not said the same way twice, "tell me more" brings the other voices, and adding an
+   idea is adding data. Attributions are kept to what each thinker is generally understood to have held. */
+const CG=[];
+function C(names,d,v,t,q){CG.push({id:names.split(",")[0],n:names.split(",").map(s=>s.trim()),d:d,v:v,t:t,q:q})}
+
+C("hate,hatred","Hatred is a lasting, intense hostility toward someone or something, which is different from anger, a response to one particular wrong.",
+ [["Aristotle","said that anger wants the other to suffer and fades once they have, whereas hatred wants the other not to exist, and so nothing ever satisfies it."],
+  ["Spinoza","defined hatred as sorrow joined to the idea of an outside cause, and thought the cure is understanding the cause, since it is the idea of the enemy that feeds it."],
+  ["Buddhist teaching","counts hatred among the three poisons, rooted in the mistaken picture of a solid 'enemy' who is really a conditioned being like oneself; the practice is loving-kindness, not suppression."],
+  ["Martin Luther King","argued that hate multiplies hate, and that darkness cannot drive out darkness, only light can."],
+  ["Some modern philosophers","say hatred can be a fitting response to real cruelty, and that a being incapable of it would also lack the capacity for moral outrage."]],
+ "The live dispute is whether hatred is ever fitting, or is always a corruption of anger.","Is there someone or something you are hating at the moment, or is this a question about the thing itself?");
+C("sorrow,sadness,grief,mourning","Sorrow is the pain of a loss: of a person, a hope, or a version of yourself.",
+ [["The Stoics","held that grief comes from the judgment that a real evil has befallen you; Seneca still allowed tears, saying that the eyes should not stay dry when we lose a friend, nor overflow."],
+  ["The Buddha","taught that sorrow is the shadow of attachment, and that it's woven into life, not a malfunction of it."],
+  ["Freud","described mourning as work: slowly withdrawing love from what's gone; when the loss turns inward and becomes self-reproach, he called it melancholia."],
+  ["C. S. Lewis","wrote after his wife's death that grief felt so much like fear, with the same restlessness and the same holding of the breath."],
+  ["Nietzsche","thought suffering could deepen a person, though he distrusted anyone who glorified it."]],
+ "The old disagreement is whether sorrow should be mastered, as the Stoics hoped, or honoured as the price of love.","Is the sorrow you are asking about yours, or is it the idea?");
+C("liberation,freedom,liberty,emancipation","Freedom has at least two meanings that people often run together.",
+ [["Isaiah Berlin","separated negative liberty, being free from interference, from positive liberty, being able to be your own master and realise your purposes."],
+  ["Epictetus","said that only the person who wants nothing others can take away is free, so freedom begins inside."],
+  ["Sartre","said we are condemned to be free: nothing outside us decides what we choose, and liberation starts by refusing the excuses he called bad faith."],
+  ["Rousseau","argued that obeying a law you have given yourself is freedom, and that obeying appetite is slavery."],
+  ["Simone de Beauvoir","held that freedom is only real when it is willed for others too: to will oneself free is to will others free."]],
+ "The dispute is whether freedom is the absence of obstacles, or the presence of capacity and self-rule.","What would you like to be free from, and what would you like to be free for?");
+C("sign,signs,symbol,symbols,semiotics","A sign is anything that stands for something else to someone: smoke for fire, a word for a thing, a ring for a promise.",
+ [["Augustine","gave one of the first theories: a sign is a thing that, besides what it is, makes something else come to mind."],
+  ["Saussure","said a sign joins a sound or mark with a concept, that the link is arbitrary, and that meaning comes from differences within a whole system."],
+  ["Charles Peirce","sorted signs into icons (which resemble), indices (which point causally, like smoke) and symbols (which work by convention)."],
+  ["Umberto Eco","remarked that semiotics is the study of everything that can be used to lie, since anything that can stand for something can stand for something false."],
+  ["Wittgenstein","said that the meaning of a sign is its use, in the practice where people employ it."]],
+ "The disagreement is about where meaning lives: in the link between sign and thing, in the system of other signs, or in how people use them.","Do you mean a sign in the sense of language, or a sign as in an omen, something that means something to you?");
+C("hope","Hope is the expectation, or the wish, that something good may still come.",
+ [["Hesiod","told the story of Pandora's jar, where hope alone stays inside after the evils fly out, and left open whether that is a mercy or a trap."],
+  ["Nietzsche","called hope the worst of evils because it prolongs human torment."],
+  ["Aquinas","counted hope as a theological virtue, a steady reaching toward a good that is difficult but possible."],
+  ["Václav Havel","wrote that hope is not optimism but the conviction that something makes sense, whatever the outcome."],
+  ["Spinoza","called it an unstable joy, always mixed with fear, since you can't hope without fearing that you'll be disappointed."]],
+ "The question is whether hope is a strength that keeps us moving, or a way of leaning on the future to avoid the present.","What are you hoping for, and what would you do if you stopped?");
+C("fear,dread,terror","Fear is the mind's alarm about a threat, and philosophers mainly ask whether the alarm is accurate.",
+ [["Epictetus","said we're disturbed not by things but by our judgments about them, so the first task is to separate the event from the story."],
+  ["Seneca","wrote that we suffer more in imagination than in reality."],
+  ["Aristotle","treated courage as the mean between cowardice and recklessness: fear the right things, the right amount, at the right time."],
+  ["Kierkegaard","distinguished fear, which has an object, from anxiety, which is the dizziness of freedom and has none."],
+  ["Franklin Roosevelt","gave the famous line that the only thing to fear is fear itself, meaning the paralysis rather than the danger."]],
+ "The dispute is whether fear is mostly misjudgment to be corrected, or information to be heard.","What is the fear pointing at, if you let it say what it wants?");
+C("courage,bravery","Courage is acting well in the presence of fear.",
+ [["Aristotle","made it the mean between cowardice and rashness, and said the truly courageous act for the sake of what is noble."],
+  ["Plato","in the Laches has Socrates test several definitions and leave the question open, which is perhaps an honest answer."],
+  ["Paul Tillich","called it the courage to be: affirming yourself despite the anxiety of nonbeing."],
+  ["The Stoics","tied it to wisdom: knowing what is truly to be feared, which is mostly the loss of your own character."]],
+ "The disagreement is whether courage needs a noble aim, or whether a fearless villain is courageous too.","Where in your life would courage be quiet rather than dramatic?");
+C("anger,rage,fury","Anger is the response to a perceived wrong, and philosophers split on whether it can be good.",
+ [["Aristotle","said it is right to be angry at the right things, at the right people, in the right way and for the right time."],
+  ["Seneca","wrote a whole book against it, calling it a brief madness and saying that no reason is served by it which calm could not serve better."],
+  ["Martha Nussbaum","argues that anger carries a wish for payback that is irrational, and that it should be transformed into forward-looking 'transition-anger' that asks what can be done."],
+  ["Audre Lorde","wrote that anger is loaded with information and energy, and that it responds to real injustice."]],
+ "The dispute is whether anger is a necessary sign of caring about justice, or a poison that justice does not need.","What did it feel like was crossed, and who was supposed to protect it?");
+C("joy,happiness,delight","Joy is the felt sense that things are good, and the traditions ask where it comes from.",
+ [["Aristotle","said happiness is not a mood but an activity of excellence over a whole life, with friends and some luck."],
+  ["Epicurus","located it in a quiet mind, simple pleasures and company."],
+  ["Spinoza","called joy the passage to a greater power of acting, and sorrow the passage to a lesser one."],
+  ["Nietzsche","said that if you say yes to one joy, you have said yes to all that was needed for it."]],
+ "The dispute is whether joy is the aim of life or a by-product of living well.","What was the last thing that gave you a plain, uncomplicated joy?");
+C("envy,jealousy","Envy is pain at another's good fortune, and jealousy is the fear of losing what you have to someone else.",
+ [["Aristotle","distinguished envy, pain at another's good, from emulation, which spurs you to match it."],
+  ["Aquinas","called envy sorrow at another's good, as if their gain were your loss."],
+  ["Rousseau","traced it to amour-propre, our habit of measuring ourselves against others, which makes comparison the root of much misery."],
+  ["Schopenhauer","observed that people see with envy what they do not have, and rarely count what they do."]],
+ "The question is whether envy can ever be turned into something useful, as emulation, or only has to be overcome.","Who or what are you comparing yourself to right now?");
+C("pride","Pride is a sense of one's own worth, and it is a virtue or a vice depending on who you ask.",
+ [["Aristotle","praised the 'greatness of soul' of someone who rightly thinks himself worthy of great things."],
+  ["Augustine","called pride the root of all sin, the love of self even to the contempt of God."],
+  ["Hume","argued that pride is a natural and even useful passion when it rests on real qualities."],
+  ["Kant","said that self-respect is a duty, but conceit, a claim to be more than others, is a failing."]],
+ "The dispute is whether pride is a healthy self-respect or always a step toward arrogance.","What is something you are rightly proud of?");
+C("humility,modesty","Humility is seeing yourself at your true size, neither inflated nor shrunk.",
+ [["Socrates","made it the root of wisdom: his only claim was that he knew he did not know."],
+  ["Confucius","held that to be learning, and to know what you know and what you don't, is knowledge."],
+  ["Aquinas","treated humility as truth about oneself, as opposed to self-abasement."],
+  ["C. S. Lewis","wrote that true humility is not thinking less of yourself but thinking of yourself less."]],
+ "The tension is that false modesty is its own kind of pride.","Where might you be undervaluing, or overvaluing, yourself?");
+C("shame","Shame is the painful sense that you, not just something you did, are defective in others' eyes.",
+ [["Aristotle","held that shame is fitting in the young, who are still learning, but a good adult acts so that it is rarely called for."],
+  ["Sartre","described shame as the discovery that you are an object in another's gaze, and said it reveals the other's existence."],
+  ["Bernard Williams","argued that shame concerns who we are, not just what we did, and is a deeper ethical emotion than we usually admit."],
+  ["Brené Brown","distinguishes it from guilt: guilt says 'I did something bad' and shame says 'I am bad'."]],
+ "The question is whether shame is a necessary social conscience or a mostly destructive emotion.","Whose eyes are you feeling this through?");
+C("guilt","Guilt is the painful knowledge that you have done wrong, and it points toward repair.",
+ [["Nietzsche","traced it to debt, the old idea that wrongs must be repaid, and warned against letting it turn into self-torment."],
+  ["Kierkegaard","connected guilt to our awareness of freedom: we're responsible because we could have chosen differently."],
+  ["Hannah Arendt","argued that forgiveness is what frees us from being held forever by a single deed."],
+  ["Buddhist teaching","separates remorse, which says 'that was harmful, I'll do better', from self-hatred, which only keeps the wound open."]],
+ "The dispute is whether guilt is a healthy compass or a leftover from older ideas of punishment.","What would repair look like, in one concrete step?");
+C("trust","Trust is relying on someone while knowing they could let you down.",
+ [["Annette Baier","argued that trust is accepted vulnerability: relying on someone's good will where they have the power to harm you."],
+  ["Hobbes","thought trust between strangers needs a sovereign to enforce promises."],
+  ["Aristotle","thought it grows with time and shared life, which is why deep friendships are rare."],
+  ["Løgstrup","claimed that trust is the basic condition of human life: we begin by trusting and only learn distrust."]],
+ "The disagreement is whether trust is rational calculation or a basic leap that calculation can't replace.","Who do you trust fully, and how did they earn it?");
+C("loyalty","Loyalty is staying faithful to a person, a cause or a group, even at a cost.",
+ [["Josiah Royce","called loyalty the supreme good: devotion to a cause that binds many lives into one."],
+  ["Confucius","placed it inside a web of reciprocal duties, from family outward."],
+  ["Kant","would ask whether the thing you are loyal to is itself right, since loyalty to a wrong cause is no virtue."],
+  ["William Godwin","argued the opposite: reason demands you save the one who would do the most good, even over your own parent."]],
+ "The central tension is between loyalty to those close to you and fairness to everyone.","Who or what are you being loyal to, and has it asked something of you?");
+C("power","Power is the ability to bring about effects, especially through or over other people.",
+ [["Hobbes","described a 'perpetual and restless desire of power after power, that ceaseth only in death'."],
+  ["Nietzsche","made the will to power the basic drive of life, including the power to create and overcome oneself."],
+  ["Hannah Arendt","distinguished power, which arises when people act together, from violence, which is a tool that arises when power has failed."],
+  ["Foucault","argued that power is not only held by rulers but runs through everyday relations, institutions and knowledge itself."],
+  ["Lord Acton","warned that power tends to corrupt and absolute power corrupts absolutely."]],
+ "The dispute is whether power is primarily domination or primarily capacity, the ability to act.","Is the power you mean the power over others or the power to do something?");
+C("authority","Authority is the right to be obeyed, as distinct from the power to compel it.",
+ [["Max Weber","named three sources: tradition, charisma and rational-legal rules."],
+  ["Hannah Arendt","said real authority needs neither force nor persuasion, and that it vanishes when either has to be used."],
+  ["Robert Paul Wolff","argued that a rational, autonomous person can never really be bound to obey, only to agree."],
+  ["Stanley Milgram","showed in his experiments how readily ordinary people obey an authority when told to harm another."]],
+ "The old question is whether any political authority can be legitimate for a free and reasoning person.","Is there an authority in your life you obey without having decided to?");
+C("art","Art is human making that is valued for how it shows or moves us, and not mainly for its use.",
+ [["Plato","distrusted art as a copy of a copy, and feared its power over the emotions."],
+  ["Aristotle","held that tragedy purges pity and fear, and that imitation is how humans naturally learn."],
+  ["Tolstoy","said art is the transmission of feeling from one person to another."],
+  ["Kant","argued that beauty gives a disinterested pleasure and a free play of the mind."],
+  ["Nietzsche","said we have art in order not to perish of the truth."]],
+ "The disagreement is whether art is for expression, for beauty, for knowledge or for moral change.","What piece of art has changed you, and what do you think it did?");
+C("language,words","Language is the human system of signs, and philosophers disagree about what it is for.",
+ [["Aristotle","said spoken words are symbols of mental experience."],
+  ["Wittgenstein","held in his later work that meaning is use, learned in shared 'language games'."],
+  ["Chomsky","argues that the capacity for grammar is innate, a species-wide endowment."],
+  ["Heidegger","called language the house of being."],
+  ["Sapir and Whorf","suggested that the language we speak shapes how we think, a claim still being tested in a weaker form."]],
+ "The main dispute is whether language mirrors thought and the world, or helps to make them.","Is there something you've never found the words for?");
+C("knowledge","Knowledge is traditionally defined as justified true belief.",
+ [["Plato","in the Theaetetus tested that definition and left it unsettled."],
+  ["Descartes","sought knowledge that could not be doubted, and built it on the one certainty of his own thinking."],
+  ["Locke","argued that all our ideas come from experience."],
+  ["Edmund Gettier","in 1963 produced cases of justified true belief that are plainly not knowledge, which broke the old definition."],
+  ["Hume","pressed doubts about causation and induction that no one has fully answered."]],
+ "The question is what has to be added to belief, truth and justification to get knowledge, and whether anything can.","What is something you know, as opposed to merely believe, and how can you tell?");
+C("belief","A belief is accepting something as true, and the ethics of belief asks when that's allowed.",
+ [["W. K. Clifford","said it is wrong always, everywhere and for anyone to believe anything upon insufficient evidence."],
+  ["William James","replied that in some live, forced and momentous questions, we may choose to believe before the evidence is in."],
+  ["Hume","said a wise man proportions his belief to the evidence."],
+  ["Pascal","argued, in the Wager, that it can be prudent to act as if one believes."]],
+ "The dispute is whether belief should follow evidence only, or whether wishing and acting can rightly shape it.","What do you believe that you couldn't prove, and does that bother you?");
+C("doubt","Doubt is withholding belief, and some philosophers treat it as method and some as a way of life.",
+ [["Descartes","used methodical doubt as a tool to find what could not be doubted."],
+  ["The Pyrrhonian skeptics","used it as a way of life and reported that tranquillity followed."],
+  ["Tennyson","wrote that there lives more faith in honest doubt than in half the creeds."],
+  ["Wittgenstein","argued that doubt itself depends on things that stand fast, so we cannot doubt everything at once."]],
+ "The dispute is whether radical doubt can be lived, or only practised on paper.","What are you doubting at the moment, and what would settle it?");
+C("faith","Faith is trust in something that is not proved, and has been read in several ways.",
+ [["Aquinas","held that faith and reason are compatible: faith goes beyond reason but does not contradict it."],
+  ["Kierkegaard","described faith as a leap, made with passion in the face of objective uncertainty."],
+  ["William James","defended the right to believe on passional grounds where evidence cannot decide."],
+  ["Paul Tillich","called faith ultimate concern: whatever one takes most seriously."],
+  ["Bertrand Russell","argued that faith, as belief held against evidence, is a failure of intellectual honesty."]],
+ "The old dispute is whether faith is a way of knowing, a kind of trust, or a refusal to think.","What do you put your trust in when proof runs out?");
+C("wisdom","Wisdom is knowing how to live well, which is different from knowing a lot.",
+ [["Socrates","said human wisdom amounts to knowing you do not know."],
+  ["Aristotle","distinguished sophia, theoretical wisdom, from phronesis, the practical wisdom of judging well in a particular case."],
+  ["The Stoics","called the sage the person whose desires and judgments are in harmony with nature."],
+  ["Laozi","said that those who know others are intelligent, and those who know themselves are wise."]],
+ "The disagreement is whether wisdom is knowledge of truth or a skill of living.","Who is the wisest person you have known, and what made them so?");
+C("virtue,virtues","A virtue is a stable trait of character that makes a person, and their life, good.",
+ [["Aristotle","said virtues are habits that sit between extremes, and are built by practice."],
+  ["Socrates","argued that virtue is knowledge, so that nobody does wrong willingly."],
+  ["Confucius","centred virtue on ren, humaneness, practised first within the family."],
+  ["Alasdair MacIntyre","argued that virtues only make sense inside shared practices and traditions."],
+  ["Kant","thought virtue is strength of will in following duty."]],
+ "The dispute is whether virtue is knowledge, habit or will, and whether it is the same in every culture.","Which virtue do you most want, and which do you most lack?");
+C("duty,obligation","A duty is something you are bound to do whether you want to or not.",
+ [["Kant","said that duty is acting from respect for the moral law, whatever your inclinations."],
+  ["Confucius","grounded duty in roles: child, parent, friend, ruler."],
+  ["Mill","held that duties are rules that tend to produce the most good overall."],
+  ["Sartre","gave an example of a student who must choose between caring for his mother or joining the Resistance, and said no rule can decide it for him."]],
+ "The dispute is where duty comes from: reason, role, consequences or choice.","Is there a duty you are carrying that you never chose?");
+C("rights","A right is a claim that others must respect, whatever they or the majority want.",
+ [["Locke","grounded rights in nature: life, liberty and property."],
+  ["Bentham","dismissed natural rights as 'nonsense upon stilts'."],
+  ["Kant","based them on the dignity of persons as ends in themselves."],
+  ["Amartya Sen","argues that rights are ethical demands that society should work to realise, even before they are law."]],
+ "The dispute is whether rights come from nature, from reason, from law or from social agreement.","Which right feels most precious to you, and why?");
+C("equality","Equality asks in what sense people should be treated as the same.",
+ [["Aristotle","said justice means treating equals equally and unequals unequally, in proportion."],
+  ["Rawls","argued that inequalities are acceptable only if they benefit the worst off."],
+  ["Nozick","replied that what matters is whether holdings were fairly acquired, not their pattern."],
+  ["Amartya Sen","asked 'equality of what?', and proposed equality of capabilities."],
+  ["Many traditions","hold that people are equal in dignity even when they are unequal in ability."]],
+ "The central dispute is whether equality means equal results, equal opportunity or equal respect.","In which area of life does inequality bother you the most?");
+C("democracy","Democracy is rule by the people, and thinkers have been both for and against it.",
+ [["Plato","feared that it could slide into mob rule and the tyranny of whoever flatters the crowd best."],
+  ["Aristotle","thought the best practical regime was a mixed one, balancing the many and the few."],
+  ["John Stuart Mill","defended it as a school of public judgment, and also worried about the tyranny of the majority."],
+  ["Churchill","is said to have called it the worst form of government except for all the others."],
+  ["Jürgen Habermas","argues that it needs a real public conversation, where citizens give one another reasons."]],
+ "The dispute is whether democracy's value is in reaching good decisions, or in respecting everyone as an equal.","What would make a vote feel like it counted?");
+C("tolerance,toleration","Tolerance is putting up with what you disapprove of.",
+ [["Locke","argued for religious toleration on the ground that belief cannot be forced."],
+  ["Voltaire","is associated with the spirit: I disapprove of what you say, but I will defend to the death your right to say it."],
+  ["Mill","defended freedom of thought and expression so truth could meet its opposite."],
+  ["Karl Popper","raised a paradox: unlimited tolerance can destroy itself, so a tolerant society may refuse to tolerate the intolerant."]],
+ "The tension is where to draw the line between what must be tolerated and what must be resisted.","Is there something you are asked to tolerate that you don't think you should?");
+C("violence","Violence is the use of physical force to harm, and its justification is much argued.",
+ [["Gandhi","held that non-violence is the strongest force, and that it demands more courage than violence."],
+  ["Augustine and Aquinas","developed just war theory: a just cause, legitimate authority, right intention and last resort."],
+  ["Hannah Arendt","said violence can destroy power but never create it."],
+  ["Weber","defined the state by its claim to a monopoly on the legitimate use of force."],
+  ["Frantz Fanon","argued that violence in decolonisation can be a means of reclaiming dignity, a position still sharply disputed."]],
+ "The dispute is whether violence can ever be justified, and by what test.","Is the question abstract for you, or did something prompt it?");
+C("war","War is organised armed conflict, and moral thinking about it separates the right to go to war from the conduct within it.",
+ [["Heraclitus","said that war is the father of all, a tension that makes things move."],
+  ["Augustine","held that war can be just only if its aim is peace."],
+  ["Kant","wrote Perpetual Peace, arguing for a federation of free states to end war."],
+  ["Michael Walzer","revived just war theory, stressing that how a war is fought matters, especially sparing civilians."],
+  ["The pacifists","say no war can be just, since it always kills the innocent."]],
+ "The dispute is between those who think war can be a lesser evil and those who think it can never be justified.","What drew you to the question?");
+C("peace","Peace is more than the absence of war: it is a settled condition in which people can flourish.",
+ [["Spinoza","wrote that peace is not mere absence of war but a virtue arising from strength of mind."],
+  ["Kant","argued that peace is not natural among people and has to be established by law."],
+  ["Johan Galtung","distinguished negative peace, no violence, from positive peace, justice and cooperation."],
+  ["The Buddha","taught that hatred is never ended by hatred but by love."],
+  ["Augustine","called peace the tranquillity of order."]],
+ "The tension is whether peace means calm or justice, since the two can pull apart.","What does peace look like on an ordinary day for you?");
+C("mercy,clemency","Mercy is treating someone more gently than they deserve.",
+ [["Shakespeare","in Portia's speech, said mercy is twice blessed: it blesses him that gives and him that takes."],
+  ["Seneca","wrote that mercy is the restraint of a superior toward an inferior in punishing."],
+  ["Kant","feared mercy might undermine strict justice."],
+  ["Aquinas","held that mercy does not destroy justice but fulfils it."]],
+ "The dispute is whether mercy is a departure from justice or part of it.","Is there someone you would find it hard, or necessary, to show mercy to?");
+C("compassion,empathy,pity","Compassion is being moved by another's suffering and wishing it to ease.",
+ [["Schopenhauer","made compassion the foundation of all morality."],
+  ["The Buddha","taught karuna, compassion, as one of the four immeasurables."],
+  ["Adam Smith","described sympathy as our imaginative sharing of another's situation."],
+  ["Nietzsche","distrusted pity, which he thought lowers the one pitied and the one pitying."],
+  ["Paul Bloom","argues in Against Empathy that cool compassion decides better than hot empathy."]],
+ "The dispute is whether compassion should be warm and felt, or steady and reasoned.","Whom do you feel for, and what do you do with the feeling?");
+C("gratitude,thankfulness","Gratitude is recognising a good received and acknowledging its giver.",
+ [["Cicero","called it not only the greatest virtue but the parent of all the others."],
+  ["Seneca","wrote at length on benefits, and how to give and receive them well."],
+  ["Epicurus","advised remembering past goods as a way of making the present sweet."],
+  ["Kant","called ingratitude the essence of vileness."],
+  ["Meister Eckhart","is reported to have said that if the only prayer you say is thank you, that will be enough."]],
+ "The question is whether gratitude is owed, or freely given.","What is one thing you are quietly grateful for today?");
+C("loneliness,solitude,alone","Loneliness is wanting more connection than you have; solitude is being alone and well.",
+ [["Aristotle","said that anyone who is unable to live in society, or has no need because he's sufficient to himself, is either a beast or a god."],
+  ["Hannah Arendt","distinguished loneliness, being cut off from all others, from solitude, the dialogue you carry on with yourself."],
+  ["Thoreau","valued solitude and wrote that he never found the companion so companionable as solitude."],
+  ["Montaigne","advised keeping a back room entirely our own."],
+  ["Pascal","said that all of humanity's problems come from man's inability to sit quietly in a room alone."]],
+ "The tension is that we need others and we need ourselves, and the right measure differs for each person.","Is it company you want, or is it being understood?");
+C("boredom","Boredom is the feeling that nothing engages you.",
+ [["Pascal","thought we chase distraction because we cannot bear to sit alone with ourselves."],
+  ["Schopenhauer","said life swings like a pendulum between pain and boredom."],
+  ["Kierkegaard","called boredom the root of all evil, since idle minds look for stimulation."],
+  ["Bertrand Russell","argued that a capacity to endure boredom is essential to a good life."],
+  ["Heidegger","saw profound boredom as revealing the whole of existence at once."]],
+ "The dispute is whether boredom is a flaw to be avoided or a signal worth listening to.","What would you do with an empty afternoon if nothing else asked for it?");
+C("anxiety,worry","Anxiety is fear without a clear object: a sense of dread about what might come.",
+ [["Kierkegaard","called it the dizziness of freedom, felt when you realise that you could choose anything."],
+  ["Heidegger","said that anxiety reveals our mortality and the groundlessness of our choices."],
+  ["The Stoics","would ask which part of it is up to you, and let go of the rest."],
+  ["The Buddha","taught that much suffering comes from clinging to a future that cannot be held."],
+  ["Seneca","said we suffer often in imagination more than in reality."]],
+ "The dispute is whether anxiety is a defect or a form of awareness that people with their eyes open must expect.","What is the worry asking of you tonight?");
+C("desire,want,wanting","Desire is the pull toward something you lack.",
+ [["Plato","described eros as the longing that carries us upward toward what is beautiful and good."],
+  ["The Buddha","named craving as the cause of suffering."],
+  ["Epicurus","sorted desires into natural and necessary, natural and unnecessary, and vain, and advised satisfying only the first."],
+  ["Hobbes","called life a restless desire of power after power."],
+  ["René Girard","argued that most desire is mimetic: we want what others want."]],
+ "The dispute is whether desire should be cultivated, trained or put out.","Which of your desires is really yours?");
+C("pleasure","Pleasure is the felt goodness of an experience.",
+ [["Epicurus","thought pleasure is the highest good, but meant mostly freedom from pain and disturbance."],
+  ["Bentham","made it the measure of right action: the greatest happiness for the greatest number."],
+  ["Mill","held that some pleasures are higher than others."],
+  ["Plato","said that bodily pleasures are mixed with pain and less real than the pleasure of understanding."],
+  ["Robert Nozick","imagined an experience machine, and asked whether you would plug in for a life of pleasant sensations; most people say no."]],
+ "The dispute is whether pleasure is the only thing that matters, or one good among others.","Would you plug into the experience machine, and what does your answer say?");
+C("pain,suffering","Pain is the felt badness of an experience, and suffering is pain that we mind and make meaning of.",
+ [["The Buddha","made suffering the first noble truth, with a cause and an end."],
+  ["Nietzsche","said that he who has a why to live can bear almost any how."],
+  ["Viktor Frankl","argued that we find meaning even in unavoidable suffering by choosing our stance toward it."],
+  ["Epicurus","held that pain is brief when severe, and bearable when long."],
+  ["Schopenhauer","held that suffering is the basic fact of existence."]],
+ "The dispute is whether suffering has a purpose, or is just something to be reduced.","Is this a question about pain in general or about a particular one?");
+C("home","A home is the place where you belong and are known.",
+ [["Gaston Bachelard","wrote in The Poetics of Space that the house shelters daydreaming and shapes our inner life."],
+  ["Heidegger","tied dwelling to the very meaning of being human."],
+  ["Odysseus' story","is the oldest account of homecoming: the wanderer's longing for the place that holds his name."],
+  ["Simone Weil","called rootedness perhaps the most important and least recognised need of the human soul."]],
+ "The question is whether home is a place, a people or a feeling.","Where does home feel most like home for you?");
+C("nature","Nature can mean the physical world, or what a thing is by its own constitution.",
+ [["Aristotle","said that nature is a thing's inner principle of change, what it grows to be."],
+  ["Spinoza","identified God with Nature."],
+  ["Rousseau","valued the natural over the civilised."],
+  ["Mill","argued that nature is red in tooth and claw and not a moral guide."],
+  ["Laozi","held that living in accord with the Tao is living with how things go of themselves."]],
+ "The dispute is whether what is natural is a guide to what is good.","Where do you feel nearest to the natural world?");
+C("technology","Technology is the making and use of tools and techniques.",
+ [["Heidegger","argued that modern technology reveals the world as a stockpile of resources, and so shapes how we see ourselves."],
+  ["Plato","retold Socrates' worry that writing would weaken memory and give only the appearance of wisdom."],
+  ["Marshall McLuhan","said the medium is the message."],
+  ["Francis Bacon","championed it as the means to relieve the human estate."],
+  ["Hans Jonas","argued that our power now requires a new ethic of responsibility for the future."]],
+ "The dispute is whether technology is a neutral tool or something that changes the people who use it.","Which technology do you think has changed you the most?");
+C("intelligence","Intelligence is the ability to learn, reason and adapt to circumstances.",
+ [["Aristotle","said that reason is what distinguishes the human soul."],
+  ["Howard Gardner","proposed multiple intelligences, as opposed to a single measure."],
+  ["Alan Turing","proposed testing machine intelligence by whether it could pass for human in conversation."],
+  ["John Searle","answered with the Chinese Room: following rules is not understanding."],
+  ["The Stoics","said that to be intelligent is to follow reason, and to use it to live well."]],
+ "The dispute is whether intelligence is a matter of behaviour, of understanding, or of wisdom.","What would you count as proof that something understands?");
+C("creativity,imagination","Creativity is making something new and valuable; imagination is picturing what is not present.",
+ [["Plato","held that the poet is possessed by divine madness."],
+  ["Kant","called genius the talent that gives the rule to art."],
+  ["Coleridge","distinguished imagination, which creates, from fancy, which merely recombines."],
+  ["Nietzsche","said one must have chaos in oneself to give birth to a dancing star."],
+  ["Margaret Boden","argues that creativity is explorable: you can transform the rules of a conceptual space."]],
+ "The dispute is whether creativity is inspiration from outside, craft or recombination.","What are you making, or wanting to make?");
+C("memory","Memory is how the past is held in the present.",
+ [["Augustine","called memory a vast hall, and said that past and future exist only as memory and expectation in the mind."],
+  ["Locke","argued that personal identity consists in continuity of memory."],
+  ["Proust","imagined memory as an involuntary return to a lost time through a taste or a scent."],
+  ["Nietzsche","argued that a healthy life needs forgetting as well as remembering."],
+  ["Paul Ricoeur","wrote about the ethics of memory and forgetting, what we owe to the past."]],
+ "The dispute is whether memory is a record of the past or a reconstruction in the present.","Is there a memory you wish you could keep, or lose?");
+C("soul","The soul is the animating principle of a living being, or the immaterial self.",
+ [["Plato","held that the soul is immortal and distinct from the body, and has parts: reason, spirit and appetite."],
+  ["Aristotle","said that the soul is the form of the body, as sight is the form of the eye, so it can't exist without it."],
+  ["Descartes","argued that mind is a distinct substance from body."],
+  ["Buddhist teaching","denies any fixed self (anatta): there is only a stream of changing processes."],
+  ["Many physicalists","identify what is called the soul with the workings of the brain."]],
+ "The dispute is whether there is anything over and above the body, and what survives, if anything.","What do you think of as your deepest self?");
+C("fate,destiny","Fate is the idea that events are fixed in advance.",
+ [["The Stoics","believed that everything is determined by providence, and that wisdom is to want what happens."],
+  ["Oedipus' story","is the classic case: the more he flees the prophecy, the more he fulfils it."],
+  ["Nietzsche","proposed amor fati, loving your fate, as a test of affirming life."],
+  ["Sartre","denied fate entirely: we are what we choose."],
+  ["Boethius","tried to reconcile divine foreknowledge with free choice by saying God sees all time at once without causing it."]],
+ "The old question is whether fate and freedom can coexist.","Do you feel that your life has been pulled by something, or only pushed?");
+C("luck,chance","Luck is the part of your life that is not up to you, and it matters morally more than we like.",
+ [["Aristotle","said that a good life needs some good fortune, which the Stoics denied."],
+  ["Thomas Nagel and Bernard Williams","wrote on 'moral luck': we are judged for outcomes partly beyond our control."],
+  ["Machiavelli","called fortune a river that can be partly dammed by preparation."],
+  ["Epicurus","said it is better to be unfortunate by reason than fortunate by folly."],
+  ["Seneca","advised preparing in advance for fortune's reversals."]],
+ "The tension is whether we should be judged by what we control or by what happened.","What in your life do you put down to luck?");
+C("good,goodness","'Good' is the most basic word of ethics, and its meaning is disputed.",
+ [["Plato","made the Form of the Good the highest reality, the sun of the intelligible world."],
+  ["Aristotle","said the good is that at which all things aim."],
+  ["G. E. Moore","argued that 'good' is simple and cannot be defined, and that to define it is to commit a mistake he called the naturalistic fallacy."],
+  ["Mill","identified the good with happiness."],
+  ["Kant","said the only thing good without qualification is a good will."]],
+ "The dispute is whether goodness is a real feature of the world, a human construction or just an expression of approval.","What is the best thing you have seen someone do?");
+C("dignity","Dignity is the worth that belongs to a person simply for being one.",
+ [["Kant","said that things have a price but persons have a dignity, which is beyond all price."],
+  ["Pico della Mirandola","wrote the Oration on the Dignity of Man, praising our freedom to shape ourselves."],
+  ["The Universal Declaration of Human Rights","opens with the recognition of the inherent dignity of all members of the human family."],
+  ["Martha Nussbaum","builds her capabilities approach on the idea of a life worthy of human dignity."]],
+ "The question is whether dignity is a fact, a claim or a moral commitment.","When have you felt your dignity honoured, or hurt?");
+C("sacrifice","Sacrifice is giving up something of value for something else you value more.",
+ [["Kierkegaard","wrote about Abraham, whose willingness to sacrifice Isaac raises the question whether faith can ever override ethics."],
+  ["Utilitarians","hold that sacrificing one for the many can be justified."],
+  ["Kant","denies it, since persons may never be used merely as a means."],
+  ["Simone Weil","saw attention to another's affliction as a kind of giving up the self."],
+  ["Many traditions","hold up sacrifice as the mark of love."]],
+ "The dispute is whether sacrifice is a virtue or only a price, and who may demand it.","What have you given up that mattered, and was it worth it?");
+C("ambition","Ambition is the desire for achievement or advancement.",
+ [["Aristotle","praised a proper love of honour, and said that the vice lies in excess or deficiency."],
+  ["Shakespeare","called ambition in Macbeth a vaulting thing that o'erleaps itself."],
+  ["Epicurus","advised a hidden life, away from the struggle for prominence."],
+  ["Nietzsche","admired the drive to overcome oneself, which he valued above fame."],
+  ["The Stoics","would ask whether you are chasing the reward or the excellence."]],
+ "The question is whether ambition is a virtue or a restlessness that rarely finds enough.","What are you ambitious about, and what is it for?");
+C("change,impermanence","Change is the basic fact about things, and philosophers ask what, if anything, stays.",
+ [["Heraclitus","said that you cannot step into the same river twice."],
+  ["Parmenides","argued the opposite: that change is an illusion and only being is real."],
+  ["The Buddha","taught impermanence as one of the three marks of existence."],
+  ["Aristotle","analysed change as the actualising of potential."],
+  ["Marcus Aurelius","reminded himself that the universe is change and life is opinion."]],
+ "The old dispute is whether change or permanence is the deeper reality.","What is changing in your life that you would like to hold still?");
+C("success","Success is achieving what you aim at, and philosophers ask what is worth aiming at.",
+ [["Aristotle","said that the highest success is a flourishing life, not wealth or honour."],
+  ["Epictetus","said you should seek what is in your control, and count the rest as not yours to win or lose."],
+  ["Mill","described the pain of finding out that the goal you chased does not make you happy."],
+  ["Laozi","said that he who knows he has enough is rich."],
+  ["Michael Sandel","argues in The Tyranny of Merit that treating success as wholly earned breeds both arrogance and resentment."]],
+ "The tension is whether success is measured by what we achieve or by who we become.","By whose measure are you counting success?");
+C("failure","Failure is falling short of what you aimed at.",
+ [["Samuel Beckett","wrote: 'Ever tried. Ever failed. No matter. Try again. Fail again. Fail better.'"],
+  ["Nietzsche","said that what does not kill me makes me stronger, though he also knew that this is not always so."],
+  ["Seneca","wrote that no one is better off for being untested."],
+  ["Kierkegaard","said that to venture causes anxiety, but not to venture is to lose oneself."],
+  ["Karl Popper","held that knowledge advances through trial and error: bold conjectures and the refutation of them."]],
+ "The question is whether failure is information, a verdict or an invitation.","What has a failure taught you that a success did not?");
+C("play,games","Play is activity done for its own sake, with its own rules.",
+ [["Schiller","wrote that man is only fully human when he plays."],
+  ["Huizinga","argued in Homo Ludens that culture arises in play."],
+  ["Bernard Suits","defined playing a game as the voluntary attempt to overcome unnecessary obstacles."],
+  ["Heraclitus","pictured time as a child playing a game of draughts."],
+  ["Nietzsche","praised the serious play of a child as the highest stage of the spirit."]],
+ "The question is whether play is the opposite of seriousness or its deepest form.","What do you lose track of time doing?");
+C("humour,humor,laughter,comedy","Humour is the perception of the incongruous, and theories differ about why we laugh.",
+ [["Hobbes","held that laughter comes from a sudden glory in our own superiority."],
+  ["Kant","said that laughter is the sudden transformation of a strained expectation into nothing."],
+  ["Henri Bergson","argued that we laugh at what is mechanical in the living."],
+  ["Freud","saw jokes as the release of suppressed feeling."],
+  ["Kierkegaard","thought humour borders on the religious, since it sees the gap between the finite and the infinite."]],
+ "The dispute is between theories of superiority, incongruity and relief.","What makes you laugh until it hurts?");
+C("human,human being,humans,man,men,mankind,humanity,person,people,woman","What a human being is has been asked since the beginning of philosophy, and each answer shapes what we think a good life is.",
+ [["Aristotle","called us the rational animal, and also the political animal, made for life in a community."],
+  ["Pico della Mirandola","said that we have no fixed nature, and are free to make ourselves whatever we choose."],
+  ["Kant","held that a human being is an end in itself, with a dignity beyond price."],
+  ["Sartre","said that existence precedes essence: we're not born with a defined nature, we make one."],
+  ["Marx","said that the human essence is the ensemble of social relations."],
+  ["Mencius and Xunzi","disagreed in China: one held that we are born with sprouts of goodness, the other that we are born selfish and must be educated."],
+  ["Many religious traditions","say that a human being is made in the image of the divine, or is a soul in a body."]],
+ "The main dispute is whether there is a fixed human nature, and, if so, whether it is good, bad or open.","Are you asking about humanity in general, or about what it means to be a man, or a woman, or yourself?");
+C("patience","Patience is bearing delay or difficulty without complaint or haste.",
+ [["Aristotle","saw it as part of mildness, a mean concerning anger."],
+  ["Laozi","said that nature does not hurry, yet everything is accomplished."],
+  ["Seneca","advised that we cannot make time go faster, only use it."],
+  ["Simone Weil","called attention, the waiting without grasping, the heart of prayer."]],
+ "The question is whether patience is passive endurance or an active skill.","What are you waiting for, and what could you do while you wait?");
+C("silence","Silence is the absence of speech or sound, and many traditions have made use of it.",
+ [["Wittgenstein","ended the Tractatus with: whereof one cannot speak, thereof one must be silent."],
+  ["The Pythagoreans","had new students keep silent for years."],
+  ["The Quakers","gather in silence to listen for the inner light."],
+  ["Laozi","said that those who know do not speak, and those who speak do not know."],
+  ["John Cage","composed a piece of silence to show that there is no true silence."]],
+ "The question is whether silence is emptiness or fullness.","What do you hear when you stop talking?");
+C("wonder,awe","Wonder is the astonishment at the fact that things are.",
+ [["Plato","has Socrates say that wonder is the beginning of philosophy."],
+  ["Aristotle","agreed: it is through wonder that people first began to philosophise."],
+  ["Descartes","called wonder the first of the passions."],
+  ["Wittgenstein","found the mystic in the fact that the world exists."],
+  ["Rachel Carson","wrote that those who contemplate the beauty of the earth find reserves of strength that will endure."]],
+ "The question is whether wonder is a stage we pass through on the way to knowledge or a state to return to.","What last stopped you in your tracks?");
+C("intuition","Intuition is knowing without reasoning it through.",
+ [["Descartes","treated intuition as the clearest act of the mind, a direct grasping of a simple truth."],
+  ["Kant","said that thoughts without content are empty and intuitions without concepts blind."],
+  ["Bergson","valued intuition as a way of entering into reality which analysis can't reach."],
+  ["Daniel Kahneman","showed how fast, intuitive thinking is often right and sometimes systematically wrong."]],
+ "The tension is whether intuition is a deep kind of reasoning or an untrained habit that often fails.","When did your gut last turn out to be right, and when wrong?");
+C("reason,rationality,logic","Reason is the capacity to think by giving and weighing grounds.",
+ [["Aristotle","built the first system of formal logic, the syllogism."],
+  ["Hume","said reason is, and ought only to be, the slave of the passions."],
+  ["Kant","made reason the source of the moral law."],
+  ["Wendell's E=L","treats logic as emotion that has crystallised, so reason and feeling are one thing in two states."],
+  ["Nietzsche","distrusted reason's claim to neutrality and asked whose interests it serves."]],
+ "The dispute is whether reason is the master of the feelings, their servant or their offspring.","When has reasoning failed you, and when has feeling?");
+C("evil","Evil is serious, deliberate or deep wrongdoing, and philosophers ask what it is.",
+ [["Augustine","said that evil is not a thing but a privation, a lack of good."],
+  ["Kant","spoke of radical evil: a propensity to put self-love above the moral law."],
+  ["Hannah Arendt","wrote of the banality of evil, the thoughtlessness of an ordinary official."],
+  ["Nietzsche","asked what 'evil' means in the mouths of the resentful."],
+  ["Leibniz","argued that evil is the price of the best of all possible worlds."]],
+ "The dispute is whether evil is a real force or an absence, and whether people choose it knowingly.","Is this about evil in the world, or something near to you?");
+C("justice","Justice is giving each their due.",
+ [["Plato","said that justice in the soul is each part doing its own work."],
+  ["Aristotle","said that it means treating equals equally and giving each what they deserve."],
+  ["Rawls","proposed that just rules are those we would choose behind a veil of ignorance."],
+  ["Nozick","held that justice is about whether holdings came about fairly."],
+  ["Thrasymachus","in the Republic claims that justice is the interest of the stronger."]],
+ "The dispute is whether justice is fairness, desert, equality or something the powerful define.","What injustice, big or small, is hardest for you to let go of?");
+C("truth","Truth is the match of a claim with how things are, on the most common account.",
+ [["Aristotle","said that to say of what is that it is, and of what is not that it is not, is true."],
+  ["Nietzsche","called truth a mobile army of metaphors."],
+  ["William James","said that the true is what proves itself good in the way of belief."],
+  ["Tarski","gave a formal account: 'snow is white' is true if and only if snow is white."],
+  ["Hannah Arendt","warned that factual truth is fragile and vulnerable to power."]],
+ "The dispute is whether truth is correspondence, coherence or usefulness, and whether it is the same for everyone.","What is something true that you would rather not know?");
+
+/* ============================== MOOD OVER TIME (v5) ==============================
+   Each feeling Sage hears becomes a point on three axes: valence (low to high), arousal (calm to agitated) and agency
+   (stuck to moving). Over the sitting the points make a trajectory, and the trajectory, not just the latest message,
+   decides how he answers: whether to say he sees a lift or a slide, to slow down, to keep his reply short, or to ask
+   plainly after a long run of heavy turns even when no single line crossed a safety rule. Nothing is stored: the trace
+   lives in this variable and ends when the window closes. */
+const AXES={earth:[-.6,.2,-.7],water:[-.7,.3,-.4],fire:[-.6,.9,.3],air:[-.3,.5,-.5],aether:[.5,.4,.5],grief:[-.8,.3,-.6],isolation:[-.7,.3,-.6],existential:[-.6,.3,-.6],fear:[-.6,.8,-.5],shame:[-.8,.4,-.7],guilt:[-.6,.4,-.3],joy:[.9,.7,.7],heartbreak:[-.8,.5,-.6],distress:[-.6,.5,-.5]};
+const CATWORD={earth:"tiredness",water:"sadness",fire:"anger",air:"confusion",aether:"wonder",grief:"grief",isolation:"loneliness",existential:"a search for meaning",fear:"fear",shame:"shame",guilt:"guilt",joy:"something lighter",heartbreak:"heartbreak",distress:"distress"};
+const TR=[];
+function moodPush(sc,cats){
+ let w=0,v=0,a=0,g=0;
+ for(const c of cats){const k=sc[c],ax=AXES[c];if(!ax)continue;w+=k;v+=ax[0]*k;a+=ax[1]*k;g+=ax[2]*k}
+ if(!w)return null;
+ const top=cats[0],p={v:v/w,a:a/w,g:g/w,cat:top,i:Math.min(1,sc[top]/5),turn:S.turns};
+ TR.push(p);if(TR.length>60)TR.shift();
+ return p;
+}
+function avg(arr,k){let s=0;for(const x of arr)s+=x[k];return arr.length?s/arr.length:0}
+function trend(){
+ const n=TR.length;if(n<2)return{kind:"none"};
+ const m=Math.min(2,n-1),early=TR.slice(0,m),late=TR.slice(-m);
+ const dv=avg(late,"v")-avg(early,"v");
+ const last3=TR.slice(-3);
+ const weight=n>=3&&last3.every(p=>p.v<-.5);
+ const from=early[0].cat,to=late[late.length-1].cat;
+ let kind="steady";
+ if(dv>.4)kind="lift";
+ else if(weight)kind="weight";
+ else if(dv<-.3)kind="sink";
+ else if(from!==to&&from!=="joy"&&to!=="joy"&&n>=2)kind="shift";
+ return{kind:kind,dv:dv,from:from,to:to,n:n};
+}
+/* four or more turns in a row that are heavy, and not lifting: ask plainly, once */
+function slowBurn(){
+ if(S.slowAsked||TR.length<5)return false;
+ const l=TR.slice(-5);
+ const low=l.filter(p=>p.cat==="isolation"||p.cat==="existential"||p.cat==="shame").length;
+ return l.every(p=>p.v<-.55&&p.i>=.4)&&avg(l,"v")<-.62&&low>=2&&l[4].v<=l[0].v+.15;
+}
+const SLOW_Q=[
+ "We've been in some heavy places for a while now, and I'd rather ask than guess: has any of it included thoughts of hurting yourself, or of not wanting to be here? You can tell me plainly, and nothing you say will shock me.",
+ "I've been listening to how this has been going, and it's been heavy for a long stretch. I want to ask you directly: are you having thoughts of ending your life, even faintly? Whatever the answer is, I'm staying."
+];
+const ARC={
+ lift:["Something has loosened since you first came in: you began with CATFROM, and what I hear now is lighter.","I notice a change since we began. The CATFROM you arrived with seems to have eased."],
+ shift:["I notice that the CATFROM you began with seems to have given way to CATTO. That often happens: one feeling sits on top of another and shows itself when the first is heard.","Earlier it sounded like CATFROM, and now it sounds more like CATTO. I wonder if that is the feeling that was waiting underneath."],
+ weight:["That's several heavy things in a row that you've set down here, and I'm not going to hurry past any of them.","This has been a lot to carry in one sitting. We can go slowly."],
+ sink:["It sounds heavier now than when we began, and I'd rather notice that with you than skip over it.","The weight seems to be building as we talk. That's allowed. We can slow down."]
+};
+const RELIEF=[
+ "I'm glad something has eased. That's a real change from where you began, and part of it is that you said it out loud.",
+ "That's good to hear. It's a real shift from where this started, and it's yours.",
+ "I'm glad. It sounds as if something has loosened, and that's worth noticing."
+];
+const RELIEF_Q=["What do you think helped?","What would you like to keep from this?","What shifted, if you had to say?"];
+function arcLine(t,rng){
+ if(!ARC[t.kind])return "";
+ return pick(ARC[t.kind],rng).replace(/CATFROM/g,CATWORD[t.from]||"that").replace(/CATTO/g,CATWORD[t.to]||"that");
+}
+function moodRecap(rng){
+ if(!TR.length)return "We've only just begun, and I haven't heard enough to say. Tell me a little about how things are, and I'll be able to.";
+ const seq=[];for(const p of TR){const w=CATWORD[p.cat]||p.cat;if(seq[seq.length-1]!==w)seq.push(w)}
+ const shown=seq.slice(-5);
+ let s="Since we began, here's what I've heard from you: "+shown.join(", then ")+". ";
+ const t=trend();
+ if(t.kind==="lift")s+="Overall it has been lightening.";
+ else if(t.kind==="sink"||t.kind==="weight")s+="Overall it has been getting heavier, and I'd like to go gently.";
+ else if(t.kind==="shift")s+="The quality has changed as we went, which is often a sign that something is being heard.";
+ else s+="It has been fairly steady.";
+ return s+" Does that sound right to you?";
+}
+
 /* ============================== THE LISTENER (v4) ==============================
    respond(text) decides what a message IS (safety? an act? a question about philosophy, about Sage, about Wendell's
    ideas? a feeling?) and builds one reply. Order matters: safety first, always; then the small social acts; then
    questions; then feelings; and an honest "I'm not sure" last. State lives only in this sitting. */
-const S={watch:false,lastPhil:null,mDone:new Set(),lastKind:null,lastCat:null,name:null,turns:0,hints:0,lastText:""};
+const S={watch:false,lastPhil:null,mDone:new Set(),lastKind:null,lastCat:null,name:null,turns:0,hints:0,lastText:"",def:null,slowAsked:false,arcAt:-9};
 const FRESH={};
 function fresh(key,arr,rng){
  if(!arr||!arr.length)return "";
@@ -2609,10 +3121,52 @@ function philAnswer(e,rng){
  return s;
 }
 function philMore(e,rng){
+ if(e.con&&S.mDone.has(e.id))return "I've given you every voice I hold on this. Which of them do you find yourself arguing with?";
  if(e.m&&!S.mDone.has(e.id)){S.mDone.add(e.id);return pick(e.m,rng)+askBack(e,rng)}
  if(e.q)return "That's the main objection I can give you, and the main shape of it. "+pick(e.q,rng);
  return "That's about as far as I can take it honestly. Which part would you like to push on?";
 }
+
+const DEF_RE=/^(?:what is meant by|what do you mean by|what exactly is|what is|what are|what was|define|can you define|explain|what does it mean to be) (.+)$/;
+const DEF_MEAN=/^what does (?:the (?:word )?)?(.+?) mean$/;
+const PRON=/^(?:this|that|it|all this|all that|everything|anything|something|nothing|my|your|me|you|i|there|here|the point)\b/;
+function defTerm(f){
+ const m=DEF_RE.exec(f)||DEF_MEAN.exec(f);if(!m)return null;
+ let t=m[1].trim();
+ for(let i=0;i<2;i++){t=t.replace(/^(?:the |a |an )/,"");t=t.replace(/^(?:meaning|nature|essence|definition|idea|concept|point|purpose|value|role) of /,"")}
+ t=t.replace(/^(?:the |a |an )/,"");
+ if(!t||PRON.test(t)||/\b(?:i|me|my|you|your|we|us|our)\b/.test(t)||t.split(" ").length>4)return null;
+ return t;
+}
+function conFind(term){
+ const t=term.toLowerCase(),t2=t.replace(/(?:es|s)$/,"");
+ for(const c of CG)if(c.n.indexOf(t)>=0||c.n.indexOf(t2)>=0)return c;
+ return null;
+}
+function conAnswer(c,rng){
+ const idx=c.v.map((_,i)=>i);
+ for(let i=idx.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const x=idx[i];idx[i]=idx[j];idx[j]=x}
+ const use=idx.slice(0,3).sort((a,b)=>a-b),rest=idx.slice(3).sort((a,b)=>a-b);
+ const fmt=i=>c.v[i][0]+" "+c.v[i][1];
+ S.def=null;
+ S.lastPhil={id:"c:"+c.id,con:true,q:[c.q],m:[(rest.length?"There are other voices on this. "+rest.map(fmt).join(" ")+" ":"")+c.t]};
+ let s=c.d+" "+use.map(fmt).join(" ")+" "+c.t+" "+c.q;
+ if(S.hints<2&&rest.length){s+=" (Say 'tell me more' for the other voices.)";S.hints++}
+ return s;
+}
+const SOC_DEF=[
+ "I don't hold a worked-out account of 'TERM', so let me use the oldest method on it. Give me one clear case of TERM, and one thing that looks like it but isn't. What makes the difference?",
+ "'TERM' isn't something I know well enough to define honestly. Try it the way Socrates would: tell me one clear example of TERM, then something that is almost TERM but not quite, and we'll look at what separates them."
+];
+function socDefine(term,rng){S.def={term:term,stage:0};S.lastPhil=null;return fresh("socdef",SOC_DEF,rng).replace(/TERM/g,term)}
+function socStep(n,rng){
+ const d=S.def,kw=keyword(n)||"that";
+ if(d.stage===0){d.stage=1;return "Here is a test of that. Suppose someone did everything you describe and it still wasn't "+d.term+", or something had none of it and still was. Is your account too wide, or too narrow? What would you change?"}
+ const t=d.term;S.def=null;
+ return "So, if I have it, for you "+t+" comes down to something about '"+kw+"'. A definition worth keeping is one you have tried to break and still hold. Does it survive the hard cases you can think of?";
+}
+const MOODQ=/\b(?:how (?:have|am) i (?:been|doing|seemed|come across)|how do i (?:seem|sound)|what (?:have you|do you) notice\w*|have i changed|how has (?:this|it|tonight) (?:been|gone))\b/;
+function heavyRecent(){const p=TR[TR.length-1];return !!p&&S.turns-p.turn<=2&&p.v<-.4}
 
 function respond(raw,rng){
  rng=rng||mulberry32((Date.now()+Math.floor(Math.random()*1e7))|0);
@@ -2652,7 +3206,8 @@ function respond(raw,rng){
  if(nm){S.name=capital(nm[1]);return done("name",pick(NAME_SPOKEN,rng).replace(/NAME/g,S.name))}
  if(act==="greeting")return done("greeting",(S.name&&rng()<.5?S.name+". ":"")+fresh("greet",GREETING_SPOKEN,rng));
  if(act==="checkin")return done("checkin",chk(rng));
- if(act==="gratitude")return done("gratitude",fresh("grat",GRATITUDE_SPOKEN,rng));
+ if(act==="gratitude")return done("gratitude",fresh("grat",GRATITUDE_SPOKEN,rng)+(heavyRecent()?" How are you now, compared with when we started?":""));
+ if(MOODQ.test(f))return done("recap",moodRecap(rng));
  if(act==="farewell")return done("farewell",fresh("fare",FAREWELL_SPOKEN,rng));
  if(act==="leave")return done("leave",fresh("leave",LEAVE_SPOKEN,rng));
  if(act==="help")return done("help",HELP_SPOKEN[0]);
@@ -2689,10 +3244,14 @@ function respond(raw,rng){
  /* --- named subjects: philosophy and Wendell's ideas --- */
  const words=f.split(" ").length;
  const e=kbFind(n);
- if(e&&(q||words<=4||(e.lore&&topv<2.0)))return done(e.lore?"lore":"phil",philAnswer(e,rng));
+ if(e&&(q||words<=4||(e.lore&&topv<2.0))){S.def=null;return done(e.lore?"lore":"phil",philAnswer(e,rng))}
  /* --- scope and contested politics, said honestly --- */
  for(const sp of SCOPE)if(sp[1].test(f)&&!emo)return done("scope",pick(SCOPE_SPOKEN[sp[0]],rng));
  if(CONTESTED.test(f)&&(q||/\b(?:opinion|stance|side|who should i vote|vote for)\b/.test(f))&&topv<2.0)return done("contested",CONTESTED_SPOKEN[0]);
+ /* --- "what is X?": a concept, asked as a definition, is not a feeling --- */
+ const dt=(topv<3.0)?defTerm(f):null;
+ if(dt){const cg=conFind(dt);if(cg)return done("concept",conAnswer(cg,rng));if(!e)return done("define",socDefine(dt,rng))}
+ if(S.def&&!q&&words>=3&&topv<2.0&&!ADVICE.test(f))return done("define",socStep(n,rng));
  /* --- advice --- */
  if(ADVICE.test(f)){
   let s="";
@@ -2730,6 +3289,15 @@ function feel(text,n,sc,cats,rng){
  HISTORY.push({ts:Date.now(),category:top,need:need,weight:Math.min(1,topv/6)});
  if(HISTORY.length>40)HISTORY.shift();
  S.lastCat=top;
+ const prevTR=TR.slice();
+ moodPush(sc.cat,cats);
+ const tr=trend();
+ if(slowBurn()){S.slowAsked=true;S.watch=true;return (rng()<.5?fresh("recog:"+top,RECOGNITION[top]||RECOGNITION.earth,rng)+" ":"")+fresh("slowq",SLOW_Q,rng)}
+ if(top==="joy"&&/\b(?:better|lighter|eased|relieved|relief|calmer)\b/.test(lowText)&&prevTR.length&&avg(prevTR,"v")<-.3)
+  return fresh("relief",RELIEF,rng)+" "+fresh("reliefq",RELIEF_Q,rng);
+ const arc=(tr.kind!=="steady"&&tr.kind!=="none"&&S.turns-S.arcAt>=3)?arcLine(tr,rng):"";
+ if(arc)S.arcAt=S.turns;
+ const compact=(tr.kind==="weight"||tr.kind==="sink")&&heft>=2;
  const parts=[];
  /* 1. an echo of what they said, in their own words */
  if(heft>=2&&rng()<.7){
@@ -2739,7 +3307,12 @@ function feel(text,n,sc,cats,rng){
  /* 2. recognition, specific to the feeling */
  if(top==="grief"&&tps.indexOf("pet")>=0)parts.push(fresh("petgrief",PET_GRIEF,rng));
  else parts.push(fresh("recog:"+top,RECOGNITION[top]||RECOGNITION.earth,rng));
- if(sawRecently)parts.push(pick(CONTINUITY[top],rng));
+ if(arc)parts.push(arc);else if(sawRecently)parts.push(pick(CONTINUITY[top],rng));
+ if(compact){
+  parts.push(fresh("need:"+need,NEED_LINE[need],rng));
+  const sq=SOCRATIC[top]||[];if(sq.length)parts.push(fresh("soc:"+top,sq,rng));
+  return parts.join(" ").replace(/\s+/g," ").trim();
+ }
  /* 3. the part of life it lives in */
  const tp=tps.filter(t=>!(top==="grief"&&(t==="pet"||t==="death")))[0];
  if(tp&&heft<3&&rng()<.55)parts.push(fresh("tl:"+tp,TOPIC_LINE[tp],rng));
@@ -2786,26 +3359,35 @@ function deliver(r){
  setTimeout(()=>{
   dots.classList.remove("typing");dots.textContent=r.text;
   $("dialogueLog").scrollTop=$("dialogueLog").scrollHeight;
-  if(r.kind!=="safety"){setMonkState("compassion",2200);setTimeout(()=>{setMonkState("clarity",1200);sfxChime()},250)}
+  if(r.kind!=="safety"){setMonkState("compassion",2200);setTimeout(()=>{setMonkState("clarity",1200)},250)}
  },wait);
 }
 function offerHeart(text){
  if(!text)return;
- sfxQuill();
  bubble(text,"you");
  const r=respond(text);
  if(r)deliver(r);
 }
-window.__sage={respond:respond,S:S,reset:function(){S.watch=false;S.lastPhil=null;S.mDone=new Set();S.lastKind=null;S.lastCat=null;S.name=null;S.turns=0;S.hints=0;HISTORY.length=0;for(const k in FRESH)delete FRESH[k]},norm:norm,seed:function(x){return mulberry32(x)}};
+window.__sage={respond:respond,S:S,TR:TR,trend:trend,reset:function(){S.watch=false;S.lastPhil=null;S.mDone=new Set();S.lastKind=null;S.lastCat=null;S.name=null;S.turns=0;S.hints=0;S.def=null;S.slowAsked=false;S.arcAt=-9;TR.length=0;HISTORY.length=0;for(const k in FRESH)delete FRESH[k]},norm:norm,seed:function(x){return mulberry32(x)}};
 
+/* Copy chat: the only way anything leaves this window, and only when you press it. */
+function copyChat(){
+ const lines=[...document.querySelectorAll("#dialogueLog .bubble")].filter(b=>!b.classList.contains("typing")).map(b=>(b.classList.contains("you")?"You: ":"Sage: ")+b.textContent);
+ const txt=lines.join("\n\n");
+ const btn=$("copyBtn"),say=m=>{btn.textContent=m;setTimeout(()=>{btn.textContent="Copy chat"},1800)};
+ const fallback=()=>{
+  const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;left:8px;top:8px;width:calc(100% - 16px);height:55%;z-index:9;background:#1a140e;color:#f4ecd8;border:1px solid #d4883a;border-radius:8px;padding:10px;font:13px/1.4 Georgia,serif";
+  document.body.appendChild(ta);ta.focus();ta.select();
+  let ok=false;try{ok=document.execCommand("copy")}catch(e){}
+  if(ok){ta.remove();say("Copied")}
+  else{say("Press Ctrl+C");ta.addEventListener("blur",()=>ta.remove());ta.addEventListener("keydown",ev=>{if(ev.key==="Escape")ta.remove()})}
+ };
+ if(!txt){say("Nothing yet");return}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>say("Copied"),fallback);else fallback();
+}
 /* ============================== BOOT ============================== */
 document.body.addEventListener("click",e=>{
- const amb=e.target.closest("#ambBtn");
- if(amb){
-  if(!AMBIENT_ON){startAmbience();amb.textContent="Ambience: on"}
-  else{stopAmbience();amb.textContent="Ambience: off"}
-  return;
- }
+ if(e.target.id==="copyBtn"){copyChat();return}
  if(e.target.id==="offerBtn"){const v=$("heartInput").value.trim();$("heartInput").value="";offerHeart(v);return}
 });
 $("heartInput").addEventListener("keydown",e=>{
@@ -2843,7 +3425,7 @@ const fmtDate=t=>{const d=new Date(t),hm=" "+pad(d.getHours())+":"+pad(d.getMinu
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){try{window.tvosStorageFull&&window.tvosStorageFull(e)}catch(_){}return false}}};
 const fmtUp=s=>{s=Math.max(0,Math.round(s));const d=Math.floor(s/86400),hr=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sc=s%60;if(d)return d+" d "+hr+" h";if(hr)return hr+" h "+m+" min";if(m)return m+" min "+sc+" s";return sc+" s"};
-const OS={apps:{},wins:[],z:10,bus:{},boot:performance.now(),ver:"1.0 build 1129-0158"};
+const OS={apps:{},wins:[],z:10,bus:{},boot:performance.now(),ver:"1.0 build 1129-0228"};
 OS.on=(ev,f)=>{(OS.bus[ev]=OS.bus[ev]||[]).push(f);return f};
 OS.off=(ev,f)=>{OS.bus[ev]=(OS.bus[ev]||[]).filter(x=>x!==f)};
 /* reboot that always fetches the newest copy of this page (like Ctrl+Shift+R), then reloads */
@@ -11246,7 +11828,7 @@ if(!NEST){setInterval(()=>{if(CH.ok!==true&&!document.hidden)CH.probe()},45000);
 IP.sage="M12 3a4 4 0 100 8 4 4 0 000-8z M4.5 21c0-4.7 3.4-8.5 7.5-8.5s7.5 3.8 7.5 8.5z";
 defApp("sage",{name:"Sage",icon:"sage",cat:"Accessories",w:560,h:660,single:true,desc:"a philosopher to talk to, offline",kw:"sage philosopher twin sovereign chat talk wisdom stoic tao e=l rainbow sophia listening",
  init(win,b){const el=document.getElementById("sagesrc");if(!el){b.append(h("div",{class:"pad"},"Sage is not in this copy of the OS."));return}
-  const f=h("iframe",{title:"Sage",style:"flex:1;border:0;width:100%;height:100%;background:#14110e",allow:"autoplay"});
+  const f=h("iframe",{title:"Sage",style:"flex:1;border:0;width:100%;height:100%;background:#14110e",allow:"clipboard-write"});
   f.setAttribute("sandbox","allow-scripts");f.srcdoc=el.textContent.replace(/<\\\/script/g,"</script");b.append(f);win.frame=f;
   const foc=()=>{try{f.contentWindow.focus();const i=f.contentDocument&&f.contentDocument.getElementById("heartInput");if(i)i.focus()}catch(e){}};win.on.focus=foc;f.addEventListener("load",foc)}});
 
