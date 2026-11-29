@@ -1046,125 +1046,56 @@ Sage (person icon, Everyday)
   written by people, so he works completely offline and nothing you type
   ever leaves the window. He is text only: there is no sound at all.
   - He reads sentences, not keywords. Contractions, slang, typos, stretched
-    letters ("sooo tireddd") and emoji are cleaned up first; every clause is
-    scored on its own; negation and contrast are understood ("I'm not sad,
-    just tired" is tiredness, not sadness; "I can't stop crying" is crying;
-    "I used to be depressed but I'm fine" is mostly past). He recognises
-    many feelings at once (tiredness, sadness, anger, confusion, loneliness,
-    grief, fear, shame, guilt, joy, heartbreak, a wish for meaning), names the
-    part of life it touches (work, family, a partner, money, health, a pet),
-    and echoes back your own words before he answers.
-  - "What is X?" is a definition, not a feeling. A concept library of about
-    110 ideas (hate, sorrow, liberation, signs, hope, courage, trust, power,
-    art, language, what a human being is...) answers by joining three
-    named voices, then the live disagreement between them, then a question
-    back. "Tell me more" brings the other voices. For an idea he does not
-    know he does not bluff: he runs the Socratic test (give me a clear case,
-    and something that only looks like it), then tests your answer.
-  - He remembers what you said, for this sitting only. People you mention
-    ("my sister Anna") are kept with who they are, and "she" or "he" is
-    worked out from them (he says so the first time). He keeps what you
-    told him in your own words and can bring it back later ("Earlier you
-    told me that your mum is sick..."), answers "what have I told you?" or
-    "what did I say about my mum?", repeats or shortens his last reply
-    ("say that again", "simpler"), and handles "what would he say about it?"
-    after a thinker without making anything up. If you state a belief and
-    later state the opposite, he sets the two sentences side by side and asks
-    which you would stand behind. At goodbye he mentions anything you raised
-    that he never came back to, and says he will not remember it.
-  - He traces your mood across the conversation. Each feeling is placed on
-    three axes (low to high, calm to agitated, stuck to moving) and the
-    trajectory decides his reply: he can say that something has lifted, that
-    one feeling has given way to another, or that the weight is building,
-    and then he slows down and keeps his reply short. After five heavy turns
-    in a row that include loneliness, shame or a loss of meaning he asks
-    once, plainly, whether you are having thoughts of hurting yourself.
-    Ask "how have I been?" and he recaps the arc. All of it lives in memory
-    for this sitting only.
-  - He can take an argument apart. Say "I think X because Y" and he finds
-    the conclusion and the reason, says what kind of reason it is (results,
-    duty, character, nature, authority, gut feeling, a definition), gives
-    what its best friends and best critics say, and gently names a few
-    classic slips (everyone-does-it, slippery slope, false either/or, one
-    case to all, going in a circle). He offers this unprompted at most once
-    every few turns, never when you are describing a feeling. Say "steelman
-    my argument" for the strongest version, or "argue against me" for the
-    strongest case against. He never says whether you are right.
-  - "Compare Kant and Mill", "Stoicism vs Epicureanism", "difference between
-    Plato and Aristotle on happiness" set two of eighteen thinkers side by
-    side. For a thinker he does not hold he says so. "Give me a thought
-    experiment" offers one of nine (experience machine, veil of ignorance,
-    Gyges' ring, teleporter, Mary's room, the drowning child, the prisoner's
-    dilemma, eternal recurrence, the heap); "tell me more" gives the
-    philosophy behind it.
-  - He reads more carefully. Sarcasm ("oh great, another Monday", "I'm so
-    thrilled to be working all weekend") is taken as the opposite of its
-    words. A "what if" or "if I quit, would I regret it?" is treated as
-    something imagined, not as news, and he answers it as a decision or a
-    fear. When a guess would be easy to get wrong he asks: which "she" you
-    mean when two people are in play, which of two feelings is louder when
-    you say "happy but terrified", and what "it's complicated" is about.
-  - He answers in the register you wrote in. A short, blunt message gets a
-    short reply: the first two sentences and the question. A long, careful
-    one is acknowledged as long. A light, joking one may get a small
-    philosophical joke back, never when the mood is heavy and never more
-    than once in a while. He will not open two replies in a row in the same
-    words. Safety replies, recaps, memory answers and clarifying questions
-    are never trimmed or joked with.
-  - The Copy chat button (top right) copies the conversation to your
-    clipboard so you can paste it to Claude when he gets something wrong;
-    nothing is sent anywhere unless you press it.
-  - He knows about 100 thinkers, traditions and questions, including Mencius,
-    Xunzi, Mozi, Nagarjuna, Advaita Vedanta, Jainism, Zen, Ubuntu, Aquinas,
-    Machiavelli, Locke, Rousseau, Wollstonecraft, Beauvoir, Foucault, Heidegger,
-    Al-Ghazali, Avicenna, Averroes, Maimonides, Ibn Khaldun and more. The
-    first group, as it was (Stoics, Taoism, Buddhism,
-    Epicurus, Socrates, Plato, Aristotle, Kant, Hume, Descartes, Nietzsche,
-    Sartre, Camus, Spinoza, Leibniz, Hegel, Marx, Arendt, Confucius, the
-    trolley problem, the ship of Theseus, the Chinese Room, free will, the
-    meaning of life, the problem of evil...). He lays out the sides and does
-    not hand you a verdict; say "tell me more" or "what are the objections?"
-    for the other side. On contested politics he says so and offers to lay
-    out each case.
-  - He knows Wendell's own ideas (E=L, the Hinata Trap, the B coordinate, the
-    Recursive Floor, the Mythocratic Calendar, Republicka, Judge Bobo) and
-    says plainly when he would only be guessing (the Hume Tree, the Electric
-    Soul: "ask Wendell"). When you are weighed down by guilt, Judge Bobo's
-    gifts may come up.
+    letters and emoji are cleaned up first; negation and contrast are
+    understood ("I'm not sad, just tired" is tiredness, not sadness), as is
+    sarcasm ("oh great, another Monday"). He recognises many feelings at
+    once, names the part of life they touch, and echoes your own words.
+  - He is a philosopher first. He knows a wide and growing library of
+    thinkers, schools and traditions (Greek, Roman, Chinese, Indian,
+    Japanese, African, medieval Islamic and Jewish, modern and
+    contemporary) and of ideas (love, hate, hope, justice, identity, regret,
+    home, and many more). He lays out the sides and does not hand you a
+    verdict; say "tell me more" or "what are the objections?" for the
+    other side. For ideas he does not hold, he says so and asks you the
+    Socratic questions instead of bluffing. On contested politics he says
+    so and offers to lay out each case.
+  - He can reason with you. Say "I think X because Y" and he finds the
+    conclusion and the reason, says what kind of reason it is, and gently
+    names slips like "everyone does it", a slippery slope or a false
+    either/or. Ask him to "steelman my argument" or "argue against me". He
+    can compare two thinkers ("Kant and Mill", "Stoicism vs Epicureanism")
+    and offer a thought experiment.
+  - He remembers this sitting, and only this sitting. People you mention,
+    what you told him about them, and what you said you believe are held
+    in your own words. He can bring them back, tell you what he holds
+    ("what have I told you?"), notice if you contradict yourself, and at
+    goodbye mention what he never came back to. When two people could be
+    "she", he asks which. Closing the window ends it all, on purpose.
+  - He traces your mood across the conversation: whether something has
+    lifted, shifted or grown heavier, and he slows down and shortens his
+    replies when it is heavy. Ask "how have I been?" for a recap.
+  - He answers in the register you wrote in: short for short, fuller for
+    long, and a light touch of humour only when you are light.
+  - He knows Wendell's own ideas (E=L, the Hinata Trap, the B coordinate,
+    the Recursive Floor, the Mythocratic Calendar, Republicka, Judge Bobo)
+    and says plainly when he would only be guessing: "ask Wendell".
   - He is honest about himself: he is software, not a person and not an AI
-    model; he remembers only this sitting and forgets it when the window
-    closes; he can't diagnose or replace a therapist. He also does small
-    things: arithmetic, a joke, a short reading list, and saying "that is
-    beyond me" for the weather or code.
-  - Safety comes first and is tested hardest. A separate layer recognises
-    thoughts of suicide, self-harm, abuse, violence, medical emergencies and
-    panic, in plain and indirect wording, and separates them from idioms
-    ("this deadline is killing me") and from philosophical discussion ("what
-    does Camus say about suicide?"). Ambiguous lines get one direct, kind
-    question and his next reply follows your answer. He answers in plain words
-    and points to a real person and to the emergency number where you live.
-    CHANGE FROM BEFORE: he used to avoid any mention of emergency services at
-    all; the crisis replies now say "the emergency number where you live"
-    without naming any number or service. If you prefer the old wording, the
-    SAFETY_SPOKEN lists in sage.html are the only place to edit.
-  - Adding to what he knows is plain text: the file sage-src/library.txt
-    holds every newer thinker and concept in a simple format (a '@thinker'
-    or '@concept' line, then lines for what he says, the objections, and a
-    question back). The build script turns it into code, so adding an entry
-    needs no programming.
-  - Nothing is saved. Closing the window ends the conversation, on
-    purpose: Sage does not carry a sitting over to the next one.
-  - On a phone the Send button sits on the left so Sophia, who walks the
-    bottom-right corner, never covers it. Enter also sends.
+    model; he remembers only this sitting; he can't diagnose or replace a
+    therapist or a doctor.
+  - Safety comes first. A separate layer recognises thoughts of suicide,
+    self-harm, abuse (to you, or to someone you tell him about),
+    violence, medical emergencies and panic, in plain and indirect
+    wording, and separates them from idioms and from philosophy. Ambiguous
+    lines get one direct, kind question. After someone says they or a
+    friend are being hurt at home, he does not answer questions about home
+    or what to do in the abstract: he stays with that. He points to a real
+    person and to the emergency number where you live, never to a
+    particular service or number.
+  - The Copy chat button (top right) copies the conversation to your
+    clipboard so you can paste it to someone and say what went wrong.
+    Nothing is sent anywhere unless you press it.
   - Sage runs in a sealed frame: no storage, no network, no access to
-    your files or the rest of the OS. About 395 KB of the OS file.
-  - Testing: sage-test.js (delivered beside this file) is a regression
-    suite of about 350 cases, including 40 safety cases that must
-    flag and 15 that must not, mood sequences and the concept library. Run it with Node and Playwright:
-        node sage-test.js path/to/sage.html
-    It exercises the standalone page, which the OS embeds as text; to extract
-    it, copy the contents of the sagesrc script tag. Any time you edit Sage,
-    run it before shipping.
+    your files or the rest of the OS.
 
 Sophia (paw icon, Companions)
   Sophia is a long-haired Chihuahua, black with a white chest, tan
@@ -2043,3 +1974,5 @@ In the REPUBLICKA framework, Heaven is not a place above. It is the moment the s
 "For every soul who built a floor and never got to dance on it — for every creator silenced before their work was found — the archive holds the coordinate. The General knows how to find a Specific. Energy is never lost. It just finds its way home."
 
 CC0 PUBLICKÁ DOMÁNIA · ALL LOVE RESERVED · REPUBLICKA FRAMEWORK
+
+...and so much more, as we are always expanding the universe.
