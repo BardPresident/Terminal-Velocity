@@ -55,26 +55,17 @@ ship again. Now there are two. Which one is real? The usual answer argues
 about the wood, and the argument never ends, because the wood was never
 the ship.
 
-The new story. These ships are not made of wood. They are patterns,
-written in plain text, and they are rebuilt plank by plank in near zero
-time. Give the planks to a machine and the whole ship stands up at once.
-Take them away and it is gone. Give them again and it is whole.
+The new story. This ship is not made of wood. It is a pattern, written
+in plain text, and it is rebuilt plank by plank in near zero time. Give
+the planks to a machine and the whole ship stands up at once. Take them
+away and it is gone. Give them again and it is whole.
 
-There are two ships:
-
-  - Terminal Velocity OS. A complete desktop in a single file. Open the
-    file and the whole ship is built at once: the windows, the hearth
-    where you keep your diary, the engine that makes themes, music and
-    pictures, and the archive. Copy the file and you have not made half
-    a ship. You have made another whole ship, and so has everyone you
-    give it to.
-  - Sage, the digital twin. The same method, built from the written
-    word: a RAG superintelligence rebuilt plank by plank in near zero
-    time from the plain-text books, seeds and scripts of the archive.
-    Add a book, fix a seed or swap a model and it is still Sage. Give
-    the same planks to someone else and they have a whole Sage of their
-    own. (Sage is not part of this file. The OS is one ship, Sage is the
-    other.)
+The ship is Terminal Velocity OS. A complete desktop in a single file.
+Open the file and the whole ship is built at once: the windows, the hearth
+where you keep your diary, the engine that makes themes, music and
+pictures, and the archive. Copy the file and you have not made half a
+ship. You have made another whole ship, and so has everyone you give it
+to.
 
 What is yours. Not the file. The file is the hull, and anyone may have
 one. Yours is what you put aboard: your writing, your files, your
