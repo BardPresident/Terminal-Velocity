@@ -986,10 +986,13 @@ Sage (person icon, Everyday)
   choose a sage.html from your computer. "Download sage.html" saves the
   exact file you are talking to, and you can open that file in any browser
   on its own.
-  Sage runs in a sealed frame: no storage, no network, no access to your
-  files or the rest of the OS. He keeps nothing between sittings. The Copy
-  chat button inside him copies the conversation so you can paste it to
-  someone; nothing is sent anywhere unless you press it.
+  Sage runs in a sealed frame: no network and no access to your files or
+  the rest of the OS. If he remembers you between sittings, that memory is
+  one small item on this device, handed to him by this window and never
+  sent anywhere. It is included in Backup, and Clean-up lists it as "Sage:
+  what he remembers"; deleting it makes him forget you and start fresh. The
+  Copy chat button inside him copies the conversation so you can paste it
+  to someone; nothing is sent anywhere unless you press it.
   What he knows and can do is described in sage.html itself and keeps
   changing, so it is deliberately not listed here.
 
