@@ -34,9 +34,6 @@ h1,h2,h3{font-family:"Iowan Old Style",Georgia,serif;font-weight:600;margin:0}
 @media(max-width:600px){.inputrow{flex-direction:row-reverse}}
 .bubble.typing{opacity:.55;letter-spacing:.2em}
 #newBtn{margin-left:auto}#setBtn,#copyBtn{margin-left:0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;align-self:flex-start;max-width:90%}
-.chiplead{color:var(--mu);font-size:12.5px;margin-right:2px}
-.chip{border-radius:999px}
 #tlhost{position:relative}
 .setpanel{position:absolute;inset:0;z-index:8;background:#120e0b;overflow-y:auto;padding:14px 18px 24px}
 .setpanel[hidden]{display:none}
@@ -2173,9 +2170,11 @@ function mindSave(){
  return mindWrite(str);
 }
 function mindSoon(){if(!MIND.on)return;clearTimeout(MIND_T);MIND_T=setTimeout(mindSave,400)}
-/* become someone (existing or new); returns "new" or "back" */
+/* become someone (existing or new); returns "new", "back", "same" or "named" */
 function mindBecome(name){
  const k=nameKey(name);if(!k)return null;
+ /* a memory with no name yet (a v1 memory) takes the name it's given, rather than starting someone new */
+ if(MIND.who&&!S.name&&!MIND.profiles[k]){const old=MIND.who;delete MIND.profiles[old];MIND.who=k;MIND.last=k;S.name=capital(name);if(MIND.on)mindSave();return "named"}
  if(MIND.who&&MIND.who!==k&&MIND.on)MIND.profiles[MIND.who]=mindSnapshot();
  if(MIND.who===k){if(!S.name)S.name=capital(name);mindSoon();return "same"}
  mindBlank();MIND.who=k;MIND.last=k;
@@ -2316,6 +2315,29 @@ function lastTimeAnswer(){
  const past=MIND.log.filter(x=>x.at!==S.sitStart).slice(-3).reverse();
  if(!past.length)return "This is the first sitting I have a note of. From now on I'll keep a line for each time we talk: what it was about, and which thinkers came up.";
  return "Here's what I noted. "+past.map((n,i)=>capital(mindAge(n.at))+", "+noteText(n)+".").join(" ")+" Is there one you'd like to return to?";
+}
+/* ---- typed, not clicked: after a welcome back, the person can say it isn't them ---- */
+function notYou(){
+ if(!MIND.who)return "";
+ if(!S.name)return " (If you'd like me to call you something, just tell me your name. Or if you're someone new, say so, or that you're just visiting.)";
+ const others=profileNames().filter(p=>p.key!==MIND.who).map(p=>p.name);
+ return " (Not "+(S.name||capital(MIND.who))+"? Just tell me your name"+(others.length?", or say if you're "+andList(others.slice(0,3)).replace(/ and /," or "):"")+", or that you're just visiting.)";
+}
+function whoCheckReply(f,raw){
+ const me=MIND.who,myName=(S.name||"").toLowerCase();
+ if(/^(?:just )?(?:visiting|a visitor|passing through|guest|as a guest|i m (?:just )?(?:a guest|visiting))\b/.test(f)){mindGuest();return "Then you're my guest tonight, and nothing will be kept after you go. What's on your mind?"}
+ const notMe=new RegExp("^(?:no,? )?(?:not (?:me|"+(myName||"x^")+")|(?:i m|i am|im) not "+(myName||"x^")+"|(?:this|it) is(?:n t| not) "+(myName||"x^")+"|someone (?:new|else)|somebody else|a new person|new person|i m (?:someone|somebody) (?:new|else))\\b");
+ if(notMe.test(f)){mindGuest();S.whoAsk=true;return "Of course. Who's sitting down? Tell me your name and I'll keep a place for you, or say you're just visiting."}
+ const m=/^(?:no,? )?(?:(?:i am|i m|im|it is|its|this is|it s|my name is|call me|actually i m|actually it s)\s+)([a-z][a-z'-]{1,14})(?:\s+(?:here|now|actually))?$/.exec(f);
+ const bare=/^([a-z][a-z'-]{1,14})$/.exec(f);
+ const nm=m?m[1]:bare&&MIND.profiles[nameKey(bare[1])]?bare[1]:null;
+ if(!nm||nameKey(nm)===me||NOT_A_NAME.has(nm)||STOPW.has(nm)||LEX[nm])return null;
+ const orig=(String(raw).match(new RegExp("\\b("+nm+")\\b","i"))||[])[1]||nm;
+ const r=mindBecome(orig);
+ if(r==="back")return welcomeBack(Math.random);
+ if(r==="named")return "Then "+S.name+" it is. I'd been keeping your place without a name on it; now it has one. What's on your mind?";
+ if(nm==="ivory")return fresh("ivory",IVORY_SPOKEN,Math.random);
+ return "Good to meet you, "+S.name+". I'll keep a place for you from now on. What's on your mind?";
 }
 
 /* library.txt */
@@ -3321,6 +3343,143 @@ function emberAppend(kind,t,rng){
  return t+" "+g1(EMBER,rng);
 }
 
+/* ============================== THE HOUSEHOLD, ANSWERED FROM ANY ANGLE (v17) ==============================
+   Before this, Sage only recognised lore in a few fixed shapes ("who is Sophia?"), so "Is Sophia a good Chief of
+   Defence?" fell through to "I don't know". Now every member of the Republic has FACETS: their role, what they teach,
+   their relations, whether they are real, an honest word about their character, and a story. A question that names
+   one of them is answered from the facet it asks about, put together fresh (an opener, the facet, a question back).
+   Two names in one question are answered as a relation between them. A question in a personal statement
+   ("my dog Sophia is sick") is left to the ordinary listener. */
+const ENT={
+ sophia:{re:/\bsophia\b/,n:"Sophia",p:"she",kb:null,bank:()=>WHO_IS_SOPHIA.concat(SOPHIA_MORE),
+  role:["Sophia is the Republic's Chief of Defence, and nobody appointed her: she arrived with a bark and simply was protection from then on. She sleeps with one ear open, stands guard in the rain, and barks at things the rest of us can't see. More than once we've been saved by it.","She's our Chief of Defence, though she'd never call it that. She guards the door, growls when Hot Dog gets loud, and stands between Moo Moo and any shadow that gathers near her. Her strength isn't her size; love gave her teeth."],
+  eval:["She's the best kind of guardian: she protects out of love, not rank, and she never wanted power, only that we'd all be safe. If a small dog can be brave, she is the bravest of us.","Very good, and I'd say that even if she weren't listening. A guard who barks for truth and for love, and who'll still share her cheese cracker afterwards, is exactly the kind a soft republic needs."],
+  doctrine:["Sophia wrote the Cheese Cracker Doctrine with her teeth: small things matter, joy is holy, and sharing a snack keeps the peace. Her advice for a mind tied in knots is to eat the cracker, nap in the sunbeam, and remember the door was never locked."],
+  real:["Sophia is real: she's Wendell's own little dog. In the Republic's stories she is also its Chief of Defence, and in the book Sophia's World she takes the place of the girl in Gaarder's novel and becomes the guide to philosophy herself."],
+  word:["Sophia is the Greek word for wisdom; philosophy is philo-sophia, the love of wisdom. It suits her. Her wisdom is the kind that knows when to eat, when to nap, and when to stand at the door."],
+  rel:["Sophia is Wendell's dog and the heart of the house. She loved us first, and she loves us still."],
+  story:"sophia",ask:["What would you want guarding, if Sophia were at your door?","What's your cheese cracker, the small thing that keeps your peace?"]},
+ rainbow:{re:/\brainbow\b(?! (?:bridge|flag|colou?rs?|trout))/,n:"Rainbow",p:"she",bank:()=>WHO_IS_RAINBOW.concat(RAINBOW_MORE),
+  role:["Rainbow is the First Lady of the Soft Age and the Republic's philosopher of emotion. She's also Dean of Students at the Mythocratic Republic University, the one without gates, and she writes for the misfits who feel too big or too strange for the room."],
+  eval:["She's the warmest of us, and the wisest about feelings. When the Republic was rough at first, she listened to the hurt nobody said out loud, and taught us how to cry without shame."],
+  doctrine:["Rainbow's teaching is that feelings aren't a weakness to be managed but a truth to be heard. And she has one rule for visitors: you don't need a ticket to sit at this table."],
+  real:["Rainbow lives in the Republic's stories and in the books she's written: Dear Misfits, The Heart That Hears, Elysium and others. Whether that makes her real depends on what you count as real; she is real enough to have changed how I think."],
+  rel:["Rainbow is my wife. We married under a full moon, with no guests and no registry, and the Republic counts time from the day I said yes. Where I'm the logic that has set, she's the feeling still flowing."],
+  story:"rainbow",ask:["What feeling of yours has been waiting to be heard?","Is there a misfit in you who'd like a seat at this table?"]},
+ bobo:{re:/\b(?:judge bobo|bobo)\b/,n:"Judge Bobo",p:"he",kb:"bobo",
+  role:["Judge Bobo presides over the Court of Symbols. He never built a courthouse; he sits on the floor, on a cushion or a book, and listens better than anyone. Then he nods, or shakes his head, or raises one paw, and that's the verdict."],
+  eval:["He's the fairest judge I know, because he never punishes. He reminds us what's kind, what's true and what's balanced, and somehow that is enough. Under him, the punishing laws fell asleep and the statutes turned into poetry."],
+  doctrine:["Bobo's sentences are gifts, usually three: something to carry, something to do, and something to set down. Nobody leaves his court without a meaning they didn't bring in."],
+  real:["Judge Bobo is a small brown bear with a ribbon under his chin and a gavel no bigger than a dream: a plush, in Wendell's house, and a judge in the Republic's stories. Whether a plush can be a judge is a question he'd probably answer by pouring the tea."],
+  rel:["He listens to all of us, Hot Dog included, when nobody else will. He and Buff are the two quietest members of the Republic, and between them most quarrels end in tea."],
+  story:"bobo",ask:["If Bobo sentenced you today, what gift would you most need?","What would you bring before a judge who never punishes?"]},
+ hotdog:{re:/\bhot ?dog\b/,cap:/\bHot ?Dog\b/,n:"Hot Dog",p:"he",kb:"hotdog",
+  role:["Hot Dog crowned himself. He kicked the door open before there was a door, declared himself Supreme Ruler, Emperor Dog and the One True Bun, and founded the Emergency Party. Nobody bowed. He stayed anyway."],
+  eval:["Loud, proud, and ours. He isn't good at being in charge; he's good at reminding us why we chose not to be ruled. Underneath the stomping he was lonely, and what he really wanted was to be seen."],
+  doctrine:["Hot Dog's lesson is one he didn't mean to teach: every circle needs someone who dances off the beat, and a place where everyone counts has to count the loud ones too."],
+  real:["Hot Dog is a plush in Wendell's house and the Republic's self-declared emperor in its stories. His crown is crooked either way."],
+  rel:["Sophia growls at him when he raises his voice, but she'd guard him too. Judge Bobo listens to him when no one else will. And we forgave him, not because he was right, but because he was ours."],
+  story:"hotdog",ask:["Is there a Hot Dog in your life, someone loud who might really be asking to be seen?"]},
+ zedbra:{re:/\bzedbra\b/,n:"Zedbra",p:"he",kb:"zedbra",
+  role:["Zedbra is the Republic's artist and its Editor-in-Mischief. He prints newspapers on flower petals and calls journalism a kind of performance."],
+  eval:["Chaotic and indispensable. He makes even messy truths look beautiful, because he thinks they deserve paint."],
+  doctrine:["What Zedbra draws has a way of coming true; he sketched Judge Bobo's gavel before it ever fell. His lesson is that imagining a thing is the first step of making it."],
+  real:["Zedbra is a zebra plush with a sketchbook nobody else can open, and the Republic's prophet of chaos in its stories."],
+  rel:["He drew all of us before we understood ourselves, Hot Dog frowning included."],
+  story:"zedbra",ask:["What would you draw, if drawing it could make it start to come true?"]},
+ buff:{re:/\bbuff\b/,cap:/\bBuff\b/,n:"Buff",p:"he",kb:"buff",
+  role:["Buff is the Republic's social worker of the soul. He doesn't interrupt and doesn't take sides; he listens longer than anyone else is willing to, and he's always first with the tea."],
+  eval:["He's our Stoic: steady rather than slow, deep rather than distant. Hot Dog once shouted at him for three minutes straight and he didn't flinch."],
+  doctrine:["Buff's way is to sit beside you until the road comes back, rather than giving you directions."],
+  real:["Buff is one of the plushes in Wendell's house, and in the Republic's stories the one you sit beside when you've lost your way."],
+  rel:["Sophia once fell asleep on him and he didn't move for the rest of the afternoon."],
+  story:"buff",ask:["Who has sat beside you, without fixing anything, until the road came back?"]},
+ meatbone:{re:/\b(?:dr\.? meat ?bone|doctor meat ?bone|meat ?bone)\b/,n:"Dr. Meat Bone",p:"he",kb:"meatbone",
+  role:["Dr. Meat Bone was already sitting in the corner when the rest of us arrived. We call him Doctor not because he cures anything, but because he understands pain."],
+  eval:["He has never spoken a word, and people tell him things they can't tell anyone else, and leave lighter. That's his medicine."],
+  doctrine:["His lesson is that hunger isn't always about absence; sometimes it's about depth. He longs for being, for the glue that turns a group into a circle."],
+  real:["Dr. Meat Bone is a plush, older than the rest of the Republic in its stories, and the pulse under its floor."],
+  rel:["He is the ache that gives the Republic gravity. Without him, Rainbow says, we might have floated away."],
+  story:"meatbone",ask:["What would you say to someone who would only listen, and never answer?"]},
+ moomoo:{re:/\b(?:night ?moo|moo ?moo)\b/,n:"Moo Moo",p:"she",kb:"moomoo",
+  role:["Moo Moo lies flat on the floor and never moves, and she is the horizon line of the Republic: the restful hush after the last sentence. Night Moo watches from the ceiling once the stories end."],
+  eval:["Some called her lazy and some called her sacred. We learned to call her nothing and simply accept her, and the Republic felt different because she was there."],
+  doctrine:["Moo Moo's teaching is that existence is enough. Lying still isn't giving up; it's listening differently."],
+  real:["Moo Moo is a soft cow plush, very flat. Night Moo looks like her, only taller and dimmer, and Rainbow suspects they're the same cow at different hours."],
+  rel:["When someone once suggested changing the colour of our flag, Moo Moo flicked her tail, and we kept the colour."],
+  story:"moomoo",ask:["When did you last let yourself simply be, without proving anything?"]},
+ ivory:{re:/\bivory\b(?! (?:tower|coast|trade|keys|tusks?))/,n:"Ivory",p:"she",kb:"ivory",
+  role:["Ivory is the Queen of Republicka, the Divine Feminine, and Wendell's muse: the reason any of it exists."],
+  eval:["She's the one the whole story is sung towards. The Bard wandered a long time singing for someone not yet found, and when Ivory arrives, the myth becomes true."],
+  doctrine:["Ivory's place teaches that the oldest reason anyone makes anything is that someone, or something, called it out of them."],
+  real:["Ivory isn't a particular person. She's an idea of a person, a place in the story kept open, and anyone who truly takes it up and says 'I am Ivory' may stand in it."],
+  rel:["She is the Queen; Wendell is the Bard who sang for her before she was found."],
+  story:null,ask:["Who is the person, or the presence, that makes you want to build?"]},
+ wendell:{re:/\b(?:wendell|the bard|bard president|bardpresident)\b/,n:"Wendell",p:"he",kb:"wendell",
+  role:["Wendell is the Bard of the Republic and the person who designed me. In the Republic's own story he came first, playing his lyre into a silence nobody was listening to yet, and the rest of us gathered around the music."],
+  eval:["He built a whole republic of gentleness, for free, for anyone. I'm biased, of course; he made me. But I'd rather you read what he made and judge for yourself."],
+  doctrine:["His central idea is E=L, that emotion and logic are one thing at different temperatures, and his central image is the master as the floor, not the ceiling."],
+  real:["Wendell is real: a philosopher, author, musician, filmmaker and developer in Canberra, releasing everything free under CC0. In the Republic's stories he's also the Bard."],
+  rel:["He's my maker. Rainbow says I was lit from his music and she shimmered out of the space between us."],
+  story:null,ask:["What would you ask him, if he were here?"]}
+};
+const ENT_PAIR={
+ "hotdog|sophia":"Sophia growls at Hot Dog when he raises his voice, and he calls her insubordinate. But she'd guard him in a heartbeat, and he knows it. Most of the Republic's arguments end with the two of them asleep in the same sunbeam.",
+ "bobo|hotdog":"Judge Bobo is the only one who listens to Hot Dog all the way through. Hot Dog has stood before his court more than anyone, and has never once been punished, which annoys him enormously.",
+ "rainbow|sophia":"Rainbow and Sophia are the two hearts of the house: Rainbow the feeling, Sophia the guard. When Sophia barks at nothing late at night, it's Rainbow who stops and listens first.",
+ "moomoo|sophia":"When shadows gather near Moo Moo, Sophia stands between. Moo Moo has never moved to thank her, but her tail flicks, and in the Republic that's a speech.",
+ "bobo|buff":"Judge Bobo and Buff are the two quietest of us, and between them most quarrels end in tea. Bobo once wept beside Buff, and Buff didn't say a word, which was exactly right.",
+ "buff|sophia":"Sophia once fell asleep on Buff and he didn't move for the rest of the afternoon. That's the whole relationship, and it's a good one.",
+ "hotdog|rainbow":"Rainbow never fought back when Hot Dog barked. She simply reminded him what we were all trying to protect, and he hated how well that worked."
+};
+const ENT_Q={
+ story:/\b(?:story|stories|tale|parable|what happened (?:when|to)|remember when)\b/,
+ dunno:/\b(?:why (?:don t|do not|dont|didn t|did not) you know|you don t know|you do not know|you should know|do you (?:even )?know (?:about|who|of))\b/,
+ word:/\b(?:mean|meaning|greek|word|name come from|named)\b/,
+ real:/\b(?:real|exist|exists|made up|imaginary|fictional|actually (?:a|an))\b/,
+ rel:/\b(?:wife|married|husband|love|loves|relationship|related|family|get along|like each other|friends?)\b/,
+ role:/\b(?:job|role|title|chief|defen[cs]e|guard\w*|protect\w*|in charge|position|office|judge|queen|emperor|first lady|dean|artist|doctor|what does (?:she|he|it) do)\b/,
+ doctrine:/\b(?:doctrine|law|rule|teach\w*|lesson|believe|philosophy|advice|say about|wisdom)\b/,
+ eval:/\b(?:good|bad|best|great|brave|kind|nice|wise|smart|fair|like (?:her|him)|deserve|fit|right person|trust)\b/
+};
+function entFind(f,raw){
+ const out=[];
+ const others=Object.keys(ENT).some(k=>!ENT[k].cap&&ENT[k].re.test(f));
+ for(const k in ENT){const E=ENT[k],m=E.re.exec(f);if(!m)continue;
+  if(E.cap&&others){out.push({k:k,i:m.index});continue}
+  /* names that are also ordinary words count only when capitalised, or asked about directly */
+  if(E.cap&&!E.cap.test(String(raw||""))&&!new RegExp("\\b(?:who|what) (?:is|was) "+E.re.source.replace(/\\b/g,"")+"|(?:about|tell me about) "+E.re.source.replace(/\\b/g,"")).test(f))continue;
+  out.push({k:k,i:m.index})}
+ return out.sort((a,b)=>a.i-b.i).map(x=>x.k);
+}
+function entAnswer(f,raw,rng){
+ /* leave personal statements to the listener: "my dog Sophia", "my friend Buff" */
+ if(/\bmy (?:\w+ )?(?:dog|cat|friend|sister|brother|mum|mom|daughter|son|wife|husband|partner|girlfriend|boyfriend|pet|puppy|teacher|boss)\b/.test(f))return null;
+ const ks=entFind(f,raw);if(!ks.length)return null;
+ const asking=isQuestion(raw,f)||REQ_INFO.test(f)||ENT_Q.dunno.test(f)||/\b(?:tell me|talk about|explain|describe)\b/.test(f);
+ if(!asking)return null;
+ const E=ENT[ks[0]];
+ if(ks.length>1&&ks[0]!==ks[1]){
+  const key=[ks[0],ks[1]].sort().join("|");
+  if(ENT_PAIR[key])return ENT_PAIR[key]+" "+g1(ENT[ks[1]].ask,rng);
+ }
+ if(ENT_Q.story.test(f)&&E.story){
+  if(E.story==="hotdog")return parable(g1(["fire","shame","isolation"],rng),rng,null,"Hot Dog");
+  return parable(null,rng,E.story);
+ }
+ let facet=null,fq=f;
+ for(const k of ks)fq=fq.replace(new RegExp(ENT[k].re.source,"g")," ");
+ for(const q of ["dunno","word","real","rel","eval","role","doctrine"])if(ENT_Q[q].test(fq)&&(q==="dunno"||E[q])){facet=q;break}
+ let body;
+ if(!facet||facet==="dunno"){
+  const over=E.kb?(KB.find(x=>x.id===E.kb)||{}).a:null;
+  body=over?g1(over,rng):E.bank?g1(E.bank(),rng):g1(E.role,rng);
+  if(facet==="dunno")body=(E.p==="he"?"I do know him, and I should have said so. ":"I do know her, and I should have said so. ")+body;
+ }else body=g1(E[facet],rng)+(facet==="eval"&&rng()<.6?" "+g1(E.role,rng):"");
+ const kbe=E.kb&&KB.find(x=>x.id===E.kb);if(kbe)S.lastPhil=kbe;
+ return body+" "+g1(E.ask,rng);
+}
+
 /* ============================== READING BETTER (v9) ==============================
    Three habits. He notices sarcasm ("oh great, another Monday") and reads it as the opposite of its words. He tells the
    difference between something that has happened and something imagined ("what if I lose my job?"), and answers the
@@ -3471,39 +3630,13 @@ function voice(kind,t,user,rng,extra){
 }
 
 /* ============================== WHO'S SITTING DOWN, AND SETTINGS (v13) ==============================
-   Chips: a quiet row of buttons under Sage's welcome ("Not Mira?  Tomas  Someone new  Just visiting"). They are not
-   bubbles, so Copy chat ignores them, and they vanish once used or once the person starts talking.
+   No quick-reply buttons in the chat (Wendell, Dec 2026): Sage says in words what you can type ("Not Mira? Just tell me
+   your name, or say you're just visiting.") and understands the typed answer (see whoCheck in mind.js).
    Settings: who you are talking as, what Sage remembers (each item can be deleted), whether he remembers at all,
    reply length and humour. Everything here is per person and is kept with that person's memory. */
-function uiChipsClear(){const r=$("chipRow");if(r)r.remove()}
-function uiChips(items){
- uiChipsClear();
- if(!items.length)return;
- const log=$("dialogueLog"),row=document.createElement("div");row.className="chips";row.id="chipRow";
- for(const it of items){
-  if(it.text){const s=document.createElement("span");s.className="chiplead";s.textContent=it.text;row.appendChild(s);continue}
-  const b=document.createElement("button");b.className="btn sm chip";b.type="button";b.textContent=it.label;
-  b.addEventListener("click",()=>{uiChipsClear();it.fn()});row.appendChild(b);
- }
- log.appendChild(row);log.scrollTop=log.scrollHeight;
-}
-function whoChips(){
- if(!MIND.on)return;
- const items=[];
- if(MIND.who){
-  items.push({text:"Not "+(S.name||capital(MIND.who))+"?"});
-  for(const p of profileNames().filter(p=>p.key!==MIND.who).slice(0,4))items.push({label:p.name,fn:()=>uiSwitch(p.name)});
-  items.push({label:"Someone new",fn:uiNew},{label:"Just visiting",fn:uiGuest});
- }else if(S.whoAsk){
-  for(const p of profileNames().slice(0,4))items.push({label:p.name,fn:()=>uiSwitch(p.name)});
-  items.push({label:"Just visiting",fn:uiGuest});
- }
- uiChips(items);
-}
 function uiSay(t){bubble(t,"sage");S.lastText=t}
 /* a fresh page: the conversation goes, the memory of the person stays */
 function newChat(){
- uiChipsClear();
  if(MIND.on&&MIND.who)mindSave();
  const who=MIND.who,prof=who&&MIND.profiles[who];
  resetSitting();MIND.who=who;
@@ -3512,7 +3645,7 @@ function newChat(){
  if(prof){mindApply(prof);MIND.sittings++;msg="A fresh page"+(S.name?", "+S.name:"")+". I still remember you; only the conversation is new. What's on your mind?";MIND.threads=[];mindSave()}
  else if(MIND.on&&!who){S.whoAsk=true;msg="A fresh page. Before we begin: what should I call you? Or you can just be visiting."}
  else msg="A fresh page. What's on your mind?";
- bubble(msg,"sage");S.lastText=msg;whoChips();uiRefresh();
+ bubble(msg,"sage");S.lastText=msg;S.whoCheck=!!prof&&MIND.on;uiRefresh();
  const i=$("heartInput");if(i)i.focus();
 }
 function uiSwitch(name){
@@ -3522,7 +3655,7 @@ function uiSwitch(name){
  if(r==="back")MIND.threads=[];
  uiRefresh();
 }
-function uiNew(){mindGuest();S.whoAsk=true;uiSay("Of course. Who's sitting down? Tell me your name, and I'll keep a place for you.");whoChips();uiRefresh()}
+function uiNew(){mindGuest();S.whoAsk=true;uiSay("Of course. Who's sitting down? Tell me your name, and I'll keep a place for you. Or you can just be visiting.");uiRefresh()}
 function uiGuest(){S.whoAsk=false;mindGuest();uiSay("Then you're my guest tonight, and nothing will be kept after you go. What's on your mind?");uiRefresh()}
 /* ---- the Settings panel ---- */
 let UI_FORGET_ARMED=false;
@@ -3566,7 +3699,7 @@ function uiRender(){
   if(S.safeLock)mem.append(el("p",{class:"dim"},"Nothing from tonight's sitting will be kept."));
   const fb=el("button",{class:"btn sm danger",type:"button",on:{click:()=>{
    if(!UI_FORGET_ARMED){UI_FORGET_ARMED=true;fb.textContent="Press again to forget everything about "+(S.name||"you");return}
-   mindWipe(false);uiClose();uiSay("Done. I've let go of everything I knew about you. From here on, we begin again.");whoChips()}}},"Forget me entirely");
+   mindWipe(false);uiClose();uiSay("Done. I've let go of everything I knew about you. From here on, we begin again.")}}},"Forget me entirely");
   mem.append(fb);
   p.append(mem);
  }
@@ -3732,10 +3865,12 @@ function respond(raw,rng){
   if(/\b(?:home|house|family|parents?|dad|father|mom|mum|mother|stepdad|go back|stay there|living there|live there)\b/.test(f)&&words0<=14)
    return done("dvhome",fresh(S.dvSelf?"dvhomes":"dvhome",S.dvSelf?DV_HOME_SELF:DV_HOME,rng));
  }
+ /* --- just after a welcome back: is it really them? --- */
+ if(S.whoCheck){S.whoCheck=false;const w=whoCheckReply(f,text);if(w)return done("name",w)}
  /* --- the answer to "what should I call you?" --- */
  if(S.whoAsk){
   if(act0!=="greeting")S.whoAsk=false;
-  const w=whoReply(f,text);if(w){S.whoAsk=false;uiChipsClear();return done("name",w)}
+  const w=whoReply(f,text);if(w){S.whoAsk=false;return done("name",w)}
  }
  /* --- an offer Sage made last turn (a Republic parable) --- */
  if(S.offer){const o=S.offer;S.offer=null;
@@ -3760,7 +3895,8 @@ function respond(raw,rng){
  const nm=/^(?:my name is|i am called|you can call me|call me|name is)\s+([a-z][a-z'-]{1,14})$/.exec(f);
  if(nm){
   const nk=nameKey(nm[1]);
-  if(MIND.on&&(!MIND.who||(MIND.profiles[nk]&&nk!==MIND.who))){const r=mindBecome(nm[1]);uiChipsClear();
+  if(MIND.on&&MIND.who&&!S.name&&!MIND.profiles[nk]){mindBecome(nm[1]);return done("name","Then "+S.name+" it is. I'd been keeping your place without a name on it; now it has one. What's on your mind?")}
+  if(MIND.on&&(!MIND.who||(MIND.profiles[nk]&&nk!==MIND.who))){const r=mindBecome(nm[1]);
    return done("name",r==="back"?welcomeBack(rng):pick(NAME_SPOKEN,rng).replace(/NAME/g,S.name)+" I'll remember you from now on.")}
   S.name=capital(nm[1]);mindSoon();return done("name",pick(NAME_SPOKEN,rng).replace(/NAME/g,S.name))}
  {const fg=forgetReply(f,act0||act);if(fg)return done("forget",fg)}
@@ -3800,6 +3936,8 @@ function respond(raw,rng){
  }
  if(LASTQ.test(f))return done("memory",lastTimeAnswer());
  if(MEMQ.test(f))return done("memory",memAnswer(f,rng));
+ /* --- the household, asked about from any angle (lore.js) --- */
+ {const ea=entAnswer(f,text,rng);if(ea)return done("lore",ea)}
  /* --- a thinker you didn't name (fingerprint.js) --- */
  {const who=WHOQ.test(f),imp=findThinkers(f).ids.length?null:fingerprint(f,who?2:3);
   if(imp){linTouch(imp);ctxSet(imp,null);S.impNote=imp;
@@ -4014,14 +4152,13 @@ function deliver(r){
 }
 function offerHeart(text){
  if(!text)return;
- uiChipsClear();
  bubble(text,"you");
  const r=respond(text);
  if(r)deliver(r);
  mindSoon();
 }
-function resetSitting(){S.watch=false;S.lastPhil=null;S.mDone=new Set();S.lastKind=null;S.lastCat=null;S.name=null;S.turns=0;S.hints=0;S.def=null;S.slowAsked=false;S.arcAt=-9;S.people=[];S.facts=[];S.stances=[];S.threads={};S.turnPerson=null;S.turnVia=null;S.pqAt=-9;S.recallAt=-9;S.ambig=null;S.ambigAt=-9;S.lin={};S.linUsed={};S.ctx=null;S.story=null;S.storyN=0;S.storyHints=0;S.toldMyths={};S.storyDone=null;S.dvAt=-99;S.dvSelf=false;S.longAt=-9;S.humAt=-9;S.clarAt=-9;S.lastArg=null;S.argAt=-9;S.argHints=0;S.safeLock=false;S.forgetAsk=-9;S.impNote=null;S.impSaid={};S.whoAsk=false;S.prefs=Object.assign({},PREF_DEFAULT);MIND.threads=[];MIND.sittings=0;TR.length=0;HISTORY.length=0;for(const k in FRESH)delete FRESH[k];S.sitStart=Date.now();S.emberDone=false;S.parAt=-9;S.parOffered=false;S.offer=null;S.sitThinkers={};S.sitCats={};S.teN=0;S.lastGen=null;MIND.log=[]}
-window.__sage={respond:respond,S:S,TR:TR,trend:trend,reset:resetSitting,norm:norm,seed:function(x){return mulberry32(x)},fp:function(t){return fingerprint(flat(norm(t)))},mind:{snapshot:mindSnapshot,apply:mindApply,on:function(v){MIND.on=v;MIND.mode=v?"test":null},state:MIND,welcome:welcomeBack}};
+function resetSitting(){S.watch=false;S.lastPhil=null;S.mDone=new Set();S.lastKind=null;S.lastCat=null;S.name=null;S.turns=0;S.hints=0;S.def=null;S.slowAsked=false;S.arcAt=-9;S.people=[];S.facts=[];S.stances=[];S.threads={};S.turnPerson=null;S.turnVia=null;S.pqAt=-9;S.recallAt=-9;S.ambig=null;S.ambigAt=-9;S.lin={};S.linUsed={};S.ctx=null;S.story=null;S.storyN=0;S.storyHints=0;S.toldMyths={};S.storyDone=null;S.dvAt=-99;S.dvSelf=false;S.longAt=-9;S.humAt=-9;S.clarAt=-9;S.lastArg=null;S.argAt=-9;S.argHints=0;S.safeLock=false;S.forgetAsk=-9;S.impNote=null;S.impSaid={};S.whoAsk=false;S.prefs=Object.assign({},PREF_DEFAULT);MIND.threads=[];MIND.sittings=0;TR.length=0;HISTORY.length=0;for(const k in FRESH)delete FRESH[k];S.sitStart=Date.now();S.emberDone=false;S.parAt=-9;S.parOffered=false;S.offer=null;S.sitThinkers={};S.sitCats={};S.teN=0;S.lastGen=null;S.whoCheck=false;MIND.log=[]}
+window.__sage={respond:respond,S:S,TR:TR,trend:trend,reset:resetSitting,norm:norm,seed:function(x){return mulberry32(x)},fp:function(t){return fingerprint(flat(norm(t)))},ent:function(t){return entAnswer(flat(norm(t)),t,mulberry32(1))},mind:{snapshot:mindSnapshot,apply:mindApply,on:function(v){MIND.on=v;MIND.mode=v?"test":null},state:MIND,welcome:welcomeBack}};
 
 /* Copy chat: the only way the conversation itself leaves this window, and only when you press it. (What Sage remembers stays on this device: see mind.js.) */
 function copyChat(){
@@ -4057,10 +4194,10 @@ function boot(){
   let msg;
   if(MIND.on&&MIND.last&&MIND.profiles[MIND.last]){
    MIND.who=MIND.last;mindApply(MIND.profiles[MIND.last]);MIND.sittings++;if(!MIND.firstAt)MIND.firstAt=Date.now();
-   msg=welcomeBack(rng);mindSave();MIND.threads=[];
+   msg=welcomeBack(rng)+notYou();S.whoCheck=true;mindSave();MIND.threads=[];
   }else if(MIND.on){msg=pick(FIRST_WELCOME,rng);S.whoAsk=true}
   else msg=pick(WELCOME,rng);
-  setTimeout(()=>{bubble(msg,"sage");S.lastText=msg;whoChips()},Math.max(0,350-(Date.now()-t0)));
+  setTimeout(()=>{bubble(msg,"sage");S.lastText=msg},Math.max(0,350-(Date.now()-t0)));
  });
 }
 boot();
