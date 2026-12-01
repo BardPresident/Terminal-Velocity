@@ -1265,7 +1265,7 @@ const fmtDate=t=>{const d=new Date(t),hm=" "+pad(d.getHours())+":"+pad(d.getMinu
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){try{window.tvosStorageFull&&window.tvosStorageFull(e)}catch(_){}return false}}};
 const fmtUp=s=>{s=Math.max(0,Math.round(s));const d=Math.floor(s/86400),hr=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sc=s%60;if(d)return d+" d "+hr+" h";if(hr)return hr+" h "+m+" min";if(m)return m+" min "+sc+" s";return sc+" s"};
-const OS={apps:{},wins:[],z:10,bus:{},boot:performance.now(),ver:"1.0 build 1129-2311"};
+const OS={apps:{},wins:[],z:10,bus:{},boot:performance.now(),ver:"1.0 build 1201-2139"};
 OS.on=(ev,f)=>{(OS.bus[ev]=OS.bus[ev]||[]).push(f);return f};
 OS.off=(ev,f)=>{OS.bus[ev]=(OS.bus[ev]||[]).filter(x=>x!==f)};
 /* reboot that always fetches the newest copy of this page (like Ctrl+Shift+R), then reloads */
@@ -7694,6 +7694,7 @@ const CL={
   tvos_diary:["Diary","Every page you wrote in the Diary, its colours and its PIN.","Your writing and creations","This is your writing. Deleting it removes every Diary page and the PIN."],
   tvos_sophia:["Sophia","Sophia's settings (size, whether she is out or in bed) and her patrol notebook: counts of windows, pets, treats and the last two weeks of days.","Your writing and creations","Deleting it resets Sophia to a fresh start. She will keep living on the desktop."],
   tvos_theseus:["Theseus ships","Your Theseus game: the ship on your bench and every finished ship on your shelf, with names, share codes and your bottle and plank choices.","Your writing and creations","Deleting it empties your shelf and clears the ship on the bench."],
+  tvos_sage_mind:["Sage: what he remembers","The people, conversations and questions Sage remembers about you between sittings.","Your writing and creations","Deleting it makes him forget you and start fresh."],
   tvos_seq:["Sequencer patterns","Your drum patterns A to D, tempo and mixer settings.","Your writing and creations","Deleting it erases your drum patterns."],
   tvos_tasks:["Tasks","Your task list.","Your writing and creations","Deleting it erases your task list."],
   tvos_bm:["Browser bookmarks","Your bookmarks in the Browser app.","Your writing and creations","Deleting it removes your bookmarks (the two starter bookmarks may come back)."],
@@ -7767,7 +7768,7 @@ const CL={
  /* Erase everything this OS saved on this device (for shared computers). Leaves other pages' data and anything already saved outside the browser. */
  async wipe(){
   const clear=()=>{try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.filter(CL.mine).forEach(k=>localStorage.removeItem(k))}catch(e){}try{const ks=[];for(let i=0;i<sessionStorage.length;i++)ks.push(sessionStorage.key(i));ks.filter(CL.mine).forEach(k=>sessionStorage.removeItem(k))}catch(e){}};
-  OS.erasing=true;clear();
+  OS.erasing=true;clear();if(OS.sageForgot)OS.sageForgot();
   try{const si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(CL.mine(String(k)))return;return si.call(this,k,v)}}catch(e){}
   try{if(DB.db)DB.db.close()}catch(e){}
   await Promise.race([new Promise(res=>{try{const r=indexedDB.deleteDatabase("tvos");r.onsuccess=r.onerror=r.onblocked=()=>res()}catch(e){res()}}),new Promise(r=>setTimeout(r,3000))]);
@@ -7933,6 +7934,7 @@ defApp("cleaner",{name:"Cleaner",icon:"broom",cat:"System",w:820,h:640,single:tr
      else if(t==="cache"){await caches.delete(k)}
      else if(t==="ck"){document.cookie=k+"=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"}
     }catch(e){fail++}}
+   if(ids.indexOf("ls:tvos_sage_mind")>=0&&OS.sageForgot)OS.sageForgot();
    busy=false;if(removed.length)bin=removed;changed=true;sel.clear();await scan();draw();
    toast("Deleted "+(ids.length-fail)+" item"+(ids.length-fail===1?"":"s")+(fail?" ("+fail+" could not be deleted)":"")+(removed.length?". Undo is available until you close Cleaner.":""),fail?1:0)}
   async function undo(){if(!bin.length)return;let n=0;for(const r of bin){try{if(r.t==="ls"){if(r.v!=null){localStorage.setItem(r.k,r.v);n++}}else if(r.t==="idb"){await DB.set(r.k,r.v);n++}}catch(e){}}bin=[];await scan();draw();toast("Put back "+n+" item"+(n===1?"":"s"))}
@@ -8059,9 +8061,20 @@ if(!NEST){setInterval(()=>{if(CH.ok!==true&&!document.hidden)CH.probe()},45000);
    Sage is no longer inside this OS. He lives in his own file, sage.html, and is developed on his own, so the OS never needs to change when he does.
    This app finds that file in this order: sage.html in the same folder as this OS, then https://republicka.life/sage.html, then the last good copy kept on this device
    (so he still opens offline), then a copy the person opens from their own computer. He runs in a sealed frame, so he cannot touch the rest of the OS.
-   "Download sage.html" saves the exact file being shown. The only thing kept here is that copy, in IndexedDB "tvos_sage"; Sage himself keeps nothing between sittings. */
+   "Download sage.html" saves the exact file being shown. The copy of the file itself is kept in IndexedDB "tvos_sage".
+   What Sage remembers about the person between sittings is kept by him, as one string he writes as JSON, under localStorage "tvos_sage_mind" (Backup covers it like every tvos_ key,
+   and Cleaner lists it). He cannot touch storage himself (the frame is sandboxed with allow-scripts only), so this app is a small message bridge, like the one in Cartridges.
+   Only messages from this window's own frame, and only objects with a "sage" field, are heard:
+     {sage:"set",v:<string up to 512 KB>} stores v, or answers {sage:"err",why:"too big"} / {sage:"err",why:"not a string"} / {sage:"err",why:"full"}
+     {sage:"get",n:<any>}                 answers {sage:"val",n:<same n>,v:<stored string or null>}
+     {sage:"clear"}                       removes it and answers {sage:"val",n:"clear",v:null}
+   Sent to him: {sage:"flush"} when the window is closing (the close waits ~200 ms so his last save lands), and {sage:"forgot"} when Cleaner deletes the key while he is open.
+   Sage works with or without this bridge: if no reply comes he simply behaves as he would without memory. */
 IP.sage="M12 3a4 4 0 100 8 4 4 0 000-8z M4.5 21c0-4.7 3.4-8.5 7.5-8.5s7.5 3.8 7.5 8.5z";
 (()=>{
+const MIND="tvos_sage_mind",MINDMAX=512*1024;
+/* Cleaner calls this after it deletes MIND, so an open Sage drops his in-memory copy instead of saving it back. */
+OS.sageForgot=()=>{try{for(const w of OS.wins){if(w.app==="sage"&&w.frame&&w.frame.contentWindow)try{w.frame.contentWindow.postMessage({sage:"forgot"},"*")}catch(e){}}}catch(e){}};
 const SOURCES=[["sage.html","this site"],["https://republicka.life/sage.html","republicka.life"]];
 const idb=()=>new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error("no indexedDB"));const q=indexedDB.open("tvos_sage",1);q.onupgradeneeded=()=>q.result.createObjectStore("f");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 const cget=async()=>{try{const d=await idb();return await new Promise(r=>{const q=d.transaction("f").objectStore("f").get("sage");q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}};
@@ -8102,7 +8115,15 @@ defApp("sage",{name:"Sage",icon:"sage",cat:"Accessories",w:560,h:690,single:true
   fi.onchange=()=>{const file=fi.files&&fi.files[0];fi.value="";if(!file)return;
    if(file.size>8e6){toast("That file is too big to be Sage.",1);return}
    file.text().then(t=>{if(!looksRight(t)){toast("That does not look like sage.html.",1);return}cput(t);show(t,"From your file: "+file.name)}).catch(()=>toast("Could not read that file.",1))};
-  const old=win.on.close;win.on.close=()=>{dead=true;try{old&&old()}catch(e){}};
+  const say=m=>{try{f.contentWindow&&f.contentWindow.postMessage(m,"*")}catch(e){}};
+  const bridge=e=>{const d=e.data;if(e.source!==f.contentWindow||!d||typeof d!=="object"||!("sage" in d))return;
+   if(d.sage==="set"){if(typeof d.v!=="string"){say({sage:"err",why:"not a string"});return}if(d.v.length>MINDMAX){say({sage:"err",why:"too big"});return}
+    if(OS.erasing)return;try{localStorage.setItem(MIND,d.v)}catch(x){say({sage:"err",why:"full"})}}
+   else if(d.sage==="get"){let v=null;try{v=localStorage.getItem(MIND)}catch(x){}say({sage:"val",n:d.n,v:typeof v==="string"?v:null})}
+   else if(d.sage==="clear"){try{localStorage.removeItem(MIND)}catch(x){}say({sage:"val",n:"clear",v:null})}};
+  addEventListener("message",bridge);
+  win.onclose=async()=>{say({sage:"flush"});await new Promise(r=>setTimeout(r,200))};
+  const old=win.on.close;win.on.close=()=>{dead=true;removeEventListener("message",bridge);try{old&&old()}catch(e){}};
   load()}});
 })();
 
