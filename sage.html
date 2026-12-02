@@ -2013,7 +2013,8 @@ function scanStance(f,raw){
  const body=m[1];
  const neg=/^i do not (?:believe|think)/.test(f)||NEGRE.test(body);
  const words=new Set(contentWords(body.replace(NEGRE,"")));
- if(words.size<2)return null;
+ if(/\bfree will\b/.test(body))words.add("freewill");
+ if(words.size<2&&!/\b(?:free will|god|soul|fate|karma|meaning|truth|justice|love|death|afterlife|morality|consciousness|heaven|hell)\b/.test(body))return null;
  let hit=null;
  for(const s of S.stances){
   if(s.used)continue;
@@ -2088,6 +2089,7 @@ function mindLock(){
  for(const p of S.people)if(!p.old)p.sens=true;
  for(const s of S.stances)if(!s.old)s.sens=true;
  for(const t in S.threads)S.threads[t].sens=true;
+ for(const e of S.events||[])if(e.at>=(S.sitStart||0))e.sens=true;
 }
 /* this person's memory, as it should be stored */
 function mindSnapshot(){
@@ -2101,13 +2103,14 @@ function mindSnapshot(){
  if(!S.safeLock){for(const t in S.threads){const th=S.threads[t];if(!th.asked&&!th.sens&&TOPIC_NAME[t]&&threads.indexOf(t)<0)threads.push(t)}
   for(const t in S.threads)if(S.threads[t].asked)threads=threads.filter(x=>x!==t)}
  const note=sitNote(),log=MIND.log.filter(x=>x&&x.at!==S.sitStart).concat(note?[note]:[]).slice(-50);
- return {name:S.name||null,prefs:prefs,log:log,people:people.slice(-20),facts:facts.slice(-60),stances:stances.slice(-30),lin:lin,myths:Object.assign({},S.toldMyths),threads:threads.slice(-4),sittings:MIND.sittings,firstAt:MIND.firstAt||now,lastAt:now};
+ const events=(S.events||[]).filter(e=>!e.sens&&!(e.asked&&now-e.due>30*864e5)).slice(-12);
+ return {name:S.name||null,prefs:prefs,log:log,events:events,likes:Object.assign({},S.likes||{}),people:people.slice(-20),facts:facts.slice(-60),stances:stances.slice(-30),lin:lin,myths:Object.assign({},S.toldMyths),threads:threads.slice(-4),sittings:MIND.sittings,firstAt:MIND.firstAt||now,lastAt:now};
 }
 /* forget the person in S (not the store) */
 function mindBlank(){
  S.people=[];S.facts=[];S.stances=[];S.threads={};S.name=null;S.lin={};S.linUsed={};S.toldMyths={};S.turnPerson=null;S.ctx=null;
  S.prefs=Object.assign({},PREF_DEFAULT);
- MIND.threads=[];MIND.sittings=0;MIND.firstAt=0;MIND.lastAt=0;MIND.log=[];
+ MIND.threads=[];MIND.sittings=0;MIND.firstAt=0;MIND.lastAt=0;MIND.log=[];S.events=[];S.likes={};
 }
 /* load one person's memory into S */
 function mindApply(o){
@@ -2115,10 +2118,14 @@ function mindApply(o){
  if(o.v===1)o=Object.assign({},o);
  if(o.name&&!S.name)S.name=String(o.name).slice(0,20);
  S.prefs=Object.assign({},PREF_DEFAULT,o.prefs||{});
- const T0=-1000;
+ const T0=-1000,NOW=Date.now();
+ /* fading: what hasn't come up for a long while is let go, so nobody is held to who they were */
+ const fresh_=(x,days)=>!x.at||NOW-x.at<days*864e5;
+ S.events=(o.events||[]).filter(e=>e&&e.m&&e.due&&!(e.asked&&NOW-e.due>30*864e5)&&!(!e.asked&&NOW-e.due>21*864e5));
+ S.likes=Object.assign({},o.likes||{});
  for(const p of (o.people||[]).slice(-20)){if(!p||!p.rel)continue;if(S.people.some(q=>q.rel===p.rel&&(q.name||null)===(p.name||null)))continue;S.people.unshift({rel:p.rel,name:p.name||null,gender:p.gender||genderOf(p.rel),turn:T0,created:T0,said:false,old:true})}
- for(const f of (o.facts||[]).slice(-60))if(f&&f.m)S.facts.unshift({turn:T0,m:String(f.m),topics:f.topics||[],person:f.person||null,cat:f.cat||null,at:f.at||0,old:true});
- for(const s of (o.stances||[]).slice(-30))if(s&&s.raw)S.stances.unshift({turn:T0,neg:!!s.neg,words:new Set(s.words||[]),raw:String(s.raw),used:false,at:s.at||0,old:true});
+ for(const f of (o.facts||[]).slice(-60))if(f&&f.m&&fresh_(f,240))S.facts.unshift({turn:T0,m:String(f.m),topics:f.topics||[],person:f.person||null,cat:f.cat||null,at:f.at||0,old:true});
+ for(const s of (o.stances||[]).slice(-30))if(s&&s.raw&&fresh_(s,365))S.stances.unshift({turn:T0,neg:!!s.neg,words:new Set(s.words||[]),raw:String(s.raw),used:false,at:s.at||0,old:true});
  for(const k in (o.lin||{}))if(typeof o.lin[k]==="number")S.lin[k]=Math.max(S.lin[k]||0,o.lin[k]*.6);
  Object.assign(S.toldMyths,o.myths||{});
  MIND.threads=Array.isArray(o.threads)?o.threads.filter(t=>TOPIC_NAME[t]):[];
@@ -2235,11 +2242,12 @@ function welcomeBack(rng){
  let s=fresh("wb",["Welcome back"+nm+". The candle's still lit, and your chair is where you left it.","Ah"+nm+". Come in, sit down. It's good to see you again.","There you are"+nm+". I kept the fire going."],rng);
  const th=MIND.threads.filter(t=>TOPIC_NAME[t]);
  const WBN={death:"the loss you told me about",future:"what's ahead of you",past:"something from your past",faith:"faith",self:"how you see yourself"};
- const ln=MIND.log.filter(x=>x.at!==S.sitStart).slice(-1)[0];
- if(th.length)s+=" Last time we touched on "+th.slice(0,2).map(t=>WBN[t]||TOPIC_NAME[t]).join(" and ")+", and never came back to it. We can, if you like, or we can start somewhere new.";
+ const ln=MIND.log.filter(x=>x.at!==S.sitStart).slice(-1)[0],ev=evAskLine();
+ if(ev)s+=ev;
+ else if(th.length)s+=" Last time we touched on "+th.slice(0,2).map(t=>WBN[t]||TOPIC_NAME[t]).join(" and ")+", and never came back to it. We can, if you like, or we can start somewhere new.";
  else if(ln&&rng()<.7)s+=" Last time, "+mindAge(ln.at)+", "+noteText(ln)+". Shall we pick that up, or start somewhere new?";
  else s+=" What's on your mind today?";
- return s;
+ return s+milestoneLine();
 }
 const FIRST_WELCOME=["Come in. I'm Sage, a philosopher built by hand, line by line. Before we begin: what should I call you? Tell me your name and I'll remember you next time, or you can just be visiting.","The candle's lit. I'm Sage, and I keep a desk here for anyone who wants to think out loud. What should I call you? Give me a name and I'll keep a place for you, or stay as a guest."];
 function mindAbout(){
@@ -2301,7 +2309,8 @@ function sitNote(){
  const thk=Object.keys(S.sitThinkers||{}).filter(k=>POS[k]).sort((a,b)=>S.sitThinkers[b]-S.sitThinkers[a]).slice(0,2).map(k=>POS[k].n);
  const themes=tops.concat(cats).slice(0,3);
  if(!themes.length&&!thk.length)return null;
- return {at:S.sitStart||Date.now(),themes:themes,thinkers:thk};
+ const ck=Object.keys(S.sitCats||{}).filter(c=>THEME_NAME[c]).sort((a,b)=>S.sitCats[b]-S.sitCats[a]).slice(0,2);
+ return {at:S.sitStart||Date.now(),themes:themes,thinkers:thk,cats:ck};
 }
 function noteText(n){
  let s=n.themes&&n.themes.length?"we sat with "+andList(n.themes):"we talked philosophy";
@@ -3194,16 +3203,19 @@ function storyMean(m){return m.close+" "+m.more+" "+m.ask}
       never as a quotation. Any two thinkers with stances, on any of eight questions.
    Everything a thinker "says" comes from the stance written for them; only the joinery is generated. */
 function g1(a,rng){return a[Math.floor(rng()*a.length)]}
+/* personal slots: while a thought experiment is being made, TXP holds this person's own people and animals */
+let TXP=null;
+function pp(r,list,kind,cap){if(TXP&&TXP[kind]&&TXP[kind].length&&r()<TXP.p){TXP.used=true;const v=g1(TXP[kind],r);return cap?capital(v):v}return g1(list,r)}
 /* ---------- 1. thought experiments ---------- */
 const TX=[
  {id:"button",topic:"ethics",lens:[["utilitar","kant"],["utilitar","aristotle"]],
-  make:r=>"A button in front of you would "+g1(["end a famine in a distant country","cure a disease that kills thousands each year","give every child in your city a good school","stop a war you will never see","lift a whole town out of debt"],r)+", but pressing it would also "+g1(["ruin the life of one innocent stranger","take ten years from your own life","cost a person you love their happiness, though they'd never know why","erase a beautiful thing that can never be made again"],r)+". Nobody would ever know it was you. Do you press it?",
+  make:r=>"A button in front of you would "+g1(["end a famine in a distant country","cure a disease that kills thousands each year","give every child in your city a good school","stop a war you will never see","lift a whole town out of debt"],r)+", but pressing it would also "+(TXP&&TXP.loved.length&&r()<TXP.p*.6?(TXP.used=true,"cost "+g1(TXP.loved,r)+" their happiness, though they'd never know why"):g1(["ruin the life of one innocent stranger","take ten years from your own life","cost a person you love their happiness, though they'd never know why","erase a beautiful thing that can never be made again"],r))+". Nobody would ever know it was you. Do you press it?",
   q:"What would you need to know about the stranger, or about yourself, before you could decide?"},
  {id:"promise",topic:"ethics",lens:[["kant","utilitar"],["confucius","utilitar"],["aristotle","kant"]],
-  make:r=>"Years ago you promised "+g1(["a dying friend","your grandmother","a child who trusted you","a stranger who saved your life"],r)+" that you would "+g1(["look after their garden","never sell the old house","keep a secret for them","visit a certain grave every spring"],r)+". Now keeping that promise would mean "+g1(["turning down the work of a lifetime","leaving someone who needs you now without help","living somewhere you are deeply unhappy","spending money that would feed a family"],r)+". Nobody alive would know if you broke it. Do you keep it?",
+  make:r=>"Years ago you promised "+pp(r,["a dying friend","your grandmother","a child who trusted you","a stranger who saved your life"],"people")+" that you would "+g1(["look after their garden","never sell the old house","keep a secret for them","visit a certain grave every spring"],r)+". Now keeping that promise would mean "+g1(["turning down the work of a lifetime","leaving someone who needs you now without help","living somewhere you are deeply unhappy","spending money that would feed a family"],r)+". Nobody alive would know if you broke it. Do you keep it?",
   q:"Is a promise to someone who can no longer hold you to it still a promise?"},
  {id:"kindlie",topic:"ethics",lens:[["kant","utilitar"],["weil","utilitar"],["aristotle","kant"]],
-  make:r=>g1(["A friend who has just finished a novel","Your elderly father","Someone you love, on the night before a big decision","A child who worked very hard"],r)+" asks whether "+g1(["their work is any good","they did the right thing years ago","you think they will be all right","you are proud of them"],r)+". The honest answer would hurt, and "+g1(["nothing could change it now","it would not help them","they would never find out the truth"],r)+". A kind lie would give them peace. What do you say?",
+  make:r=>pp(r,["A friend who has just finished a novel","Your elderly father","Someone you love, on the night before a big decision","A child who worked very hard"],"people",true)+" asks whether "+g1(["their work is any good","they did the right thing years ago","you think they will be all right","you are proud of them"],r)+". The honest answer would hurt, and "+g1(["nothing could change it now","it would not help them","they would never find out the truth"],r)+". A kind lie would give them peace. What do you say?",
   q:"Is there an answer that is both honest and kind, or does this case force you to choose?"},
  {id:"memory",topic:"happy",lens:[["parfit","buddha"],["nietzsche","epicurus"],["stoic","nietzsche"]],
   make:r=>"A doctor offers to erase "+g1(["your most painful memory","every memory of someone who hurt you","the worst year of your life","the moment you most regret"],r)+", cleanly and safely. You would be "+g1(["lighter, and more at ease","kinder to yourself","free of a fear you have carried for years"],r)+", but you would also lose "+g1(["what that time taught you","the person you became because of it","the chance to forgive it","some of the reasons you love who you love"],r)+". Do you agree?",
@@ -3212,7 +3224,7 @@ const TX=[
   make:r=>"A sealed envelope arrives. Inside is "+g1(["the date of your death","what your closest friend truly thinks of you","whether your life's work will be remembered","the answer to the question you most want answered"],r)+". Opening it cannot change the answer; it can only tell you. Do you open it?",
   q:"What does your answer tell you about whether you want knowledge or comfort?"},
  {id:"few",topic:"ethics",lens:[["utilitar","confucius"],["utilitar","aristotle"],["singer","confucius"]],
-  make:r=>"A fire. In one room are "+g1(["five strangers","a whole classroom of children you have never met","three people you will never see again"],r)+"; in the other, "+g1(["your own brother","your oldest friend","your dog, who is the dearest thing you have","your mother"],r)+". There is time to reach only one room. Which door do you open?",
+  make:r=>"A fire. In one room are "+g1(["five strangers","a whole classroom of children you have never met","three people you will never see again"],r)+"; in the other, "+pp(r,["your own brother","your oldest friend","your dog, who is the dearest thing you have","your mother"],"loved")+". There is time to reach only one room. Which door do you open?",
   q:"Is loving some people more than others a flaw in morality, or part of it?"},
  {id:"island",topic:"ethics",lens:[["rawls","hobbes"],["rawls","nozick"],["hobbes","rousseau"]],
   make:r=>"You wash up on an island with "+g1(["forty strangers","a hundred people from every corner of the world","twenty families with nothing in common"],r)+". There is enough food if it is shared, and not enough if everyone grabs. Someone must make the first rule, and they have chosen you. What is it, and who enforces it?",
@@ -3228,14 +3240,17 @@ const TX=[
   q:"What would you be trading away that you hadn't noticed you valued?"}
 ];
 const TX_OPEN=["Here's one I've just put together for you.","Here's a fresh one, made for tonight.","Try this one; I haven't asked it of anyone before.","Here's a new one to turn over."];
-function txMake(rng){
- const id=fresh("tx",TX.map(x=>x.id),rng),t=TX.find(x=>x.id===id)||TX[0];
+function txMake(rng,personal){
+ const P=typeof personalSlots==="function"?personalSlots():null;
+ TXP=P&&(P.people.length||P.pets.length)?{people:P.people,loved:P.people.concat(P.pets),p:personal?1.01:.65,used:false}:null;
+ let ids=TX.map(x=>x.id);if(TXP&&personal)ids=["promise","kindlie","few"];
+ const id=fresh(personal?"txp":"tx",ids,rng),t=TX.find(x=>x.id===id)||TX[0];
  const setup=t.make(rng),pair=g1(t.lens,rng).filter(k=>POS[k]);
+ const mine=TXP&&TXP.used;TXP=null;
  const lines=pair.map(k=>{const P=POS[k];return capital(P.n)+" "+vb(P.n)+" "+lc(P[t.topic]||P.g)}).join(" ");
  S.lastPhil={id:"tx:"+t.id,m:[(lines?lines+" ":"")+"Which of them pulls at you, and why?"],q:[t.q]};
- if(pair.length)linTouch(pair);
- S.lastGen={kind:"experiment",turn:S.turns};
- return g1(TX_OPEN,rng)+" "+setup+" Take your time; there's no right answer to give me, only one to examine. (Say 'tell me more' and I'll bring in the philosophers.)";
+ S.lastGen={kind:"experiment",turn:S.turns};   /* no linTouch: Sage chose these thinkers, the person didn't */
+ return (mine?g1(["This one is made from your own life.","I built this one around the people you've told me about."],rng):g1(TX_OPEN,rng))+" "+setup+" Take your time; there's no right answer to give me, only one to examine. (Say 'tell me more' and I'll bring in the philosophers.)";
 }
 /* ---------- 2. Republic parables ---------- */
 const PC={
@@ -3288,6 +3303,7 @@ function parableFor(f,rng){
  for(const w in PAR_WORD)if(new RegExp("\\b"+w+"\\b").test(f)){cat=PAR_WORD[w];break}
  const hm=/\b(?:about|for) (hot|judge|bobo|buff|zedbra|moo|night|sophia|rainbow|meat|dr|sage|yourself)\b/.exec(f);if(hm)h=PAR_HELPER[hm[1]];
  if(!cat){const last=TR.length?TR[TR.length-1]:null;cat=last&&last.cat&&PX[last.cat]&&S.turns-last.turn<=4?last.cat:null}
+ if(!cat&&!h&&typeof personalSlots==="function"){const P=personalSlots();if(P.cats.length&&rng()<.6)cat=P.cats[0];if(P.name&&rng()<.4)return parable(cat,rng,null,"a new citizen called "+P.name)}
  if(h==="hotdog")return parable(cat||g1(["fire","shame","isolation"],rng),rng,null,"Hot Dog");
  if(h&&!cat){const fit=Object.keys(PX).filter(c=>PC[h].tags.indexOf(c)>=0);cat=g1(fit.length?fit:Object.keys(PX),rng)}
  return parable(cat,rng,h);
@@ -3307,9 +3323,9 @@ const DLGQ=/\b(?:(?:let|make|have|get) (.+?) and (.+?) (?:argue|debate|discuss|t
 const DLG_OPEN=["Here's how I'd stage it.","Let me set two chairs by the fire.","Here's my staging of it."];
 const DLG_PUSH=["And I'd put this to you:","Then answer me this:","So tell me:","Then I have one question for you:"];
 const DLG_PART=["We agree on more than you'd think; we part on where to start.","We both want a life worth defending. We disagree about where its measure lies.","Perhaps we're answering different questions, and that's the whole quarrel."];
-function dialogue(a,b,topic,rng){
+function dialogue(a,b,topic,rng,mine){
  const A=POS[a],B=POS[b],tk=topic&&A[topic]&&B[topic]?topic:"g";
- linTouch([a,b]);ctxSet([a,b],tk==="g"?null:tk);
+ if(!mine)linTouch([a,b]);ctxSet([a,b],tk==="g"?null:tk);
  const key=[a,b].sort().join("|");
  const lines=[
   capital(A.n)+": "+(A[tk]||A.g),
@@ -3478,6 +3494,147 @@ function entAnswer(f,raw,rng){
  }else body=g1(E[facet],rng)+(facet==="eval"&&rng()<.6?" "+g1(E.role,rng):"");
  const kbe=E.kb&&KB.find(x=>x.id===E.kb);if(kbe)S.lastPhil=kbe;
  return body+" "+g1(E.ask,rng);
+}
+
+/* ============================== THE PORTRAIT: MEMORY THAT SHAPES WHAT HE SAYS (v18) ==============================
+   Memory used to show up mostly as "you told me that...". Here it changes the reply itself:
+   - EVENTS: "I've got an interview on Thursday" is noted with its date; once the day has passed, the next sitting
+     opens by asking how it went. Asked once, then let go. Nothing from a locked sitting, nothing sensitive.
+   - LIKES: which kinds of reply a person leans into (they write back at length, say thanks, ask for more) or brush
+     off ("not helpful", "huh"). Used to choose what to offer, and described back to them in Settings.
+   - MILESTONES: the fifth, tenth, twenty-fifth... sitting is noticed, once, quietly.
+   - FADING: facts not mentioned for eight months and beliefs not repeated for a year fade, so a person isn't held to
+     who they were.
+   - PERSONAL GENERATORS (gen.js reads personalSlots()): thought experiments built from their own people, parables about
+     their recurring theme with them as the new citizen, debates between the thinkers they keep reaching for on the
+     question they keep circling. "Surprise me" picks among them, weighted by what they like.
+   - THEIR PHILOSOPHY: "what's my philosophy?" draws a portrait from their own stated beliefs, themes and thinkers,
+     then finds two of their beliefs that pull against each other and asks about it. Always offered as a reading
+     they can correct, never as a verdict. */
+const DAYS=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+const EV_RE=/\b(?:(i have|i ve got|i have got|i ll have|i got)|(i m (?:having|doing|sitting|taking|seeing|meeting|starting|visiting|flying|moving|giving|playing|going to)|i am (?:having|doing|sitting|taking|seeing|meeting|starting|visiting|flying|moving|giving|playing|going to))|(my))\s+([a-z' ]{2,40}?)\s+(?:is |are |s )?(tomorrow|tonight|this weekend|next week|next month|on (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:this|next) (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|in (?:a|one|two|three|four|five|six|a few|\d+) (?:days?|weeks?))\b/;
+const NUMW={a:1,one:1,two:2,three:3,four:4,five:5,six:6,"a few":3};
+function dayStart(t){const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()}
+function evDue(when,now){
+ const d0=dayStart(now),D=864e5;
+ if(when==="tonight")return d0;
+ if(when==="tomorrow")return d0+D;
+ if(when==="this weekend"){const w=new Date(now).getDay();return d0+((6-w+7)%7||7)*D}
+ if(when==="next week")return d0+7*D;
+ if(when==="next month")return d0+30*D;
+ const wd=/(?:on|this|next) (\w+)/.exec(when);
+ if(wd&&DAYS.indexOf(wd[1])>=0){const w=new Date(now).getDay(),t=DAYS.indexOf(wd[1]);let k=(t-w+7)%7;if(k===0)k=7;if(/^next/.test(when)&&k<4)k+=7;return d0+k*D}
+ const n=/in (a few|\w+|\d+) (day|week)/.exec(when);
+ if(n){const v=NUMW[n[1]]||parseInt(n[1],10)||1;return d0+v*(n[2]==="week"?7:1)*D}
+ return null;
+}
+function evNote(f,raw){
+ if(S.safeLock||S.prefs.remember===false||MIND_SENS.test(f))return;
+ const m=EV_RE.exec(f);if(!m)return;
+ let what=m[4].trim().replace(/\b(?:my)\b/g,"your").replace(/\b(?:i|me)\b/g,"you");
+ if(/^(?:a|an|the|this|that|some)$/.test(what)||what.split(" ").length>6)return;
+ if(m[1]){what=what.replace(/^(?:a|an|the|this|that)\s+/,"");if(!/^your /.test(what))what="your "+what}
+ else if(m[2]){const v=m[2].replace(/^(?:i m|i am) /,"");what=v==="going to"?"going to "+what:v+" "+what}
+ else what="your "+what;
+ if(/\b(?:it|that|this|nothing|something|anything|everything)$/.test(what))return;
+ const due=evDue(m[5],Date.now());if(due==null)return;
+ S.events=S.events||[];
+ if(S.events.some(e=>e.m===what))return;
+ S.events.push({m:what,due:due,at:Date.now(),when:m[5],asked:false});
+}
+function evAskLine(){
+ const now=Date.now();
+ const e=(S.events||[]).filter(e=>!e.asked&&e.due&&now>=e.due+6*36e5&&now-e.due<21*864e5).sort((a,b)=>b.due-a.due)[0];
+ if(!e)return "";
+ e.asked=true;
+ const ing=/^(?:having|doing|sitting|taking|seeing|meeting|starting|visiting|flying|moving|giving|playing|going to)\b/.test(e.m);
+ const whenWas=/^(?:on|this|next) /.test(e.when)?" on "+capital(e.when.replace(/^(?:on|this|next) /,"")):e.when==="tomorrow"||e.when==="tonight"?" "+mindAge(e.due):"";
+ return " Last time, you had "+(ing?e.m.replace(/^going to /,"a trip to "):e.m)+" coming up"+whenWas.replace(/ earlier today/," today")+". "+(ing?"How was "+(e.m.replace(/^going to /,"the trip to "))+"?":"How did it go?");
+}
+/* what kind of replies this person leans into */
+const LIKE_KINDS=new Set(["phil","lore","parable","experiment","dialogue","story","emotion","argument","compare","stance","myphil"]);
+function likeNote(f,act,words){
+ const k=S.lastKind;if(!k||!LIKE_KINDS.has(k))return;
+ S.likes=S.likes||{};
+ const neg=REPAIR.test(f)||/^(?:no|nope|meh|whatever|boring|huh|what|that s not (?:it|helpful|what i)|not helpful|that doesn t help|you re not listening)\b/.test(f);
+ const pos=!neg&&(act==="affirm"||act==="gratitude"||act==="followup"||words>=9||/\b(?:love|beautiful|wow|interesting|another|more)\b/.test(f));
+ if(pos||neg)S.likes[k]=Math.max(-5,Math.min(20,(S.likes[k]||0)+(pos?1:-1)));
+}
+function topLikes(){const L=S.likes||{};return Object.keys(L).filter(k=>L[k]>=2).sort((a,b)=>L[b]-L[a])}
+const MILESTONE={5:"fifth",10:"tenth",25:"twenty-fifth",50:"fiftieth",100:"hundredth"};
+function milestoneLine(){const w=MILESTONE[MIND.sittings];return w?" This is our "+w+" sitting, by my count. I'm glad you keep coming back.":""}
+/* everything remembered about the person's themes and thinkers, across sittings and this one */
+function portraitStats(){
+ const th={},tk={},cats={};
+ for(const n of MIND.log.filter(x=>x.at!==S.sitStart)){for(const t of n.themes||[])th[t]=(th[t]||0)+1;for(const k of n.thinkers||[])tk[k]=(tk[k]||0)+1;for(const c of n.cats||[])cats[c]=(cats[c]||0)+1}
+ const cur=sitNote();if(cur){for(const t of cur.themes)th[t]=(th[t]||0)+1;for(const k of cur.thinkers)tk[k]=(tk[k]||0)+1;for(const c of cur.cats||[])cats[c]=(cats[c]||0)+1}
+ for(const k in S.lin)if(POS[k]&&S.lin[k]>=.5)tk[POS[k].n]=(tk[POS[k].n]||0)+S.lin[k]*.5;
+ const by=o=>Object.keys(o).sort((a,b)=>o[b]-o[a]);
+ return {themes:by(th),thinkers:by(tk),cats:by(cats),sittings:MIND.sittings||1};
+}
+function posByName(n){for(const k in POS)if(POS[k].n===n)return k;return null}
+/* the slots personal generators can use */
+function personalSlots(){
+ const ppl=S.people.filter(p=>!p.sens&&!/^(?:dog|cat|pet|puppy|kitten|horse)$/.test(p.rel)).map(p=>"your "+p.rel+(p.name?" "+p.name:""));
+ const pets=S.people.filter(p=>!p.sens&&/^(?:dog|cat|pet|puppy|kitten|horse)$/.test(p.rel)).map(p=>"your "+p.rel+(p.name?" "+p.name:""));
+ const st=portraitStats();
+ return {people:ppl,pets:pets,name:S.name||null,cats:st.cats,thinkers:st.thinkers.map(posByName).filter(Boolean),themes:st.themes};
+}
+const THEME_TOPIC={grief:"death",existential:"happy",guilt:"ethics",shame:"ethics",fear:"suffer",water:"suffer",distress:"suffer",isolation:"happy",heartbreak:"suffer",fire:"ethics",air:"know",earth:"suffer",joy:"happy"};
+/* ---- what's my philosophy ---- */
+const MYPHILQ=/\b(?:what s my (?:own )?philosophy|what is my (?:own )?philosophy|describe my (?:own )?philosophy|tell me my (?:own )?philosophy|my philosophy so far|what do i (?:really |actually )?believe|what kind of (?:thinker|philosopher) am i|which philosopher am i (?:most )?(?:like|closest to)|who is my philosopher|what s my worldview|what is my worldview|how do you see me|what have you learned about me)\b/;
+const TENSION=[
+ [/\b(?:free will|choose|choice|freedom|free)\b/,/\b(?:determin\w*|fate|destin\w*|no choice|cause|caused)\b/,"freedom and fate"],
+ [/\b(?:nothing matters|meaningless|no meaning|pointless)\b/,/\b(?:should|ought|duty|must|matter)\b/,"meaning and duty"],
+ [/\b(?:everything happens for a reason|meant to be|reason)\b/,/\b(?:random|chance|luck|accident)\b/,"reason and chance"],
+ [/\b(?:people are (?:good|kind)|trust|good at heart)\b/,/\b(?:selfish|can t trust|cruel|evil|people are bad)\b/,"trust and suspicion"],
+ [/\b(?:honest\w*|truth)\b/,/\b(?:kind\w*|lie|lying|white lie|protect)\b/,"honesty and kindness"],
+ [/\b(?:happi\w*|pleasure|enjoy)\b/,/\b(?:suffer\w*|pain|struggle)\b/,"happiness and suffering"]
+];
+function findTension(st){
+ const S2=st.filter(s=>s.raw);
+ for(const [x,y,name] of TENSION){
+  const a=S2.find(s=>x.test(s.raw.toLowerCase())),b=S2.find(s=>s!==a&&y.test(s.raw.toLowerCase()));
+  if(a&&b)return [a,b,name];
+ }
+ for(let i=0;i<S2.length;i++)for(let j=i+1;j<S2.length;j++){
+  const a=S2[i],b=S2[j],ta=topicOf(a.raw.toLowerCase()),tb=topicOf(b.raw.toLowerCase());
+  if(ta&&ta===tb&&a.neg!==b.neg)return [a,b,null];
+ }
+ return S2.length>=2?[S2[S2.length-2],S2[S2.length-1],null]:null;
+}
+function myPhilosophy(rng){
+ const st=portraitStats(),stances=S.stances.filter(s=>!s.sens);
+ if(stances.length<2&&st.themes.length<2&&st.thinkers.length<1)
+  return "I don't know you well enough yet to draw it, and I'd rather not guess. Tell me a few things you believe, about what makes a life good, whether we're free, what we owe each other, and I'll start to see the shape of it. Ask me again in a few sittings.";
+ const out=["Here's your philosophy as I've heard it"+(st.sittings>1?", over "+st.sittings+" sittings":"")+"."];
+ if(st.themes.length)out.push("You keep coming back to "+andList(st.themes.slice(0,3))+".");
+ const tks=st.thinkers.slice(0,2).map(posByName).filter(Boolean);
+ if(tks.length){const A=POS[tks[0]];out.push("The thinker your talk walks closest to is "+A.n+": "+lc(A.g)+(tks[1]?" With "+POS[tks[1]].n+" not far behind.":""))}
+ if(stances.length){out.push("In your own words, you've said: "+stances.slice(-3).map(s=>"“"+s.raw.replace(/[.!?]+$/,"")+"”").join("; ")+".")}
+ const t=findTension(stances);
+ if(t){out.push((t[2]?"Here's where I see a pull, between "+t[2]+": ":"Here's something I'd like to understand: ")+"you've said “"+t[0].raw.replace(/[.!?]+$/,"")+"”, and also “"+t[1].raw.replace(/[.!?]+$/,"")+".” How do those two sit together for you?")}
+ else out.push("What would you add that I haven't heard yet?");
+ out.push("That's my reading, and you're its author; correct me where I've got you wrong.");
+ return out.join(" ");
+}
+/* ---- surprise me / something just for me ---- */
+const SURPRISEQ=/\b(?:surprise me|something (?:just )?for me|(?:a|something|anything) made for me|just for me|something personal|tell me something (?:for me|new)|make me (?:something|a story|a thought experiment|a debate))\b/;
+const DEBATE_FOR_ME=/\b(?:(?:stage|make|give me|start) (?:a |me a )?(?:debate|dialogue|argument)(?: for me| just for me)?$|(?:a )?(?:debate|dialogue) (?:just )?for me)\b/;
+function myDebate(rng){
+ const P=personalSlots();let ks=P.thinkers.slice(0,2);
+ if(ks.length<2){const base=ks[0]||g1(["kant","stoic","epicurus","nietzsche"],rng);const foes=Object.keys(PAIRS).map(k=>k.split("|")).filter(p=>p.indexOf(base)>=0).map(p=>p[0]===base?p[1]:p[0]).filter(k=>POS[k]);ks=[base,g1(foes.length?foes:["nietzsche","kant"].filter(x=>x!==base),rng)]}
+ const tk=THEME_TOPIC[P.cats[0]]||null;
+ const lead=P.thinkers.length>=2?"Here are the two thinkers you keep reaching for, on the question you keep circling.":P.thinkers.length?"Here's the thinker you keep reaching for, against the one who'd argue hardest with them.":"";
+ return (lead?lead+" ":"")+dialogue(ks[0],ks[1],tk,rng,true);
+}
+function surprise(rng){
+ const L=topLikes(),opts=["experiment","parable","dialogue"];
+ const pick=L.find(k=>opts.indexOf(k)>=0)||g1(opts,rng);
+ const P=personalSlots();
+ if(pick==="parable")return {kind:"parable",text:"Here's one I made just for you. "+parable(P.cats[0]||null,rng,null,P.name&&rng()<.7?"a new citizen called "+P.name:null)};
+ if(pick==="dialogue")return {kind:"dialogue",text:myDebate(rng)};
+ return {kind:"experiment",text:txMake(rng,true)};
 }
 
 /* ============================== READING BETTER (v9) ==============================
@@ -3703,6 +3860,21 @@ function uiRender(){
   mem.append(fb);
   p.append(mem);
  }
+ /* what he has noticed (portrait.js) */
+ if(MIND.on&&MIND.who&&S.prefs.remember!==false){
+  const st=portraitStats(),sec=el("section",{});
+  sec.append(el("h3",{},"What Sage has noticed"));
+  const L=(label,v)=>v?sec.append(el("p",{},el("span",{class:"dim"},label+": "),v)):null;
+  L("Sittings together",String(st.sittings));
+  L("What you keep coming back to",st.themes.slice(0,4).join(", "));
+  L("Thinkers you lean towards",st.thinkers.slice(0,3).join(", "));
+  const NICE={phil:"philosophy",lore:"the Republic's lore",parable:"Republic stories",experiment:"thought experiments",dialogue:"staged debates",story:"myths and tales",emotion:"talking things through",argument:"testing arguments",compare:"comparing thinkers",stance:"thinkers' views",myphil:"your own philosophy"};
+  L("You seem to enjoy",topLikes().slice(0,3).map(k=>NICE[k]||k).join(", "));
+  const evs=(S.events||[]).filter(e=>!e.asked);
+  if(evs.length){const ul=el("ul",{class:"memlist"});for(const e of evs)ul.append(el("li",{},el("span",{},capital(e.m)+" ("+e.when+")"),el("button",{class:"btn sm x",type:"button",on:{click:()=>{S.events.splice(S.events.indexOf(e),1);mindSoon();uiRender()}}},"Forget")));sec.append(el("p",{class:"dim"},"Coming up, so I can ask how it went:"),ul)}
+  if(MIND.log.length)sec.append(el("button",{class:"btn sm",type:"button",on:{click:()=>{MIND.log=[];S.sitCats={};S.sitThinkers={};S.likes={};mindSoon();uiRender()}}},"Forget these notes"));
+  if(sec.children.length>1)p.append(sec);
+ }
  /* replies */
  const rep=el("section",{});
  rep.append(el("h3",{},"How Sage replies"));
@@ -3717,7 +3889,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){const p=$("setPanel
    respond(text) decides what a message IS (safety? an act? a question about philosophy, about Sage, about Wendell's
    ideas? a feeling?) and builds one reply. Order matters: safety first, always; then the small social acts; then
    questions; then feelings; and an honest "I'm not sure" last. State lives in S for the sitting; mind.js keeps the person-facing part between sittings. */
-const S={watch:false,lastPhil:null,mDone:new Set(),lastKind:null,lastCat:null,name:null,turns:0,hints:0,lastText:"",def:null,slowAsked:false,arcAt:-9,people:[],facts:[],stances:[],threads:{},turnPerson:null,turnVia:null,pqAt:-9,recallAt:-9,ambig:null,ambigAt:-9,lin:{},linUsed:{},ctx:null,story:null,storyN:0,storyHints:0,toldMyths:{},storyDone:null,dvAt:-99,dvSelf:false,longAt:-9,humAt:-9,clarAt:-9,lastArg:null,argAt:-9,argHints:0,safeLock:false,forgetAsk:-9,impNote:null,impSaid:{},whoAsk:false,prefs:{remember:true,length:"usual",humour:true},sitStart:Date.now(),emberDone:false,parAt:-9,parOffered:false,offer:null,sitThinkers:{},sitCats:{},teN:0};
+const S={watch:false,lastPhil:null,mDone:new Set(),lastKind:null,lastCat:null,name:null,turns:0,hints:0,lastText:"",def:null,slowAsked:false,arcAt:-9,people:[],facts:[],stances:[],threads:{},turnPerson:null,turnVia:null,pqAt:-9,recallAt:-9,ambig:null,ambigAt:-9,lin:{},linUsed:{},ctx:null,story:null,storyN:0,storyHints:0,toldMyths:{},storyDone:null,dvAt:-99,dvSelf:false,longAt:-9,humAt:-9,clarAt:-9,lastArg:null,argAt:-9,argHints:0,safeLock:false,forgetAsk:-9,impNote:null,impSaid:{},whoAsk:false,prefs:{remember:true,length:"usual",humour:true},sitStart:Date.now(),emberDone:false,parAt:-9,parOffered:false,offer:null,sitThinkers:{},sitCats:{},teN:0,events:[],likes:{}};
 const FRESH={};
 function fresh(key,arr,rng){
  if(!arr||!arr.length)return "";
@@ -3865,6 +4037,8 @@ function respond(raw,rng){
   if(/\b(?:home|house|family|parents?|dad|father|mom|mum|mother|stepdad|go back|stay there|living there|live there)\b/.test(f)&&words0<=14)
    return done("dvhome",fresh(S.dvSelf?"dvhomes":"dvhome",S.dvSelf?DV_HOME_SELF:DV_HOME,rng));
  }
+ /* --- the portrait: what they lean into, what's coming up for them (portrait.js) --- */
+ likeNote(f,act,f.split(" ").length);evNote(f,text);
  /* --- just after a welcome back: is it really them? --- */
  if(S.whoCheck){S.whoCheck=false;const w=whoCheckReply(f,text);if(w)return done("name",w)}
  /* --- the answer to "what should I call you?" --- */
@@ -3881,6 +4055,8 @@ function respond(raw,rng){
   if(S.lastGen.kind==="parable")return done("parable",parable(null,rng));
  }
  if(PARQ.test(f))return done("parable",parableFor(f,rng));
+ if(DEBATE_FOR_ME.test(f))return done("dialogue",myDebate(rng));
+ if(SURPRISEQ.test(f)){const r=surprise(rng);return done(r.kind,r.text)}
  if(S.story){
   if(STORY_NEXT.test(f)||act==="affirm"||act==="followup")return done("story",storyPart(rng));
   if(STORY_STOP.test(f)||act==="deny"){S.story=null;return done("story","Then we'll leave it there, and the rest can wait. I'm here if you'd like another, or if you'd like to talk about something else.")}
@@ -3934,6 +4110,7 @@ function respond(raw,rng){
   S.ambigAt=S.turns;const g=S.ambig[0].gender==="m"?"he":"she";
   return done("clarify","Just so I follow: when you say '"+g+"', do you mean "+pname(S.ambig[0])+" or "+pname(S.ambig[1])+"?");
  }
+ if(MYPHILQ.test(f))return done("myphil",myPhilosophy(rng));
  if(LASTQ.test(f))return done("memory",lastTimeAnswer());
  if(MEMQ.test(f))return done("memory",memAnswer(f,rng));
  /* --- the household, asked about from any angle (lore.js) --- */
@@ -4157,8 +4334,8 @@ function offerHeart(text){
  if(r)deliver(r);
  mindSoon();
 }
-function resetSitting(){S.watch=false;S.lastPhil=null;S.mDone=new Set();S.lastKind=null;S.lastCat=null;S.name=null;S.turns=0;S.hints=0;S.def=null;S.slowAsked=false;S.arcAt=-9;S.people=[];S.facts=[];S.stances=[];S.threads={};S.turnPerson=null;S.turnVia=null;S.pqAt=-9;S.recallAt=-9;S.ambig=null;S.ambigAt=-9;S.lin={};S.linUsed={};S.ctx=null;S.story=null;S.storyN=0;S.storyHints=0;S.toldMyths={};S.storyDone=null;S.dvAt=-99;S.dvSelf=false;S.longAt=-9;S.humAt=-9;S.clarAt=-9;S.lastArg=null;S.argAt=-9;S.argHints=0;S.safeLock=false;S.forgetAsk=-9;S.impNote=null;S.impSaid={};S.whoAsk=false;S.prefs=Object.assign({},PREF_DEFAULT);MIND.threads=[];MIND.sittings=0;TR.length=0;HISTORY.length=0;for(const k in FRESH)delete FRESH[k];S.sitStart=Date.now();S.emberDone=false;S.parAt=-9;S.parOffered=false;S.offer=null;S.sitThinkers={};S.sitCats={};S.teN=0;S.lastGen=null;S.whoCheck=false;MIND.log=[]}
-window.__sage={respond:respond,S:S,TR:TR,trend:trend,reset:resetSitting,norm:norm,seed:function(x){return mulberry32(x)},fp:function(t){return fingerprint(flat(norm(t)))},ent:function(t){return entAnswer(flat(norm(t)),t,mulberry32(1))},mind:{snapshot:mindSnapshot,apply:mindApply,on:function(v){MIND.on=v;MIND.mode=v?"test":null},state:MIND,welcome:welcomeBack}};
+function resetSitting(){S.watch=false;S.lastPhil=null;S.mDone=new Set();S.lastKind=null;S.lastCat=null;S.name=null;S.turns=0;S.hints=0;S.def=null;S.slowAsked=false;S.arcAt=-9;S.people=[];S.facts=[];S.stances=[];S.threads={};S.turnPerson=null;S.turnVia=null;S.pqAt=-9;S.recallAt=-9;S.ambig=null;S.ambigAt=-9;S.lin={};S.linUsed={};S.ctx=null;S.story=null;S.storyN=0;S.storyHints=0;S.toldMyths={};S.storyDone=null;S.dvAt=-99;S.dvSelf=false;S.longAt=-9;S.humAt=-9;S.clarAt=-9;S.lastArg=null;S.argAt=-9;S.argHints=0;S.safeLock=false;S.forgetAsk=-9;S.impNote=null;S.impSaid={};S.whoAsk=false;S.prefs=Object.assign({},PREF_DEFAULT);MIND.threads=[];MIND.sittings=0;TR.length=0;HISTORY.length=0;for(const k in FRESH)delete FRESH[k];S.sitStart=Date.now();S.emberDone=false;S.parAt=-9;S.parOffered=false;S.offer=null;S.sitThinkers={};S.sitCats={};S.teN=0;S.lastGen=null;S.whoCheck=false;S.events=[];S.likes={};MIND.log=[]}
+window.__sage={respond:respond,S:S,TR:TR,trend:trend,reset:resetSitting,norm:norm,seed:function(x){return mulberry32(x)},fp:function(t){return fingerprint(flat(norm(t)))},portrait:function(){return {slots:personalSlots(),likes:S.likes,events:S.events,stances:S.stances.map(s=>[s.raw,s.neg]),people:S.people.map(p=>[p.rel,p.name,p.sens])}},ent:function(t){return entAnswer(flat(norm(t)),t,mulberry32(1))},mind:{save:mindSave,snapshot:mindSnapshot,apply:mindApply,on:function(v){MIND.on=v;MIND.mode=v?"test":null},state:MIND,welcome:welcomeBack}};
 
 /* Copy chat: the only way the conversation itself leaves this window, and only when you press it. (What Sage remembers stays on this device: see mind.js.) */
 function copyChat(){
