@@ -16020,6 +16020,632 @@ const __win={on:{},min:false};__app.init(__win,document.getElementById("gh"));
 addEventListener("pagehide",function(){try{__win.on.close&&__win.on.close()}catch(e){}});
 <~/script></body></html>
 </script>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Selene", "sub": "A nightly visit to Endymion", "desc": "Every night she comes down to a cave on Mount Latmus and stays as long as the dark allows, and almost none of what happens there is hers to change \u2014 a real, human-readable script of a night&#39;s actual sleep architecture, N1 through REM, locked the same for everyone. Two lines are left for her: what she carries into the deep replay, and what she carries into the dream that circles forward. Live through the whole night before you sleep, see what changed since the last visit, and let him rest.", "color": "#f3d99a", "glyph": "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z", "tags": ["Story", "Philosophy", "Learn"], "id": "selene"}'><!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selene</title>
+<style>
+:root{
+ --bg:#070912;--pan:#0d1120;--pan2:#121a33;--line:#263157;--ink:#b7c4f2;--ink2:#eef1ff;
+ --dim:#5c6690;--accent:#f3d99a;--warn:#ffd36a;--bad:#ff8a9a;--ro:#394a7a;--lock:#7684c2;
+ --mono:"SF Mono","Fira Code","JetBrains Mono",Consolas,"Courier New",monospace;
+}
+[data-theme="nightglass"]{
+ --bg:#120a10;--pan:#1c0f18;--pan2:#241426;--line:#4a2a44;--ink:#e3bdd6;--ink2:#fbe9f6;
+ --dim:#8a5c80;--accent:#ffd27a;--warn:#ffd36a;--bad:#ff6a6a;--ro:#5c3a56;--lock:#b98aa8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+ background:var(--bg);color:var(--ink);font:14px/1.55 var(--mono);overflow:hidden;
+}
+body::before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:5;
+ background:radial-gradient(ellipse at 50% -10%,rgba(255,255,255,.07),transparent 60%);
+}
+#app{position:absolute;inset:0;display:flex;flex-direction:column}
+header{
+ display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);
+ background:linear-gradient(180deg,var(--pan2),var(--pan));flex:none;flex-wrap:wrap;
+}
+.brand{font-weight:700;letter-spacing:.14em;color:var(--accent);font-size:14px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.brand svg{width:18px;height:18px}
+nav{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.btn{
+ background:var(--pan2);color:var(--ink2);border:1px solid var(--line);border-radius:3px;
+ padding:7px 14px;font:inherit;cursor:pointer;min-height:34px;
+}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:#05140a;border-color:var(--accent);font-weight:700}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.sm{padding:4px 9px;min-height:26px;font-size:12px}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.4;cursor:default}
+main{flex:1;overflow:auto;padding:18px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:18px;margin:0 0 4px;color:var(--ink2);letter-spacing:.03em}
+.dim{color:var(--dim)}
+.small{font-size:12px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.pill{display:inline-block;padding:2px 9px;border:1px solid var(--line);border-radius:999px;font-size:11px;color:var(--dim)}
+code,.code{font-family:var(--mono)}
+pre.src{
+ margin:0;white-space:pre-wrap;word-break:break-word;background:var(--pan);border:1px solid var(--line);
+ border-radius:4px;padding:14px 16px;font-size:13px;line-height:1.65;
+}
+.ln{display:block;padding:1px 0}
+.ln.ro{color:var(--ro)}
+.ln.heading{color:var(--accent);font-weight:700;margin-top:6px}
+.ln.comment{color:var(--dim);font-style:italic}
+.ln.rw{color:var(--ink2);background:rgba(255,255,255,.03);border-left:2px solid var(--accent);padding-left:8px;margin-left:-10px}
+.ln .lock{color:var(--lock);font-size:11px;margin-right:6px}
+.ln .edit{float:right;display:flex;gap:4px}
+.hookwrap{margin:2px 0 10px}
+.qline{display:flex;gap:8px;align-items:flex-start;margin:3px 0}
+.qline textarea{
+ flex:1;background:var(--pan2);color:var(--ink2);border:1px solid var(--line);border-radius:3px;
+ font:inherit;font-size:13px;padding:6px 8px;resize:vertical;min-height:34px;
+}
+.iconbtn{background:none;border:none;color:var(--dim);cursor:pointer;font-size:13px;padding:2px 5px}
+.iconbtn:hover{color:var(--bad)}
+.insertlib{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.libchip{
+ background:var(--pan2);border:1px dashed var(--line);color:var(--dim);border-radius:3px;
+ padding:5px 9px;font-size:12px;cursor:pointer;
+}
+.libchip:hover{color:var(--ink2);border-color:var(--accent)}
+#boot{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column}
+#bootlog{flex:1;overflow:auto;padding:26px 24px;font-size:15px;line-height:1.75}
+#bootlog .wrap{max-width:640px}
+#bootlog .b{margin:0 0 20px;opacity:0;animation:fadein .4s forwards}
+@keyframes fadein{to{opacity:1}}
+.stagehead{color:var(--accent);font-weight:700;letter-spacing:.08em;font-size:12px;text-transform:uppercase;margin-bottom:22px!important}
+.para{color:var(--ink2)}
+.para .cursor{display:inline-block;width:7px;height:1em;background:var(--accent);vertical-align:text-bottom;margin-left:1px;animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.hookline{color:var(--accent);background:rgba(255,255,255,.04);padding:7px 10px;border-radius:2px;display:block;margin:5px 0}
+.hookintro{color:var(--dim);font-style:italic}
+.inertia{color:var(--dim)}
+.myth{color:var(--accent);font-style:italic;border-left:2px solid var(--accent);padding-left:12px}
+#bootbar{flex:none;padding:8px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+#difftitle{color:var(--accent);margin:0 0 10px}
+.diffline{padding:2px 6px;border-radius:2px;margin:2px 0;font-size:13px}
+.diffline.add{background:rgba(94,240,138,.12);color:var(--accent)}
+.diffline.add::before{content:"+ "}
+.diffline.rem{background:rgba(255,106,106,.1);color:var(--bad);text-decoration:line-through}
+.diffline.rem::before{content:"- "}
+.moon{font-size:34px;margin:14px 0}
+.empty{border:1px dashed var(--line);border-radius:4px;padding:18px;text-align:center;color:var(--dim)}
+</style>
+</head><body data-theme="phosphor">
+<div id="app">
+<header>
+ <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Selene</div>
+ <nav>
+  <button class="btn sm" data-v="lounge">Latmus</button>
+  <button class="btn sm" data-v="editor">Vigil</button>
+ </nav>
+ <button class="btn sm ghost" id="soundbtn">Sound: on</button>
+ <button class="btn sm ghost" id="themebtn">Theme</button>
+</header>
+<main id="main"></main>
+</div>
+
+<div id="boot">
+ <div id="bootlog"></div>
+ <div id="bootbar">
+  <span class="small dim" id="bootstatus">running tonight's script…</span>
+  <span>
+   <button class="btn sm ghost" id="bootskip">Hold to skip ahead</button>
+   <button class="btn sm pri" id="bootcontinue" style="display:none">Continue</button>
+  </span>
+ </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var KEY="selene_save_v1";
+
+/* ---------- real sleep science, briefly, so the comments in the script are honest ----------
+   A night runs 4-6 cycles of about 90 minutes (Sleep Foundation; NCBI StatPearls NBK526132).
+   N1 (1-7 min) is the light drift into sleep. N2 (10-25 min, growing across the night, ~half
+   of total sleep time) carries sleep spindles. N3 / slow-wave sleep is longest early in the
+   night (20-40 min) and shrinks in later cycles - it drives hippocampus-to-cortex replay that
+   consolidates declarative memory (Gais & Born 2004; active systems consolidation literature).
+   REM is minimal or absent in the first cycle (first REM ~80-100 min after sleep onset) and
+   lengthens across the night, especially in the second half - REM sleep has been shown to prime
+   associative networks and aid creative, out-of-category problem-solving more than NREM sleep
+   or quiet rest (Cai et al. 2009, PNAS). The transition back to waking is its own slow process,
+   sleep inertia, not an instant switch - grogginess that measurably fades over tens of minutes,
+   worse if you're pulled out of slow-wave sleep (Sleep Med Rev reviews, Hilditch & McHill 2019).
+   The whole premise here - naming a specific problem or topic right before sleep and giving your
+   dreaming mind a direction - is a real, old technique called dream incubation, studied formally
+   by Deirdre Barrett at Harvard: about half of her subjects dreamed about their chosen problem
+   within a week, and roughly a quarter to a third felt their dream contained a solution. None of
+   this promises anything. It's a documented habit of attention, not a guarantee. */
+
+function rnd(a,b){return a+Math.random()*(b-a)}
+function ri(a,b){return Math.round(rnd(a,b))}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+
+function buildNight(){
+ var cycles=ri(4,6),out=[];
+ for(var i=1;i<=cycles;i++){
+  var n1=i===1?ri(4,7):ri(1,3);
+  var n2=Math.round(ri(10,25)+ (i-1)*2.5);
+  var n3=Math.max(0,Math.round(ri(20,40)-(i-1)*9));
+  var rem=i===1?ri(0,5):Math.round(ri(10,22)+(i-2)*9);
+  out.push({n:i,n1:n1,n2:n2,n3:n3,rem:rem,consolidatePass:i<=Math.min(3,cycles),remPasses:i===1?0:Math.max(1,i-1)});
+ }
+ return {cycles:out};
+}
+
+/* ---------- the actual teaching content ----------
+   Real mechanisms, lay phrasing, several variants per beat so the same night never reads
+   identically twice. Sources behind these: NCBI StatPearls NBK526132 and Sleep Foundation
+   (stage timing); Gais & Born 2004, and the active-systems-consolidation literature more
+   broadly (N3/SWS hippocampal replay into declarative memory); Cai et al. 2009 PNAS (REM
+   priming associative, creative problem-solving over NREM or quiet rest); Hilditch & McHill
+   2019 and related sleep-inertia reviews (the wake transition as its own slow process). */
+var CONTENT={
+ onset:[
+  "The surface tension breaks first. Your eyelids are heavy, each blink lasting a little longer than the one before, and muscle tone is already easing out of your legs and jaw. This is N1 - the lightest stage, usually only a few minutes, still barely a half-step from being awake. Loose, unconnected images may drift past: a face, a hallway, a sentence from today with no sentence before or after it.",
+  "You've crossed from waking without noticing exactly when. Brainwaves are slowing from the quick, busy rhythm of being alert into something looser and less organized. For a few minutes you're still easy to wake and barely under at all - this is the stage where a sudden jolt, a falling sensation, sometimes a flash of light, can snap you briefly back.",
+  "Your eyes stop tracking anything in particular and drift under closed lids. N1 rarely lasts more than a handful of minutes, but it's doing real work - it's the ramp down, not a true stop, the first loosening of the grip wakefulness has had on your attention all day."
+ ],
+ n2:[
+  "You're settling further now. Heart rate and breathing slow, body temperature easing down. Short, half-second bursts of brain activity called sleep spindles are firing through your circuitry - these seem to matter especially early in the night, helping new facts and pairings you picked up today start moving toward becoming permanent memory.",
+  "Deeper now, and harder to wake than a minute ago. This stage alone will end up claiming close to half your whole night by morning, growing a little longer with each cycle that follows. Underneath the quiet, spindles of activity keep flickering through - thought to be the brain tagging what from today is worth carrying forward."
+ ],
+ n3:[
+  "This is the deep floor of the night, the hardest stage to be woken from cleanly. Slow, heavy waves roll through your cortex in near-unison, and in time with them your hippocampus - where today's new memories are still sitting loosely filed - starts replaying them, nudging the ones that matter out toward longer-term storage in the cortex.",
+  "Brain activity has dropped into large, slow waves - the deepest, most physically restorative sleep you get. This is where the night does its filing: memories formed since you last slept are reactivated and pushed from short-term holding into something closer to permanent. It happens mostly now, and mostly early.",
+  "Everything has slowed to its lowest, steadiest rhythm of the night. This is the stage tied to physical recovery, but also to quietly consolidating what you learned today - the hippocampus talking to the cortex while you're too deep under to notice either of them doing it."
+ ],
+ n3_late:[
+  "There's little slow-wave sleep left to give tonight - it was front-loaded hours ago. This late, your nights lean almost entirely on the lighter stages and REM instead.",
+  "N3 barely shows up this late in the cycle. By now the night has already done most of its deep filing; what's left is mostly lighter sleep and the lengthening stretches of REM."
+ ],
+ rem:[
+  "Your eyes are moving rapidly beneath closed lids, though the rest of you is close to paralyzed - a genuine, deliberate shutdown of voluntary muscle so you can't act out whatever's forming. This is where most dreaming happens, and where the brain seems most willing to connect things that have no business being connected: a problem from Tuesday sitting next to a conversation from years ago.",
+  "You've surfaced into REM - brain activity here looks almost like being awake, but the body stays nearly still. This is the stage most linked to sideways, creative thinking: in controlled studies, people given a dose of REM sleep were measurably better at spotting a hidden link between ideas than people who only rested quietly or stayed in lighter sleep.",
+  "Rapid eye movement, a racing brain, a body held almost perfectly still - REM is the strangest-looking stage of the night from the outside, and the one doing the strangest work on the inside, loosening the usual boundaries between things you know so they can recombine in ways wakefulness wouldn't allow."
+ ],
+ rem_first:[
+  "No REM yet - this early, your first cycle almost never includes it. REM doesn't typically arrive until you've been under for about an hour and a half; everything happening right now is still NREM, laying groundwork REM will build on later tonight.",
+  "Too soon for REM. The first real stretch of it is still roughly an hour away - for now the night is still doing its NREM work, N2 and N3 trading off."
+ ],
+ wake:[
+  "The lights are coming back on, but slowly - this isn't a switch, it's a dimmer. Some of the sleeping brain's slower rhythms linger for a while after you'd call yourself awake, so reaction time and alertness won't be fully back for a stretch yet, more so if you're being pulled out of deep sleep than out of something lighter.",
+  "You're surfacing, but surfacing is its own process, not an instant one. This fog has a name - sleep inertia - and it fades on its own, usually over the next hour or so, faster if you were in lighter sleep when you woke and slower if you were pulled out of the deep stage.",
+  "Waking up is not the opposite of falling asleep, not in any clean sense - the brain comes back online in pieces, alertness and judgment and motor control each clearing at their own pace, which is why the first few minutes after waking rarely feel like your best thinking."
+ ]
+};
+function para(pool){return pick(pool)}
+
+/* ---------- a different piece of the myth, each night ----------
+   One line opens the run, one closes it. Neither ever claims the science - they sit
+   beside it, in their own voice, so the facts stay facts and the story stays story. */
+var MYTH_OPEN=[
+ "She saw him first on Latmus, asleep among his sheep, and could not look away. She asked Zeus for one thing: that he never wake, and never age, so she could come back to exactly this face forever.",
+ "This is the cave on Mount Latmus, and it is always the same night. Somewhere above it Selene is already turning her chariot down out of the stars, the way she has every night since the first one.",
+ "No one remembers whether Endymion chose this, or only Selene did. What's certain is that he has been asleep a very long time, and she has not missed a single night of it.",
+ "Her brother Helios drives the sun and is seen by everyone, loved by no one in particular. Selene drives the moon and is seen by almost no one - only him, only now, only like this.",
+ "They say she bore him fifty daughters without him ever opening his eyes - one for each month between the old Games. Whatever is true of that, something is always made when she comes.",
+ "Zeus offered Endymion anything a mortal could want. He could have chosen a longer life. He chose a longer sleep instead, and a goddess who would rather have that than have him awake and aging beside her."
+];
+var MYTH_CLOSE=[
+ "She will come again tomorrow night, the same as every night before it - not because anything requires her to, but because she always has.",
+ "He will not remember any of this when he does not wake. She will remember all of it, every night, the same way, forever.",
+ "Nothing about tonight was the first time, and nothing about it will be the last.",
+ "The sky will have her back before dawn. She goes without complaint. She will be down again by dark.",
+ "This is not a story moving toward an ending. It's the one kind of love that was never supposed to resolve.",
+ "Somewhere above the cave, Helios is already arriving to take the sky back from her, the way he does every single morning, and she goes, and she returns."
+];
+
+/* ---------- Selene's lullaby ----------
+   Two generative layers, both re-rolled from scratch each run so nothing ever repeats
+   note-for-note. Underneath, a slow pad of consonant chords drawn from a small set of
+   voicings, fading one into the next. Over it, an actual tune: a soft music-box melody
+   that takes a weighted random walk across a pentatonic scale - small steps most of
+   the time, the occasional larger drift, and a gentle pull back to the home note every
+   handful of phrases so it always resolves like a real tune instead of wandering off.
+   No fixed loop exists anywhere in here to get tired of. */
+var Ambient=(function(){
+ var ctx=null,master=null,padGain=null,meloGain=null,vibGain=null,timer=null,meloTimer=null,running=false,muted=false;
+ var ROOT=65.41; // C2, the pad's home
+ var VOICINGS=[[0,7,12],[0,5,12],[0,7,15],[0,3,12],[0,5,7],[-5,0,7]]; // light, 3 voices - kinder to low-end CPUs
+ var SCALE=[0,2,4,7,9,12,14,16,19,21]; // major pentatonic, two octaves, over the same root
+ var meloOctaves=3; // how far above the pad's root the tune sits
+ var meloIdx=0,sinceHome=0;
+ function freq(semi){return ROOT*Math.pow(2,semi/12)}
+ function meloFreq(semi){return ROOT*Math.pow(2,meloOctaves)*Math.pow(2,semi/12)}
+ function playChord(voicing,dur){
+  var filt=ctx.createBiquadFilter();filt.type="lowpass";filt.frequency.value=620;
+  var lfo=ctx.createOscillator();lfo.frequency.value=0.018+Math.random()*0.015;
+  var lfoGain=ctx.createGain();lfoGain.gain.value=70;
+  lfo.connect(lfoGain);lfoGain.connect(filt.frequency);lfo.start();
+  filt.connect(padGain);
+  var now=ctx.currentTime;
+  voicing.forEach(function(semi,idx){
+   var o=ctx.createOscillator();o.type="sine";
+   o.frequency.value=freq(semi)+(Math.random()*0.4-0.2);
+   var g=ctx.createGain();g.gain.setValueAtTime(0,now);
+   o.connect(g);g.connect(filt);
+   var vol=(idx===0?0.065:0.038)/voicing.length*2.2;
+   g.gain.linearRampToValueAtTime(vol,now+dur*0.4);
+   g.gain.linearRampToValueAtTime(0,now+dur);
+   o.start(now);o.stop(now+dur+0.3);
+  });
+  setTimeout(function(){try{lfo.stop()}catch(e){}},dur*1000+400);
+ }
+ function padLoop(){
+  if(!running)return;
+  var dur=rnd(20,30);
+  playChord(pick(VOICINGS),dur);
+  timer=setTimeout(padLoop,dur*1000*0.55);
+ }
+ function nextMeloSemi(){
+  sinceHome++;
+  if(sinceHome>ri(5,9)){sinceHome=0;meloIdx=pick([0,0,2,4]);return SCALE[meloIdx]}
+  var step=pick([-2,-1,-1,0,1,1,1,2]);
+  meloIdx=Math.max(0,Math.min(SCALE.length-1,meloIdx+step));
+  return SCALE[meloIdx];
+ }
+/* one vibrato LFO lives for the whole session (started/stopped with the engine)
+    instead of a fresh oscillator per note - every note just taps the same
+    shared wobble, which sounds identical but costs far less on weak hardware. */
+ function playNote(semi,dur,now){
+  var filt=ctx.createBiquadFilter();filt.type="lowpass";filt.frequency.value=2600;
+  var g=ctx.createGain();g.gain.setValueAtTime(0,now);
+  filt.connect(g);g.connect(meloGain);
+  var o=ctx.createOscillator();o.type="sine";o.frequency.value=meloFreq(semi);
+  if(vibGain)vibGain.connect(o.detune);
+  o.connect(filt);
+  g.gain.linearRampToValueAtTime(0.1,now+Math.min(0.25,dur*0.3));
+  g.gain.linearRampToValueAtTime(0.0,now+dur);
+  o.start(now);o.stop(now+dur+0.3);
+ }
+ function meloLoop(){
+  if(!running)return;
+  var rest=Math.random()<0.16;
+  var dur=pick([0.9,1.3,1.3,1.7,1.7,2.1,2.5]);
+  if(!rest)playNote(nextMeloSemi(),dur,ctx.currentTime);
+  meloTimer=setTimeout(meloLoop,dur*1000+rnd(60,220));
+ }
+ var vibLfo=null;
+ function start(){
+  if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}}
+  if(!ctx)return;
+  if(ctx.state==="suspended")ctx.resume();
+  if(!master){
+   master=ctx.createGain();master.gain.value=muted?0:1;master.connect(ctx.destination);
+   padGain=ctx.createGain();padGain.gain.value=1;padGain.connect(master);
+   meloGain=ctx.createGain();meloGain.gain.value=1;meloGain.connect(master);
+   vibLfo=ctx.createOscillator();vibLfo.frequency.value=4.2;
+   vibGain=ctx.createGain();vibGain.gain.value=2.5;
+   vibLfo.connect(vibGain);vibLfo.start();
+  }
+  if(running)return;
+  running=true;sinceHome=0;meloIdx=0;
+  var now=ctx.currentTime;
+  master.gain.cancelScheduledValues(now);
+  master.gain.setValueAtTime(master.gain.value,now);
+  master.gain.linearRampToValueAtTime(muted?0:1,now+4);
+  padLoop();
+  setTimeout(meloLoop,1800);
+ }
+ function stop(){
+  running=false;clearTimeout(timer);clearTimeout(meloTimer);
+  if(master&&ctx){
+   var now=ctx.currentTime;
+   master.gain.cancelScheduledValues(now);
+   master.gain.setValueAtTime(master.gain.value,now);
+   master.gain.linearRampToValueAtTime(0,now+4);
+  }
+ }
+ function setMuted(m){
+  muted=m;
+  if(master&&ctx&&running){
+   var now=ctx.currentTime;
+   master.gain.cancelScheduledValues(now);
+   master.gain.setValueAtTime(master.gain.value,now);
+   master.gain.linearRampToValueAtTime(muted?0:1,now+1.5);
+  }
+ }
+ return {start:start,stop:stop,setMuted:setMuted};
+})();
+
+/* ---------- state ---------- */
+var S={theme:"phosphor",soundOn:true,saved:{consolidate:[],incubate:[]}};
+try{var r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&typeof r==="object"){
+ S.theme=r.theme||"phosphor";
+ S.soundOn=r.soundOn!==false;
+ S.saved={consolidate:Array.isArray(r.saved&&r.saved.consolidate)?r.saved.consolidate:[],incubate:Array.isArray(r.saved&&r.saved.incubate)?r.saved.incubate:[]};
+}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+document.body.setAttribute("data-theme",S.theme);
+Ambient.setMuted(!S.soundOn);
+function syncSoundBtn(){$("#soundbtn").textContent="Sound: "+(S.soundOn?"on":"off")}
+syncSoundBtn();
+
+/* working copy the player edits tonight, starts as a clone of what was saved last time */
+var working=JSON.parse(JSON.stringify(S.saved));
+
+var LIB=[
+ {cat:"consolidate",label:"today's material",text:"Today's material: "},
+ {cat:"consolidate",label:"a practiced skill",text:"A skill I practiced today: "},
+ {cat:"consolidate",label:"remember vividly",text:"Something I want to remember vividly: "},
+ {cat:"incubate",label:"the stuck problem",text:"The problem I'm stuck on: "},
+ {cat:"incubate",label:"a new angle",text:"Find a new angle on: "},
+ {cat:"incubate",label:"a question",text:"A question I want to see differently: "}
+];
+
+/* ---------- views ---------- */
+var view="lounge";
+function render(){
+ $$("nav .btn").forEach(function(b){b.classList.toggle("on",b.dataset.v===view)});
+ var m=$("#main"),h="";
+ if(view==="lounge"){
+  h+='<div class="wrap">';
+  h+='<h1>Selene</h1><p class="dim" style="margin:4px 0 16px">Every night she comes down to him, and nothing about his sleep bends to her except two small things. This is a real, human-readable script of what a night\'s sleep actually does - most of it locked, the same for everyone, a few lines left for what you bring her tonight.</p>';
+  h+='<div class="card"><div class="row spread" style="justify-content:flex-end">';
+  h+='<button class="btn pri" id="bootbtn">Let her come down</button></div></div>';
+  h+='<div class="card"><h3 style="margin:0 0 8px;font-size:13px;color:var(--dim)">what you\'re bringing him tonight</h3>';
+  h+=queueSummaryHtml(working);
+  h+='<div class="row" style="margin-top:10px"><button class="btn sm" data-v="editor">Keep vigil</button></div></div>';
+  h+='</div>';
+ } else if(view==="editor"){
+  h+='<div class="wrap"><h1>The Vigil</h1><p class="dim small" style="margin:4px 0 14px">The locked lines are his sleep, and even she can\'t touch them - they run the same for everyone, every night. The highlighted lines are what she\'s allowed to carry down with her. Write your own, or borrow something common.</p>';
+  h+=editorHtml();
+  h+='<div class="row" style="margin-top:14px"><button class="btn pri" id="bootbtn2">Let her come down</button></div>';
+  h+='</div>';
+ }
+ m.innerHTML=h;
+ var bb=$("#bootbtn");if(bb)bb.addEventListener("click",startBoot);
+ var bb2=$("#bootbtn2");if(bb2)bb2.addEventListener("click",startBoot);
+ wireEditor();
+}
+function queueSummaryHtml(q){
+ var n=q.consolidate.length+q.incubate.length;
+ if(!n)return '<div class="empty">Nothing loaded yet. You can still boot - tonight will run unmodified.</div>';
+ var h="";
+ if(q.consolidate.length){h+='<div class="small dim" style="margin-bottom:4px">consolidate (slow-wave sleep)</div>';
+  q.consolidate.forEach(function(t){h+='<div class="small" style="margin:0 0 4px 10px">· '+esc(t)+'</div>'});}
+ if(q.incubate.length){h+='<div class="small dim" style="margin:8px 0 4px">incubate (REM)</div>';
+  q.incubate.forEach(function(t){h+='<div class="small" style="margin:0 0 4px 10px">· '+esc(t)+'</div>'});}
+ return h;
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+function editorHtml(){
+ var h='<pre class="src">';
+ h+=scriptLine("heading","boot()")+scriptLine("comment","// Endymion goes under. light, easy to wake, a few minutes (N1)")+scriptLine("ro","release_voluntary_motor_control()")+scriptLine("ro","hypnagogic_imagery = stray_fragments_of(today)")+scriptLine("heading","while (asleep) {")+scriptLine("comment","  // her whole night with him: 4-6 cycles, about 90 minutes each - never the same twice");
+ h+=hookBlockHtml("consolidate")+hookBlockHtml("incubate");
+ h+=scriptLine("comment","  // N3 (slow-wave sleep) replays the day from hippocampus into cortex - biggest early in the night. even she cannot touch this.")+scriptLine("ro","  slow_oscillations.sync(hippocampal_replay)");
+ h+=scriptLine("comment","  // REM lengthens across the night, priming associative, out-of-category thought. hers alone to witness.")+scriptLine("ro","  cholinergic_system.enable_associative_drift()");
+ h+=scriptLine("heading","}")+scriptLine("comment","// sleep inertia - the slow clearing on the way back out, not an instant switch")+scriptLine("ro","while (inertia > 0) { inertia *= decay }");
+ h+="</pre>";
+ return h;
+}
+function scriptLine(type,text){return '<span class="ln '+type+'">'+(type==="ro"?'<span class="lock">locked</span>':'')+esc(text)+'</span>'}
+function hookBlockHtml(cat){
+ var label=cat==="consolidate"?"consolidate([ ]) -- what she carries into tonight's replay of the day":"incubate([ ]) -- what she carries into the dream that circles forward";
+ var h='<span class="ln heading" style="font-size:12px">  '+label+'</span><div class="hookwrap" data-cat="'+cat+'">';
+ working[cat].forEach(function(t,i){
+  h+='<div class="qline"><textarea data-cat="'+cat+'" data-i="'+i+'" rows="1">'+esc(t)+'</textarea><button class="iconbtn" data-del="'+cat+':'+i+'">✕</button></div>';
+ });
+ h+='<div class="insertlib">';
+ LIB.filter(function(x){return x.cat===cat}).forEach(function(x,i){
+  h+='<span class="libchip" data-lib="'+cat+':'+i+'">+ '+x.label+'</span>';
+ });
+ h+='<span class="libchip" data-blank="'+cat+'">+ write your own</span>';
+ h+='</div></div>';
+ return h;
+}
+function wireEditor(){
+ $$('.hookwrap textarea').forEach(function(ta){
+  ta.addEventListener("input",function(){working[ta.dataset.cat][+ta.dataset.i]=ta.value});
+ });
+ $$('[data-del]').forEach(function(b){
+  b.addEventListener("click",function(){
+   var p=b.dataset.del.split(":"),cat=p[0],i=+p[1];
+   working[cat].splice(i,1);render();
+  });
+ });
+ $$('[data-lib]').forEach(function(b){
+  b.addEventListener("click",function(){
+   var p=b.dataset.lib.split(":"),cat=p[0],i=+p[1];
+   var item=LIB.filter(function(x){return x.cat===cat})[i];
+   working[cat].push(item.text);render();
+   setTimeout(function(){var tas=$$('.hookwrap[data-cat="'+cat+'"] textarea');var last=tas[tas.length-1];if(last){last.focus();last.setSelectionRange(last.value.length,last.value.length)}},30);
+  });
+ });
+ $$('[data-blank]').forEach(function(b){
+  b.addEventListener("click",function(){
+   var cat=b.dataset.blank;working[cat].push("");render();
+   setTimeout(function(){var tas=$$('.hookwrap[data-cat="'+cat+'"] textarea');var last=tas[tas.length-1];if(last)last.focus()},30);
+  });
+ });
+}
+
+/* ---------- boot / run ----------
+   Each beat is either a short "heading" (a cycle marker, fast, just orienting you) or a
+   "para" (real teaching content, typed out readably and then held on screen long enough
+   to actually finish reading before the next one starts - that hold is what gives the
+   whole thing its real length, not padding). */
+var skipping=false;
+function startBoot(){
+ working.consolidate=working.consolidate.filter(function(t){return t.trim()});
+ working.incubate=working.incubate.filter(function(t){return t.trim()});
+ skipping=false;
+ Ambient.start();
+ $("#boot").style.display="flex";
+ $("#bootlog").innerHTML='<div class="wrap"></div>';
+ $("#bootstatus").textContent="she's coming down to him…";
+ $("#bootskip").style.display="";
+ $("#bootcontinue").style.display="none";
+ var night=buildNight();
+ var beats=buildRunBeats(night,working);
+ var i=0;
+ function holdFor(text){
+  var words=text.split(/\s+/).filter(Boolean).length;
+  var ms=words*280;
+  return Math.max(1300,Math.min(ms,16000));
+ }
+ function typeInto(el,text,cb){
+  if(skipping){el.textContent=text;$("#bootlog").scrollTop=$("#bootlog").scrollHeight;cb();return}
+  var cursor=document.createElement("span");cursor.className="cursor";
+  var j=0,n=0;
+  var log=$("#bootlog");
+  /* two characters per tick, scrolled every third tick - same reading pace,
+     about a third of the DOM writes and layout reads of a per-character loop,
+     which is the difference that actually shows up on weak hardware. */
+  (function tick(){
+   if(j>text.length){el.removeChild(cursor);log.scrollTop=log.scrollHeight;cb();return}
+   el.textContent=text.slice(0,j);el.appendChild(cursor);
+   n++;if(n%3===0)log.scrollTop=log.scrollHeight;
+   j+=2;
+   setTimeout(tick,52);
+  })();
+ }
+ function step(){
+  if(i>=beats.length){finishBoot();return}
+  var b=beats[i++];
+  var div=document.createElement("div");
+  div.className="b "+(b.type==="heading"?"stagehead":b.type==="hook"?"":b.type==="hookintro"?"hookintro":b.type==="inertia"?"inertia":b.type==="myth"?"myth":"para");
+  $("#bootlog .wrap").appendChild(div);
+  if(b.type==="hook"){
+   div.innerHTML="";
+   b.items.forEach(function(t){var line=document.createElement("span");line.className="hookline";line.textContent=t;div.appendChild(line)});
+   $("#bootlog").scrollTop=$("#bootlog").scrollHeight;
+   setTimeout(step,skipping?20:holdFor(b.items.join(" ")));
+   return;
+  }
+  if(skipping){
+   div.textContent=b.text;
+   $("#bootlog").scrollTop=$("#bootlog").scrollHeight;
+   setTimeout(step,15);
+   return;
+  }
+  typeInto(div,b.text,function(){
+   $("#bootlog").scrollTop=$("#bootlog").scrollHeight;
+   var hold=b.type==="heading"?650:holdFor(b.text);
+   setTimeout(step,hold);
+  });
+  $("#bootlog").scrollTop=$("#bootlog").scrollHeight;
+ }
+ step();
+}
+function buildRunBeats(night,q){
+ var out=[];
+ out.push({type:"myth",text:pick(MYTH_OPEN)});
+ out.push({type:"para",text:para(CONTENT.onset)});
+ out.push({type:"para",text:para(CONTENT.n2)});
+ night.cycles.forEach(function(c){
+  out.push({type:"heading",text:"cycle "+c.n+" of "+night.cycles.length});
+  if(c.n3>0){
+   out.push({type:"para",text:para(CONTENT.n3)});
+   if(c.consolidatePass && q.consolidate.length){
+    out.push({type:"hookintro",text:"and right now, that replay is carrying what you asked it to:"});
+    out.push({type:"hook",items:q.consolidate.slice()});
+   }
+  } else {
+   out.push({type:"para",text:para(CONTENT.n3_late)});
+  }
+  if(c.rem>0){
+   out.push({type:"para",text:para(CONTENT.rem)});
+   if(q.incubate.length){
+    out.push({type:"hookintro",text:"and the associative drift has a direction - it's circling:"});
+    out.push({type:"hook",items:q.incubate.slice()});
+   }
+  } else {
+   out.push({type:"para",text:para(CONTENT.rem_first)});
+  }
+ });
+ out.push({type:"heading",text:"waking"});
+ out.push({type:"para",text:para(CONTENT.wake)});
+ out.push({type:"inertia",text:"awake."});
+ return out;
+}
+function finishBoot(){
+ $("#bootstatus").textContent="she has stayed as long as the night allows.";
+ $("#bootskip").style.display="none";
+ var cont=$("#bootcontinue");
+ cont.style.display="";
+ cont.onclick=function(){
+  $("#boot").style.display="none";
+  showDiff();
+ };
+}
+var heldTimer=null;
+$("#bootskip").addEventListener("mousedown",function(){heldTimer=setTimeout(function(){skipping=true},350)});
+$("#bootskip").addEventListener("mouseup",function(){clearTimeout(heldTimer)});
+$("#bootskip").addEventListener("mouseleave",function(){clearTimeout(heldTimer)});
+$("#bootskip").addEventListener("touchstart",function(){heldTimer=setTimeout(function(){skipping=true},350)});
+$("#bootskip").addEventListener("touchend",function(){clearTimeout(heldTimer)});
+
+/* ---------- diff + commit ---------- */
+function diffList(oldArr,newArr){
+ var removed=oldArr.filter(function(t){return newArr.indexOf(t)===-1});
+ var added=newArr.filter(function(t){return oldArr.indexOf(t)===-1});
+ return {added:added,removed:removed};
+}
+function showDiff(){
+ var dc=diffList(S.saved.consolidate,working.consolidate);
+ var di=diffList(S.saved.incubate,working.incubate);
+ var h='<div class="wrap">';
+ h+='<div class="moon">☾</div><h1 id="difftitle">'+esc(pick(MYTH_CLOSE))+'</h1>';
+ var any=dc.added.length||dc.removed.length||di.added.length||di.removed.length;
+ if(!any){
+  h+='<p class="dim">Nothing changed since last time - she carried the same things down with her.</p>';
+ } else {
+  h+='<div class="card">';
+  if(dc.added.length||dc.removed.length){
+   h+='<div class="small dim" style="margin-bottom:4px">consolidate</div>';
+   dc.added.forEach(function(t){h+='<div class="diffline add">'+esc(t)+'</div>'});
+   dc.removed.forEach(function(t){h+='<div class="diffline rem">'+esc(t)+'</div>'});
+  }
+  if(di.added.length||di.removed.length){
+   h+='<div class="small dim" style="margin:10px 0 4px">incubate</div>';
+   di.added.forEach(function(t){h+='<div class="diffline add">'+esc(t)+'</div>'});
+   di.removed.forEach(function(t){h+='<div class="diffline rem">'+esc(t)+'</div>'});
+  }
+  h+='</div>';
+ }
+ h+='<button class="btn pri" id="closebtn">Let him sleep</button>';
+ h+='</div>';
+ $("#main").innerHTML=h;
+ $("#closebtn").addEventListener("click",function(){
+  S.saved=JSON.parse(JSON.stringify(working));
+  save();
+  Ambient.stop();
+  view="lounge";render();
+ });
+}
+
+/* ---------- nav + theme ---------- */
+document.addEventListener("click",function(e){
+ var t=e.target.closest("[data-v]");
+ if(t){view=t.dataset.v;render()}
+});
+$("#themebtn").addEventListener("click",function(){
+ S.theme=S.theme==="phosphor"?"nightglass":"phosphor";
+ document.body.setAttribute("data-theme",S.theme);save();
+});
+$("#soundbtn").addEventListener("click",function(){
+ S.soundOn=!S.soundOn;Ambient.setMuted(!S.soundOn);save();syncSoundBtn();
+});
+
+render();
+})();
+<~/script>
+</body></html>
+</script>
 
 
 
