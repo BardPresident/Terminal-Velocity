@@ -536,6 +536,21 @@ Lyre
   and included in Backup. If you screen-record the whole OS, share this
   browser tab with its audio so the Lyre is heard.
 
+Divine Tragedy
+  A breeding game for stringed instruments, sitting just below Lyre. You
+  start with seven founders: Lyre, Harp, Psaltery, Qanun, Koto, Oud and
+  Guqin, each with its own look, string count and voice. Breed any two to
+  make a third instrument that has never existed: its own drawn body, its
+  own voice and its own name, and you can breed the children again.
+  Every instrument plays like the Lyre, by plucking or with "Let it play
+  itself", and uses the same moods and scales. You need not keep every
+  generation. Giving an instrument away to a child lights a star in the
+  Crown of Ariadne (the constellation Corona Borealis), and the story of
+  that crown comes out through play, not a tutorial. Sophia dances to it
+  while an instrument is playing itself.
+  What you breed and the stars of your Crown are kept on this device,
+  included in Backup, and listed in Clean-up as "Divine Tragedy".
+
 Recorder
   Records real WAV (16-bit PCM, mono or stereo, at your device's sample
   rate), or compressed m4a, webm or ogg where the browser supports it.
@@ -1031,13 +1046,13 @@ Sophia (paw icon, Companions)
     default.
   - Silent: Sophia makes no sound at all. When she barks you see a little
     speech bubble, nothing more.
-  - Dancing: when DeeJay or Lyre is really playing music, she gets up
-    (even from a nap) and dances where she is: jumping up and down, now
-    and then a twirl or a "woof!" bubble. In DeeJay she follows the
-    speed of the music. Lyre is slower, so her jumps are slower. She
-    stops when the music stops or you close the app. Just having the app
-    open does nothing, and Lyre only counts when its "Play for me" is
-    on. A pet or a treat interrupts her, and she goes back to dancing if
+  - Dancing: when DeeJay, Lyre or Divine Tragedy is really playing music,
+    she gets up (even from a nap) and dances where she is: jumping up and
+    down, now and then a twirl or a "woof!" bubble. In DeeJay she follows
+    the speed of the music. Lyre and Divine Tragedy are slower, so her
+    jumps are slower. She stops when the music stops or you close the
+    app. Just having the app open does nothing, and Lyre and Divine
+    Tragedy only count when "Play for me" or "Let it play itself" is on. A pet or a treat interrupts her, and she goes back to dancing if
     the music is still on. She does not dance if you sent her to bed or
     dismissed her. With reduced motion she sways instead of jumping. She
     keeps the tempo but does not land exactly on each beat.
