@@ -16185,47 +16185,98 @@ function buildNight(){
 }
 
 /* ---------- the actual teaching content ----------
-   Real mechanisms, lay phrasing, several variants per beat so the same night never reads
-   identically twice. Sources behind these: NCBI StatPearls NBK526132 and Sleep Foundation
-   (stage timing); Gais & Born 2004, and the active-systems-consolidation literature more
-   broadly (N3/SWS hippocampal replay into declarative memory); Cai et al. 2009 PNAS (REM
-   priming associative, creative problem-solving over NREM or quiet rest); Hilditch & McHill
-   2019 and related sleep-inertia reviews (the wake transition as its own slow process). */
+   Three full stages (onset, n2, n3, rem, wake) are built from fragments, not whole
+   paragraphs: a fact, a detail and a closing, each drawn independently from one of
+   three registers - sci (precise, clinical), plain (the original explainer voice),
+   phil (what the mechanism means, not just what it is). Picking register and all
+   three fragments independently gives each stage dozens of distinct readings instead
+   of three, and the register is re-rolled stage by stage within a single night, so
+   one run can go clinical at onset and turn philosophical by the time REM arrives.
+   n3_late and rem_first stay single-sentence per register - they're asides, not
+   full beats. Sources: NCBI StatPearls NBK526132 and Sleep Foundation (stage timing);
+   Gais & Born 2004 and the active-systems-consolidation literature (N3/SWS hippocampal
+   replay into declarative memory); Cai et al. 2009 PNAS (REM priming associative,
+   creative problem-solving over NREM or quiet rest); Jewett et al. 1999 and Hilditch &
+   McHill 2019 (sleep inertia as a measurable, non-instant process). The philosophical
+   fragments make no claims the science doesn't support - they sit beside the facts,
+   reading into what they mean, never substituting a different mechanism for the real one. */
+var REGISTERS=["sci","plain","phil"];
 var CONTENT={
- onset:[
-  "The surface tension breaks first. Your eyelids are heavy, each blink lasting a little longer than the one before, and muscle tone is already easing out of your legs and jaw. This is N1 - the lightest stage, usually only a few minutes, still barely a half-step from being awake. Loose, unconnected images may drift past: a face, a hallway, a sentence from today with no sentence before or after it.",
-  "You've crossed from waking without noticing exactly when. Brainwaves are slowing from the quick, busy rhythm of being alert into something looser and less organized. For a few minutes you're still easy to wake and barely under at all - this is the stage where a sudden jolt, a falling sensation, sometimes a flash of light, can snap you briefly back.",
-  "Your eyes stop tracking anything in particular and drift under closed lids. N1 rarely lasts more than a handful of minutes, but it's doing real work - it's the ramp down, not a true stop, the first loosening of the grip wakefulness has had on your attention all day."
- ],
- n2:[
-  "You're settling further now. Heart rate and breathing slow, body temperature easing down. Short, half-second bursts of brain activity called sleep spindles are firing through your circuitry - these seem to matter especially early in the night, helping new facts and pairings you picked up today start moving toward becoming permanent memory.",
-  "Deeper now, and harder to wake than a minute ago. This stage alone will end up claiming close to half your whole night by morning, growing a little longer with each cycle that follows. Underneath the quiet, spindles of activity keep flickering through - thought to be the brain tagging what from today is worth carrying forward."
- ],
- n3:[
-  "This is the deep floor of the night, the hardest stage to be woken from cleanly. Slow, heavy waves roll through your cortex in near-unison, and in time with them your hippocampus - where today's new memories are still sitting loosely filed - starts replaying them, nudging the ones that matter out toward longer-term storage in the cortex.",
-  "Brain activity has dropped into large, slow waves - the deepest, most physically restorative sleep you get. This is where the night does its filing: memories formed since you last slept are reactivated and pushed from short-term holding into something closer to permanent. It happens mostly now, and mostly early.",
-  "Everything has slowed to its lowest, steadiest rhythm of the night. This is the stage tied to physical recovery, but also to quietly consolidating what you learned today - the hippocampus talking to the cortex while you're too deep under to notice either of them doing it."
- ],
- n3_late:[
-  "There's little slow-wave sleep left to give tonight - it was front-loaded hours ago. This late, your nights lean almost entirely on the lighter stages and REM instead.",
-  "N3 barely shows up this late in the cycle. By now the night has already done most of its deep filing; what's left is mostly lighter sleep and the lengthening stretches of REM."
- ],
- rem:[
-  "Your eyes are moving rapidly beneath closed lids, though the rest of you is close to paralyzed - a genuine, deliberate shutdown of voluntary muscle so you can't act out whatever's forming. This is where most dreaming happens, and where the brain seems most willing to connect things that have no business being connected: a problem from Tuesday sitting next to a conversation from years ago.",
-  "You've surfaced into REM - brain activity here looks almost like being awake, but the body stays nearly still. This is the stage most linked to sideways, creative thinking: in controlled studies, people given a dose of REM sleep were measurably better at spotting a hidden link between ideas than people who only rested quietly or stayed in lighter sleep.",
-  "Rapid eye movement, a racing brain, a body held almost perfectly still - REM is the strangest-looking stage of the night from the outside, and the one doing the strangest work on the inside, loosening the usual boundaries between things you know so they can recombine in ways wakefulness wouldn't allow."
- ],
- rem_first:[
-  "No REM yet - this early, your first cycle almost never includes it. REM doesn't typically arrive until you've been under for about an hour and a half; everything happening right now is still NREM, laying groundwork REM will build on later tonight.",
-  "Too soon for REM. The first real stretch of it is still roughly an hour away - for now the night is still doing its NREM work, N2 and N3 trading off."
- ],
- wake:[
-  "The lights are coming back on, but slowly - this isn't a switch, it's a dimmer. Some of the sleeping brain's slower rhythms linger for a while after you'd call yourself awake, so reaction time and alertness won't be fully back for a stretch yet, more so if you're being pulled out of deep sleep than out of something lighter.",
-  "You're surfacing, but surfacing is its own process, not an instant one. This fog has a name - sleep inertia - and it fades on its own, usually over the next hour or so, faster if you were in lighter sleep when you woke and slower if you were pulled out of the deep stage.",
-  "Waking up is not the opposite of falling asleep, not in any clean sense - the brain comes back online in pieces, alertness and judgment and motor control each clearing at their own pace, which is why the first few minutes after waking rarely feel like your best thinking."
- ]
+ onset:{
+  sci:{facts:["N1 begins as alpha rhythm gives way to theta activity, and skeletal muscle tone drops sharply from its waking baseline.","Cortical arousal falls rapidly in N1, which typically lasts one to seven minutes before N2 begins."],
+   details:["Hypnagogic imagery - brief, disconnected sensory fragments - is common here, thought to reflect cortical activity firing without the organizing structure wakefulness normally imposes.","Hypnic jerks sometimes occur in this window: a harmless muscle contraction, possibly the brain misreading the sudden drop in muscle tone as a fall."],
+   closings:["N1 is brief by design - a transition state, not a destination, and the brain moves through it quickly toward deeper stages.","Arousal threshold is still low here; a quiet noise or a light touch is often enough to pull a sleeper fully back to waking."]},
+  plain:{facts:["The surface tension breaks first. Your eyelids are heavy, each blink lasting a little longer than the one before, and muscle tone is already easing out of your legs and jaw.","You've crossed from waking without noticing exactly when, brainwaves slowing from the quick, busy rhythm of being alert into something looser and less organized."],
+   details:["Loose, unconnected images may drift past: a face, a hallway, a sentence from today with no sentence before or after it.","This is the stage where a sudden jolt, a falling sensation, sometimes a flash of light, can snap you briefly back."],
+   closings:["It rarely lasts more than a handful of minutes, but it's doing real work - the first loosening of the grip wakefulness has had on your attention all day.","You're still easy to wake here, barely under at all, but something has already started letting go."]},
+  phil:{facts:["This is the part you will never be able to watch yourself do. There is no version of you awake enough to witness your own crossing, however carefully you try to catch it happening.","Something that calls itself you is about to stop supervising itself for several hours, on nothing but the assumption that it will be handed back in the morning."],
+   details:["The fragments that drift past here - a face, a hallway, half a sentence - are not quite memories and not quite inventions. Nobody has ever fully settled which.","Every night you perform this same small act of trust, and every night you forget that you performed it at all."],
+   closings:["You do not fall asleep so much as stop being able to notice yourself failing to. The moment of the crossing belongs to no one, not even to you.","By the time there is a 'you' to ask whether it worked, it already has."]}
+ },
+ n2:{
+  sci:{facts:["N2 is marked by sleep spindles and K-complexes - brief high-frequency bursts and sharp waveforms on EEG - thought to help gate external stimuli and support early memory processing.","This stage typically comprises nearly half of total sleep time across the night, with spindle density often highest in the earlier cycles."],
+   details:["Heart rate, breathing, and core body temperature all continue to decline through N2, part of the broader parasympathetic shift that deepens across the night.","Spindle activity has been correlated in multiple studies with next-day performance on tasks learned the preceding day, particularly procedural and associative ones."],
+   closings:["N2 is often treated as a preparatory stage, laying groundwork that slow-wave sleep builds on directly afterward.","Its sheer volume - almost half the night - makes it easy to overlook, but little about the night's architecture is incidental."]},
+  plain:{facts:["You're settling further now. Heart rate and breathing slow, body temperature easing down.","Deeper now, and harder to wake than a minute ago."],
+   details:["Short, half-second bursts of brain activity called sleep spindles are firing through your circuitry, seeming to matter especially early in the night.","This stage alone will end up claiming close to half your whole night by morning, growing a little longer with each cycle that follows."],
+   closings:["Thought to be the brain tagging what from today is worth carrying forward, quietly, underneath everything else.","Nothing dramatic is happening on the surface. Underneath it, a great deal is."]},
+  phil:{facts:["Nearly half of every night you will ever sleep happens here, in the stage nobody tells stories about, because nothing about it looks like anything.","This is the long, unglamorous middle - not the falling, not the dreaming, just the enormous quiet bulk of the night getting done."],
+   details:["Most of what a life is actually made of looks like this: unremarkable, largely unwitnessed, and doing more work than the moments you'll actually remember.","You will never be able to point to a night and say 'that's where N2 happened' the way you can point to a dream. And yet it was most of the night."],
+   closings:["Importance and visibility turn out to have very little to do with each other, in sleep as in most things.","The unremembered majority of the night is still the night. It still counts."]}
+ },
+ n3:{
+  sci:{facts:["N3 shows high-amplitude slow-wave activity, synchronized across the cortex, coinciding with sharp-wave ripples in the hippocampus that reactivate patterns laid down during the day.","This replay is considered central to active systems consolidation: the gradual transfer of episodic memory traces from the hippocampus toward distributed cortical storage."],
+   details:["N3 is heavily front-loaded, longest in the first one or two cycles and shrinking sharply - sometimes to nothing - by the later hours of the night.","It is also the stage most associated with physical restoration: growth hormone release peaks during slow-wave sleep, and it is the hardest stage from which to wake cleanly."],
+   closings:["Selective replay, not wholesale storage, appears to be the operative principle - not everything from the day gets this treatment, and what does is not fully understood.","Disrupting slow-wave sleep experimentally reliably impairs next-day recall of material learned beforehand, one of the more consistently replicated findings in the field."]},
+  plain:{facts:["This is the deep floor of the night, the hardest stage to be woken from cleanly.","Brain activity has dropped into large, slow waves - the deepest, most physically restorative sleep you get."],
+   details:["Slow, heavy waves roll through your cortex in near-unison, and in time with them your hippocampus starts replaying today's loosely filed memories.","This is where the night does its filing: memories formed since you last slept are pushed from short-term holding into something closer to permanent."],
+   closings:["It happens mostly now, and mostly early - by the back half of the night there's much less of this left to give.","The hippocampus and cortex are talking, and you're too deep under to notice either of them doing it."]},
+  phil:{facts:["This is the one stage where you fully hand yourself over. What gets kept from today is being decided right now, by a process you have no vote in and will never see the minutes of.","Somewhere in this stage, a version of today is being quietly rewritten into a version of you, and you will never be shown the edits."],
+   details:["You will wake up believing you remember things, and you will be only partly right, and you will never know which part.","Memory, it turns out, was never a recording. It is re-made every time it is touched, and most of the re-making happens while you are far too deep asleep to supervise it."],
+   closings:["There is no committee you can appeal to about what gets kept. There is only tomorrow, finding out what you turned out to still have.","You are, every single night, trusting a process you cannot see to decide who you will be allowed to remember being."]}
+ },
+ rem:{
+  sci:{facts:["REM is characterized by low-voltage, high-frequency EEG activity resembling wakefulness, near-total atonia of skeletal muscle, and bursts of rapid eye movement.","Cholinergic activity rises sharply relative to NREM sleep, while the noradrenergic and serotonergic systems that typically support focused, linear cognition stay suppressed."],
+   details:["In controlled studies (Cai et al., 2009), subjects given a nap containing REM sleep outperformed both quiet-rest and NREM-only groups at discovering a non-obvious link between unrelated words.","REM proportion increases across the night, concentrated disproportionately in the final one or two cycles before natural waking."],
+   closings:["The combination - vivid internal activity, suppressed linear-logic systems, and a body held still - appears to specifically favor associative over analytical thinking.","No comparable boost to this kind of associative task has been reliably produced by NREM sleep or by wakeful rest in the same experimental designs."]},
+  plain:{facts:["Your eyes are moving rapidly beneath closed lids, though the rest of you is close to paralyzed - a genuine shutdown of voluntary muscle so you can't act out whatever's forming.","You've surfaced into REM. Brain activity here looks almost like being awake, but the body stays nearly still."],
+   details:["This is where most dreaming happens, and where the brain seems most willing to connect things that have no business being connected: a problem from Tuesday sitting next to a conversation from years ago.","In controlled studies, people given a dose of REM sleep were measurably better at spotting a hidden link between ideas than people who only rested quietly or stayed in lighter sleep."],
+   closings:["REM is the strangest-looking stage of the night from the outside, and the one doing the strangest work on the inside.","It's loosening the usual boundaries between things you know, so they can recombine in ways wakefulness wouldn't allow."]},
+  phil:{facts:["This is the part of you that was never asked to be reasonable. Every boundary wakefulness insists on keeping - this idea over here, that memory over there - is quietly let down.","Whatever gets made in here was authored by something that doesn't answer to logic, and doesn't ask your permission first."],
+   details:["A problem you couldn't solve all day gets handed to a version of your mind that has never heard of the rule saying it couldn't be solved.","This may be the only part of being you that happens without your participation at all - not suppressed, not edited, simply absent from the room."],
+   closings:["In the morning you might call it insight. It would be more honest to call it a gift from someone you only get to be while unconscious.","Nothing wakeful ever thinks quite this freely. It costs you everything you'd normally use to supervise a thought, which may be exactly why it works."]}
+ },
+ wake:{
+  sci:{facts:["The transition out of sleep is gradual rather than binary: sleep inertia measurably impairs reaction time, working memory, and alertness for a period after waking.","Inertia is more severe and longer-lasting when waking is forced during slow-wave sleep than during lighter NREM or REM."],
+   details:["Subjective alertness and objective cognitive performance decay on different timescales during this recovery - studies estimate roughly forty minutes and over an hour respectively (Jewett et al., 1999).","Some research suggests residual slow-wave activity persists briefly in the cortex immediately after waking, even as overall arousal returns."],
+   closings:["Functionally, you are awake well before you are at your cognitive baseline - a gap most people underestimate in the first minutes of a day.","There is no clean line between asleep and awake; there is only a curve, and where you were woken determines how steep it is."]},
+  plain:{facts:["The lights are coming back on, but slowly. This isn't a switch, it's a dimmer.","You're surfacing, but surfacing is its own process, not an instant one."],
+   details:["Some of the sleeping brain's slower rhythms linger for a while after you'd call yourself awake, so reaction time and alertness won't be fully back for a stretch yet.","This fog has a name, sleep inertia, and it fades on its own, usually over the next hour or so."],
+   closings:["More so if you're being pulled out of deep sleep than out of something lighter.","Waking up is not the opposite of falling asleep, not in any clean sense."]},
+  phil:{facts:["Whoever wakes up is not quite who went under. It is close enough, almost always, to pass without comment.","For a few minutes you will be conscious without being entirely back - present, technically, and still mostly unconvinced."],
+   details:["There is no instant at which you can point and say: there, that's when I became myself again. It's a slow re-authentication, and you spend some of it taking yourself on faith.","The self that woke up has to reassemble, out of whatever the night left lying around, something it's willing to call continuous with yesterday."],
+   closings:["Most mornings, it does the reassembling so smoothly you never notice it happened at all.","This is the quiet, daily answer to a much older question about whether you're the same person you were yesterday: close enough, and nobody's checking too hard."]}
+ }
 };
-function para(pool){return pick(pool)}
+var CONTENT_SIMPLE={
+ n3_late:{
+  sci:["Slow-wave sleep is heavily front-loaded; by this late in the night there is typically very little N3 left to generate, with sleep shifting toward lighter stages and REM.","Homeostatic sleep pressure, which drives N3, has largely discharged by this point - what remains of the night leans on circadian rather than pressure-driven mechanisms."],
+  plain:["There's little slow-wave sleep left to give tonight - it was front-loaded hours ago. This late, your nights lean almost entirely on the lighter stages and REM instead.","N3 barely shows up this late in the cycle. By now the night has already done most of its deep filing."],
+  phil:["Whatever deep filing was going to happen tonight, happened already, hours ago, while you were least able to appreciate it.","The night has already spent its one irreplaceable resource. What's left now runs on momentum, not reserves."]
+ },
+ rem_first:{
+  sci:["REM sleep is typically absent or minimal in the first sleep cycle; the first substantial bout usually arrives roughly 80 to 100 minutes after sleep onset.","Cholinergic systems governing REM remain largely suppressed this early; the preceding NREM stages are still doing their own, separate work."],
+  plain:["No REM yet. This early, your first cycle almost never includes it - it won't typically arrive until you've been under for about an hour and a half.","Too soon for REM. The first real stretch of it is still roughly an hour away."],
+  phil:["Not everything gets to happen first. Even the strangest, freest part of the night has to wait its turn.","Whatever REM is about to do tonight, it is not in a hurry to start. It never is."]
+ }
+};
+function paraFull(stage){
+ var c=CONTENT[stage][pick(REGISTERS)];
+ return pick(c.facts)+" "+pick(c.details)+" "+pick(c.closings);
+}
+function paraSimple(stage){
+ return pick(CONTENT_SIMPLE[stage][pick(REGISTERS)]);
+}
 
 /* ---------- a different piece of the myth, each night ----------
    One line opens the run, one closes it. Neither ever claims the science - they sit
@@ -16544,31 +16595,31 @@ function startBoot(){
 function buildRunBeats(night,q){
  var out=[];
  out.push({type:"myth",text:pick(MYTH_OPEN)});
- out.push({type:"para",text:para(CONTENT.onset)});
- out.push({type:"para",text:para(CONTENT.n2)});
+ out.push({type:"para",text:paraFull("onset")});
+ out.push({type:"para",text:paraFull("n2")});
  night.cycles.forEach(function(c){
   out.push({type:"heading",text:"cycle "+c.n+" of "+night.cycles.length});
   if(c.n3>0){
-   out.push({type:"para",text:para(CONTENT.n3)});
+   out.push({type:"para",text:paraFull("n3")});
    if(c.consolidatePass && q.consolidate.length){
     out.push({type:"hookintro",text:"and right now, that replay is carrying what you asked it to:"});
     out.push({type:"hook",items:q.consolidate.slice()});
    }
   } else {
-   out.push({type:"para",text:para(CONTENT.n3_late)});
+   out.push({type:"para",text:paraSimple("n3_late")});
   }
   if(c.rem>0){
-   out.push({type:"para",text:para(CONTENT.rem)});
+   out.push({type:"para",text:paraFull("rem")});
    if(q.incubate.length){
     out.push({type:"hookintro",text:"and the associative drift has a direction - it's circling:"});
     out.push({type:"hook",items:q.incubate.slice()});
    }
   } else {
-   out.push({type:"para",text:para(CONTENT.rem_first)});
+   out.push({type:"para",text:paraSimple("rem_first")});
   }
  });
  out.push({type:"heading",text:"waking"});
- out.push({type:"para",text:para(CONTENT.wake)});
+ out.push({type:"para",text:paraFull("wake")});
  out.push({type:"inertia",text:"awake."});
  return out;
 }
