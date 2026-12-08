@@ -16020,7 +16020,7 @@ const __win={on:{},min:false};__app.init(__win,document.getElementById("gh"));
 addEventListener("pagehide",function(){try{__win.on.close&&__win.on.close()}catch(e){}});
 <~/script></body></html>
 </script>
-<script type="text/plain" class="cartsrc" data-meta='{"name": "Selene", "sub": "A nightly visit to Endymion", "desc": "Every night she comes down to a cave on Mount Latmus and stays as long as the dark allows, and almost none of what happens there is hers to change \u2014 a real, human-readable script of a night&#39;s actual sleep architecture, N1 through REM, locked the same for everyone. Two lines are left for her: what she carries into the deep replay, and what she carries into the dream that circles forward. Live through the whole night before you sleep, see what changed since the last visit, and let him rest.", "color": "#f3d99a", "glyph": "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z", "tags": ["Story", "Philosophy", "Learn"], "id": "selene"}'><!doctype html>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Selene", "sub": "Two souls, one dream, every night", "desc": "Two people tied together before either had a say in it, who haven&#39;t yet met anywhere the sun reaches. Every night they build the same room anyway, from opposite directions, out of an ordinary night&#39;s sleep \u2014 a real, human-readable script of what that sleep actually does, N1 through REM, locked the same for everyone. Two lines are left open for whatever either of them carries in tonight. Live through the whole room before you sleep, see what changed since the last visit, and keep a quiet journal of what the night lets slip.", "color": "#f3d99a", "glyph": "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z", "tags": ["Story", "Philosophy", "Learn"], "id": "selene"}'><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Selene</title>
 <style>
@@ -16108,6 +16108,7 @@ pre.src{
 .hookintro{color:var(--dim);font-style:italic}
 .inertia{color:var(--dim)}
 .myth{color:var(--accent);font-style:italic;border-left:2px solid var(--accent);padding-left:12px}
+.aside{color:var(--dim);font-size:12.5px;border-left:2px solid var(--line);padding-left:12px}
 #bootbar{flex:none;padding:8px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
 #difftitle{color:var(--accent);margin:0 0 10px}
 .diffline{padding:2px 6px;border-radius:2px;margin:2px 0;font-size:13px}
@@ -16125,6 +16126,7 @@ pre.src{
  <nav>
   <button class="btn sm" data-v="lounge">Latmus</button>
   <button class="btn sm" data-v="editor">Vigil</button>
+  <button class="btn sm" data-v="journal">Journal</button>
  </nav>
  <button class="btn sm ghost" id="soundbtn">Sound: on</button>
  <button class="btn sm ghost" id="themebtn">Theme</button>
@@ -16152,21 +16154,20 @@ var KEY="selene_save_v1";
 
 /* ---------- real sleep science, briefly, so the comments in the script are honest ----------
    A night runs 4-6 cycles of about 90 minutes (Sleep Foundation; NCBI StatPearls NBK526132).
-   N1 (1-7 min) is the light drift into sleep. N2 (10-25 min, growing across the night, ~half
-   of total sleep time) carries sleep spindles. N3 / slow-wave sleep is longest early in the
-   night (20-40 min) and shrinks in later cycles - it drives hippocampus-to-cortex replay that
-   consolidates declarative memory (Gais & Born 2004; active systems consolidation literature).
-   REM is minimal or absent in the first cycle (first REM ~80-100 min after sleep onset) and
-   lengthens across the night, especially in the second half - REM sleep has been shown to prime
-   associative networks and aid creative, out-of-category problem-solving more than NREM sleep
-   or quiet rest (Cai et al. 2009, PNAS). The transition back to waking is its own slow process,
-   sleep inertia, not an instant switch - grogginess that measurably fades over tens of minutes,
-   worse if you're pulled out of slow-wave sleep (Sleep Med Rev reviews, Hilditch & McHill 2019).
-   The whole premise here - naming a specific problem or topic right before sleep and giving your
-   dreaming mind a direction - is a real, old technique called dream incubation, studied formally
-   by Deirdre Barrett at Harvard: about half of her subjects dreamed about their chosen problem
-   within a week, and roughly a quarter to a third felt their dream contained a solution. None of
-   this promises anything. It's a documented habit of attention, not a guarantee. */
+   N1 (1-7 min, alpha giving way to theta) is the light drift into sleep. N2 (10-25 min,
+   growing across the night, ~half of total sleep time) carries sleep spindles and K-complexes.
+   N3 / slow-wave sleep (delta activity) is longest early in the night (20-40 min) and shrinks
+   in later cycles - it drives hippocampus-to-cortex replay that consolidates declarative memory
+   (Gais & Born 2004; active systems consolidation literature). REM (fast, low-voltage activity
+   that looks almost like waking, paired with near-total muscle atonia) is minimal or absent in
+   the first cycle (first REM ~80-100 min after sleep onset) and lengthens across the night,
+   especially in the second half - it primes associative networks and aids creative,
+   out-of-category problem-solving more than NREM sleep or quiet rest (Cai et al. 2009, PNAS).
+   The return to waking is its own slow process, sleep inertia, not an instant switch -
+   grogginess that measurably fades over tens of minutes, worse out of slow-wave sleep
+   (Hilditch & McHill 2019; Jewett et al. 1999). None of this is replaced below - it's retold,
+   with the brainwave signatures carried as the literal texture of the room two people are
+   building together every night, and surfaced by name, less often, as its own quiet aside. */
 
 function rnd(a,b){return a+Math.random()*(b-a)}
 function ri(a,b){return Math.round(rnd(a,b))}
@@ -16185,213 +16186,240 @@ function buildNight(){
 }
 
 /* ---------- the actual teaching content ----------
-   Three full stages (onset, n2, n3, rem, wake) are built from fragments, not whole
-   paragraphs: a fact, a detail and a closing, each drawn independently from one of
-   three registers - sci (precise, clinical), plain (the original explainer voice),
-   phil (what the mechanism means, not just what it is). Picking register and all
-   three fragments independently gives each stage dozens of distinct readings instead
-   of three, and the register is re-rolled stage by stage within a single night, so
-   one run can go clinical at onset and turn philosophical by the time REM arrives.
-   n3_late and rem_first stay single-sentence per register - they're asides, not
-   full beats. Sources: NCBI StatPearls NBK526132 and Sleep Foundation (stage timing);
-   Gais & Born 2004 and the active-systems-consolidation literature (N3/SWS hippocampal
-   replay into declarative memory); Cai et al. 2009 PNAS (REM priming associative,
-   creative problem-solving over NREM or quiet rest); Jewett et al. 1999 and Hilditch &
-   McHill 2019 (sleep inertia as a measurable, non-instant process). The philosophical
-   fragments make no claims the science doesn't support - they sit beside the facts,
-   reading into what they mean, never substituting a different mechanism for the real one. */
-var REGISTERS=["sci","plain","phil"];
+   One continuous myth voice now, not three competing registers - every stage is built
+   from fragments (a fact, a detail, a closing drawn independently from a small pool) so
+   each night still reads differently, but the science lives inside the myth's own
+   sentences as texture - brainwave names, real mechanisms, real citations - rather than
+   as a separate lecture cut away to. A second, much smaller pool (ASIDE) holds the same
+   facts named plainly and explicitly, and surfaces on its own, roughly a third of the
+   time per stage, as a quieter aside beside the story rather than instead of it - that's
+   where "the science is still there, just generated less often" actually lives. Anything
+   that surfaces as an aside gets kept, once, in the dream journal - not tracked, not
+   counted toward anything, just remembered. Sources: NCBI StatPearls NBK526132 and Sleep
+   Foundation (stage timing); Gais & Born 2004 (N3/SWS hippocampal replay into declarative
+   memory); Cai et al. 2009 PNAS (REM priming associative, creative problem-solving over
+   NREM or quiet rest); Jewett et al. 1999 and Hilditch & McHill 2019 (sleep inertia as a
+   measurable, non-instant process). */
 var CONTENT={
  onset:{
-  sci:{facts:["N1 begins as alpha rhythm gives way to theta activity, and skeletal muscle tone drops sharply from its waking baseline.","Cortical arousal falls rapidly in N1, which typically lasts one to seven minutes before N2 begins."],
-   details:["Hypnagogic imagery - brief, disconnected sensory fragments - is common here, thought to reflect cortical activity firing without the organizing structure wakefulness normally imposes.","Hypnic jerks sometimes occur in this window: a harmless muscle contraction, possibly the brain misreading the sudden drop in muscle tone as a fall."],
-   closings:["N1 is brief by design - a transition state, not a destination, and the brain moves through it quickly toward deeper stages.","Arousal threshold is still low here; a quiet noise or a light touch is often enough to pull a sleeper fully back to waking."]},
-  plain:{facts:["The surface tension breaks first. Your eyelids are heavy, each blink lasting a little longer than the one before, and muscle tone is already easing out of your legs and jaw.","You've crossed from waking without noticing exactly when, brainwaves slowing from the quick, busy rhythm of being alert into something looser and less organized."],
-   details:["Loose, unconnected images may drift past: a face, a hallway, a sentence from today with no sentence before or after it.","This is the stage where a sudden jolt, a falling sensation, sometimes a flash of light, can snap you briefly back."],
-   closings:["It rarely lasts more than a handful of minutes, but it's doing real work - the first loosening of the grip wakefulness has had on your attention all day.","You're still easy to wake here, barely under at all, but something has already started letting go."]},
-  phil:{facts:["This is the part you will never be able to watch yourself do. There is no version of you awake enough to witness your own crossing, however carefully you try to catch it happening.","Something that calls itself you is about to stop supervising itself for several hours, on nothing but the assumption that it will be handed back in the morning."],
-   details:["The fragments that drift past here - a face, a hallway, half a sentence - are not quite memories and not quite inventions. Nobody has ever fully settled which.","Every night you perform this same small act of trust, and every night you forget that you performed it at all."],
-   closings:["You do not fall asleep so much as stop being able to notice yourself failing to. The moment of the crossing belongs to no one, not even to you.","By the time there is a 'you' to ask whether it worked, it already has."]}
+  facts:["His body lets go first - the muscles in his jaw, his hands, his legs, all of it loosening at once - and somewhere above him, so does hers, the thread between them drawing tight the way it does every single night.",
+   "The brain's fast, busy hum of the day slides from alpha into theta, and that loosening is the only door either of them has ever found that leads to the other.",
+   "Neither of them built this gate once and left it standing. It has to be opened fresh tonight, the way it has every night since the thread was first tied, long before either of them had a face to recognize.",
+   "For a few minutes he is barely under at all - a sound, a touch, and he'd surface again, gate unopened, her still on the other side of it - and tonight, like every night, the gate holds anyway."],
+  details:["Stray pictures drift past in the dark before the room is even finished - a hallway, a face, half a sentence from the day with no sentence before or after it - the ordinary debris of falling asleep, out of which the two of them will shape something neither could have made alone.",
+   "Sometimes his whole body jumps once, for no reason a waking mind could give - a harmless hypnic jerk, the brain misreading the sudden slackness as a fall - and somewhere in that same instant she is already closer than she was a breath ago.",
+   "This is the thinnest the wall between them ever gets without actually opening, and neither of them has ever learned to rush it; it opens at its own pace or it doesn't open at all tonight.",
+   "She comes down through the dark the way she always has, and he holds the door only barely ajar, the two of them closing the last distance from opposite sides of the same instant."],
+  closings:["It never takes long. It was never built to.",
+   "By the time either of them could call it sleep, the gate is already behind them, and the room is beginning.",
+   "Nothing about tonight's crossing will look exactly like last night's, and the thread doesn't seem to mind.",
+   "This is the easiest part, and also the part neither of them has ever been able to watch themselves do."]
  },
  n2:{
-  sci:{facts:["N2 is marked by sleep spindles and K-complexes - brief high-frequency bursts and sharp waveforms on EEG - thought to help gate external stimuli and support early memory processing.","This stage typically comprises nearly half of total sleep time across the night, with spindle density often highest in the earlier cycles."],
-   details:["Heart rate, breathing, and core body temperature all continue to decline through N2, part of the broader parasympathetic shift that deepens across the night.","Spindle activity has been correlated in multiple studies with next-day performance on tasks learned the preceding day, particularly procedural and associative ones."],
-   closings:["N2 is often treated as a preparatory stage, laying groundwork that slow-wave sleep builds on directly afterward.","Its sheer volume - almost half the night - makes it easy to overlook, but little about the night's architecture is incidental."]},
-  plain:{facts:["You're settling further now. Heart rate and breathing slow, body temperature easing down.","Deeper now, and harder to wake than a minute ago."],
-   details:["Short, half-second bursts of brain activity called sleep spindles are firing through your circuitry, seeming to matter especially early in the night.","This stage alone will end up claiming close to half your whole night by morning, growing a little longer with each cycle that follows."],
-   closings:["Thought to be the brain tagging what from today is worth carrying forward, quietly, underneath everything else.","Nothing dramatic is happening on the surface. Underneath it, a great deal is."]},
-  phil:{facts:["Nearly half of every night you will ever sleep happens here, in the stage nobody tells stories about, because nothing about it looks like anything.","This is the long, unglamorous middle - not the falling, not the dreaming, just the enormous quiet bulk of the night getting done."],
-   details:["Most of what a life is actually made of looks like this: unremarkable, largely unwitnessed, and doing more work than the moments you'll actually remember.","You will never be able to point to a night and say 'that's where N2 happened' the way you can point to a dream. And yet it was most of the night."],
-   closings:["Importance and visibility turn out to have very little to do with each other, in sleep as in most things.","The unremembered majority of the night is still the night. It still counts."]}
+  facts:["This is the long, unhurried middle where the room actually gets built - nearly half of every night goes into it, and almost none of it will ever be a story either of them tells.",
+   "Somewhere underneath the quiet, short half-second bursts of activity - sleep spindles, scattered like something being sorted - are doing the actual work of deciding what from today is worth keeping at all.",
+   "His heartbeat slows, his breath lengthens, his temperature eases down a degree at a time, and across the thread, wherever she keeps whatever she has that works like a heartbeat, something answers it.",
+   "K-complexes fire through him now and then, sharp and sudden against the slow hum, each one a kind of hinge the night turns on without either of them noticing."],
+  details:["Neither of them is doing anything that would make a good story yet. The walls are still just a suggestion, the furniture half-imagined, and this is somehow the part that takes the longest.",
+   "She's here already, has been for a while, patient in a room that isn't finished being a room - the part of loving someone that never gets written down, just lived through, night after night.",
+   "Most of what makes a life is built exactly like this: unglamorous, half-witnessed, taking up far more time than the moments either of them will actually remember in the morning.",
+   "It's here, more than anywhere else, that the thread does whatever it does to keep two people recognizable to each other across every version of themselves they've been since the last time they met."],
+  closings:["By the time it's finished, neither of them could point to the exact moment it stopped being empty and started being theirs.",
+   "It isn't the part either of them would pick to tell first. It's the part that makes the rest of the night possible.",
+   "Nearly half of every night spent here, on a room nobody will ever describe well, and somehow that's not the sad part of the story.",
+   "The spindles keep firing long after the two of them have stopped noticing them, deciding, quietly, what gets to still be true tomorrow."]
  },
  n3:{
-  sci:{facts:["N3 shows high-amplitude slow-wave activity, synchronized across the cortex, coinciding with sharp-wave ripples in the hippocampus that reactivate patterns laid down during the day.","This replay is considered central to active systems consolidation: the gradual transfer of episodic memory traces from the hippocampus toward distributed cortical storage."],
-   details:["N3 is heavily front-loaded, longest in the first one or two cycles and shrinking sharply - sometimes to nothing - by the later hours of the night.","It is also the stage most associated with physical restoration: growth hormone release peaks during slow-wave sleep, and it is the hardest stage from which to wake cleanly."],
-   closings:["Selective replay, not wholesale storage, appears to be the operative principle - not everything from the day gets this treatment, and what does is not fully understood.","Disrupting slow-wave sleep experimentally reliably impairs next-day recall of material learned beforehand, one of the more consistently replicated findings in the field."]},
-  plain:{facts:["This is the deep floor of the night, the hardest stage to be woken from cleanly.","Brain activity has dropped into large, slow waves - the deepest, most physically restorative sleep you get."],
-   details:["Slow, heavy waves roll through your cortex in near-unison, and in time with them your hippocampus starts replaying today's loosely filed memories.","This is where the night does its filing: memories formed since you last slept are pushed from short-term holding into something closer to permanent."],
-   closings:["It happens mostly now, and mostly early - by the back half of the night there's much less of this left to give.","The hippocampus and cortex are talking, and you're too deep under to notice either of them doing it."]},
-  phil:{facts:["This is the one stage where you fully hand yourself over. What gets kept from today is being decided right now, by a process you have no vote in and will never see the minutes of.","Somewhere in this stage, a version of today is being quietly rewritten into a version of you, and you will never be shown the edits."],
-   details:["You will wake up believing you remember things, and you will be only partly right, and you will never know which part.","Memory, it turns out, was never a recording. It is re-made every time it is touched, and most of the re-making happens while you are far too deep asleep to supervise it."],
-   closings:["There is no committee you can appeal to about what gets kept. There is only tomorrow, finding out what you turned out to still have.","You are, every single night, trusting a process you cannot see to decide who you will be allowed to remember being."]}
+  facts:["This is the deep floor of the room, where the walls finally stop moving, and it is the one place all night where what happens between them gets to actually last.",
+   "Slow, heavy delta waves roll through him in near-unison now, and whatever happened in the room tonight - a look, a joke only the two of them would find funny, an old argument finally let go of - starts getting filed somewhere it won't wash out by morning.",
+   "His hippocampus is doing something it can only do this deep: replaying the day, sorting it, deciding, without asking either of them, what gets to survive until tomorrow.",
+   "Neither of them is performing anything here. This is the quietest either of them ever gets, and it's also where the most of what matters actually happens."],
+  details:["It's heaviest early and thinner by the back half of the night, which means the two of them have always known, without saying it, to make the most of it while it's still generous.",
+   "This is the hardest place in the whole night to pull either of them out of cleanly - which is, in its own way, the room's clumsy proof that neither of them wants to leave it yet.",
+   "What gets kept here was never fully up to either of them. There's no appeal, no vote, no asking the night to reconsider - only the two of them finding out tomorrow what they turned out to still have.",
+   "Whatever the thread is made of, this is where it seems to do its real work - not the crossing, not the leaving, but the long still middle where it gets to just sit there, taut and warm, between two people who are finally, for a while, not having to reach for anything."],
+  closings:["Memory was never a recording. It's rebuilt every time it's touched, and most of the rebuilding happens exactly here, with neither of them awake enough to supervise it.",
+   "By morning, neither of them will be able to say precisely what from tonight got kept. They'll only know, the way you know an old ache has quieted, that something did.",
+   "This is the part of the night that makes every other part worth telling - the deep, slow proof that what happens between them doesn't just evaporate at dawn.",
+   "It happens mostly now, and mostly early, and then it's gone for the night, the way all the best parts of anything tend to spend themselves first."]
  },
  rem:{
-  sci:{facts:["REM is characterized by low-voltage, high-frequency EEG activity resembling wakefulness, near-total atonia of skeletal muscle, and bursts of rapid eye movement.","Cholinergic activity rises sharply relative to NREM sleep, while the noradrenergic and serotonergic systems that typically support focused, linear cognition stay suppressed."],
-   details:["In controlled studies (Cai et al., 2009), subjects given a nap containing REM sleep outperformed both quiet-rest and NREM-only groups at discovering a non-obvious link between unrelated words.","REM proportion increases across the night, concentrated disproportionately in the final one or two cycles before natural waking."],
-   closings:["The combination - vivid internal activity, suppressed linear-logic systems, and a body held still - appears to specifically favor associative over analytical thinking.","No comparable boost to this kind of associative task has been reliably produced by NREM sleep or by wakeful rest in the same experimental designs."]},
-  plain:{facts:["Your eyes are moving rapidly beneath closed lids, though the rest of you is close to paralyzed - a genuine shutdown of voluntary muscle so you can't act out whatever's forming.","You've surfaced into REM. Brain activity here looks almost like being awake, but the body stays nearly still."],
-   details:["This is where most dreaming happens, and where the brain seems most willing to connect things that have no business being connected: a problem from Tuesday sitting next to a conversation from years ago.","In controlled studies, people given a dose of REM sleep were measurably better at spotting a hidden link between ideas than people who only rested quietly or stayed in lighter sleep."],
-   closings:["REM is the strangest-looking stage of the night from the outside, and the one doing the strangest work on the inside.","It's loosening the usual boundaries between things you know, so they can recombine in ways wakefulness wouldn't allow."]},
-  phil:{facts:["This is the part of you that was never asked to be reasonable. Every boundary wakefulness insists on keeping - this idea over here, that memory over there - is quietly let down.","Whatever gets made in here was authored by something that doesn't answer to logic, and doesn't ask your permission first."],
-   details:["A problem you couldn't solve all day gets handed to a version of your mind that has never heard of the rule saying it couldn't be solved.","This may be the only part of being you that happens without your participation at all - not suppressed, not edited, simply absent from the room."],
-   closings:["In the morning you might call it insight. It would be more honest to call it a gift from someone you only get to be while unconscious.","Nothing wakeful ever thinks quite this freely. It costs you everything you'd normally use to supervise a thought, which may be exactly why it works."]}
+  facts:["His brain goes almost as fast and as loud as if he were awake, and his body goes almost perfectly still - atonia, a real and total shutdown of voluntary muscle, so still that he can't so much as twitch the room out of existence by accident.",
+   "This is the one hour where logic doesn't get a vote. Whatever wants to happen between them, happens, unpoliced by the part of either of them that spends the daylight hours insisting on sense.",
+   "Somewhere in this stillness, a problem neither of them could crack all week gets handed to a version of the mind that has never heard the rule saying it couldn't be solved.",
+   "Across the whole rest of the night, this is the hour that keeps getting longer - barely there in the first cycle, generous by the last - as if the room itself is learning, every time, to let them have more of it."],
+  details:["This is also, measurably, the one place the mind gets better at the kind of thinking that isn't linear at all - finding the hidden link between two things that have no business sitting next to each other - better here than in deep sleep, better than in quiet waking rest, in every study that's gone looking.",
+   "Neither of them is performing calm here. Whatever this hour actually is, between the two of them, it is the least composed either of them ever gets, and somehow also the most themselves.",
+   "He holds so still it costs him something, so the room doesn't wake from the inside - a stillness so complete it has an actual name, and the name is this: his body isn't allowed to move, so that his mind can.",
+   "This hour doesn't ask permission before it gets strange. Neither of them has ever learned to mind."],
+  closings:["In the morning it might get called a dream. It would be more honest to call it the one hour a night where the two of them get to be unreasonable together, on purpose.",
+   "Nothing wakeful ever thinks quite this freely, and the cost of that freedom is a stillness so total it's measurable from outside the room entirely.",
+   "By the last cycle of the night, this hour has grown into most of what's left of it - as if whatever is pulling them toward each other saves its longest reach for last.",
+   "It ends the way everything good in the room eventually ends: without either of them choosing it to."]
  },
  wake:{
-  sci:{facts:["The transition out of sleep is gradual rather than binary: sleep inertia measurably impairs reaction time, working memory, and alertness for a period after waking.","Inertia is more severe and longer-lasting when waking is forced during slow-wave sleep than during lighter NREM or REM."],
-   details:["Subjective alertness and objective cognitive performance decay on different timescales during this recovery - studies estimate roughly forty minutes and over an hour respectively (Jewett et al., 1999).","Some research suggests residual slow-wave activity persists briefly in the cortex immediately after waking, even as overall arousal returns."],
-   closings:["Functionally, you are awake well before you are at your cognitive baseline - a gap most people underestimate in the first minutes of a day.","There is no clean line between asleep and awake; there is only a curve, and where you were woken determines how steep it is."]},
-  plain:{facts:["The lights are coming back on, but slowly. This isn't a switch, it's a dimmer.","You're surfacing, but surfacing is its own process, not an instant one."],
-   details:["Some of the sleeping brain's slower rhythms linger for a while after you'd call yourself awake, so reaction time and alertness won't be fully back for a stretch yet.","This fog has a name, sleep inertia, and it fades on its own, usually over the next hour or so."],
-   closings:["More so if you're being pulled out of deep sleep than out of something lighter.","Waking up is not the opposite of falling asleep, not in any clean sense."]},
-  phil:{facts:["Whoever wakes up is not quite who went under. It is close enough, almost always, to pass without comment.","For a few minutes you will be conscious without being entirely back - present, technically, and still mostly unconvinced."],
-   details:["There is no instant at which you can point and say: there, that's when I became myself again. It's a slow re-authentication, and you spend some of it taking yourself on faith.","The self that woke up has to reassemble, out of whatever the night left lying around, something it's willing to call continuous with yesterday."],
-   closings:["Most mornings, it does the reassembling so smoothly you never notice it happened at all.","This is the quiet, daily answer to a much older question about whether you're the same person you were yesterday: close enough, and nobody's checking too hard."]}
+  facts:["The room doesn't end so much as it leaks. Some of her is still in it for the first groggy minutes of his real morning, the way sleep inertia always lingers - a measurable fog, not a switch.",
+   "He surfaces slower than he'd like to believe, cognition and alertness climbing back on two different clocks entirely, one of them taking the better part of an hour to fully catch up.",
+   "Whatever the two of them had tonight doesn't survive the crossing back whole. It thins, the way dreams always do, and neither of them has ever found a way to stop that from happening.",
+   "The thread goes slack again, the way it always does by morning - not broken, never broken, just resting until it's needed."],
+  details:["If he was pulled out of the deep, still floor of the night, the fog is thicker and slower to clear. If it was the lighter hours, he surfaces almost gently. Either way, there's no instant where asleep simply becomes awake.",
+   "Somewhere in the first few minutes of his day, a little of last night's slowness is still physically present in his brain, lingering past the point he'd already call himself awake.",
+   "She goes the way she always goes, without complaint, the same direction the night always empties - and the promise underneath all of it, that the world isn't finished arranging itself around the two of them yet, goes with her.",
+   "Neither of them gets to choose when morning arrives. It just does, the way it always has, and the room folds itself away until it's wanted again."],
+  closings:["He will not remember most of it precisely. He will carry the shape of it anyway, all day, without being able to say why.",
+   "Tonight wasn't the first time, and it won't be the last, and there's no way yet to know how many more it will take before the waking world finally gets out of the way.",
+   "The thread doesn't keep count. Tomorrow night, it pulls just as taut as it did tonight, and the night before that, and it will again.",
+   "This is the one true cost of all of it: not that it ends, but that it has to be built again, completely from nothing, every single time."]
  }
 };
 var CONTENT_SIMPLE={
- n3_late:{
-  sci:["Slow-wave sleep is heavily front-loaded; by this late in the night there is typically very little N3 left to generate, with sleep shifting toward lighter stages and REM.","Homeostatic sleep pressure, which drives N3, has largely discharged by this point - what remains of the night leans on circadian rather than pressure-driven mechanisms."],
-  plain:["There's little slow-wave sleep left to give tonight - it was front-loaded hours ago. This late, your nights lean almost entirely on the lighter stages and REM instead.","N3 barely shows up this late in the cycle. By now the night has already done most of its deep filing."],
-  phil:["Whatever deep filing was going to happen tonight, happened already, hours ago, while you were least able to appreciate it.","The night has already spent its one irreplaceable resource. What's left now runs on momentum, not reserves."]
- },
- rem_first:{
-  sci:["REM sleep is typically absent or minimal in the first sleep cycle; the first substantial bout usually arrives roughly 80 to 100 minutes after sleep onset.","Cholinergic systems governing REM remain largely suppressed this early; the preceding NREM stages are still doing their own, separate work."],
-  plain:["No REM yet. This early, your first cycle almost never includes it - it won't typically arrive until you've been under for about an hour and a half.","Too soon for REM. The first real stretch of it is still roughly an hour away."],
-  phil:["Not everything gets to happen first. Even the strangest, freest part of the night has to wait its turn.","Whatever REM is about to do tonight, it is not in a hurry to start. It never is."]
- }
+ n3_late:["There's little of the deep floor left to give tonight - it spent itself early, the way it always does, and what's left of the room leans on lighter walls.",
+  "The deep stage doesn't come back twice in one night with the same generosity. Whatever got kept, got kept already.",
+  "Tonight's quiet floor was shallow and short, spent in the first hour or two, the way it always is. The room doesn't mind making do with less of it this late."],
+ rem_first:["Too early yet for the vivid hour - it doesn't arrive until the room's been standing the better part of ninety minutes, and right now it's still just the two of them and the quiet work of building.",
+  "The strangest, freest part of the night always makes them wait for it. Even tonight.",
+  "Not yet. The room is still mostly walls and quiet work this early - the vivid hour comes later, the way it always does."]
 };
 function paraFull(stage){
- var c=CONTENT[stage][pick(REGISTERS)];
+ var c=CONTENT[stage];
  return pick(c.facts)+" "+pick(c.details)+" "+pick(c.closings);
 }
 function paraSimple(stage){
- return pick(CONTENT_SIMPLE[stage][pick(REGISTERS)]);
+ return pick(CONTENT_SIMPLE[stage]);
+}
+
+/* ---------- the same facts, named plainly ----------
+   Explicit, clinical, citing what it cites - the thing the myth above is quietly
+   wearing as texture, stated outright instead. Appears on its own roughly a third
+   of the time per full stage; whatever appears gets kept in the journal, once. */
+var ASIDE_CHANCE=0.35;
+var ASIDE={
+ onset:["Named plainly: this is N1 - alpha rhythm giving way to theta, skeletal muscle tone dropping sharply, lasting one to seven minutes before N2 begins.",
+  "Hypnic jerks are a real, harmless muscle contraction - possibly the brain misreading the sudden drop in muscle tone as a fall.",
+  "Arousal threshold is lowest here; a quiet sound or a light touch is often enough to pull a sleeper fully back to waking."],
+ n2:["Named plainly: this is N2, typically close to half of all sleep across a night, marked by sleep spindles and K-complexes - brief high-frequency bursts and sharp waveforms on an EEG.",
+  "Spindle activity has been linked, in multiple studies, to next-day performance on tasks practiced the day before.",
+  "Heart rate, breathing, and core body temperature all continue easing down through N2, part of a parasympathetic shift that deepens across the night."],
+ n3:["Named plainly: this is N3, slow-wave sleep - high-amplitude, synchronized cortical activity, paired with hippocampal sharp-wave ripples that replay the day's new memories.",
+  "This replay is central to what's called active systems consolidation: the slow transfer of memory out of the hippocampus and into more permanent, distributed cortical storage.",
+  "N3 is heavily front-loaded - longest in the first one or two cycles, and shrinking sharply, sometimes to nothing, by the later hours of the night."],
+ rem:["Named plainly: this is REM - low-voltage, high-frequency brain activity that looks almost like waking, paired with near-total muscle atonia.",
+  "In a 2009 study (Cai et al., PNAS), people who'd had a nap containing REM sleep were measurably better at finding a hidden link between unrelated ideas than people who only rested quietly or stayed in lighter sleep.",
+  "REM proportion increases across the night, concentrated disproportionately in the final one or two cycles before natural waking."],
+ wake:["Named plainly: this is sleep inertia - a measurable, gradual return to full alertness, not an instant switch, worse when woken from slow-wave sleep than from lighter stages.",
+  "Subjective alertness and objective performance recover on two different timescales after waking - roughly forty minutes for one, over an hour for the other, by some estimates (Jewett et al., 1999).",
+  "There is no clean line between asleep and awake; only a curve, and where you were woken decides how steep it is."]
+};
+function maybeAside(stage){
+ if(Math.random()>=ASIDE_CHANCE)return null;
+ var line=pick(ASIDE[stage]);
+ if(S.journal.indexOf(line)===-1){S.journal.push(line);save()}
+ return {type:"aside",text:line};
 }
 
 /* ---------- a different piece of the myth, each night ----------
-   One line opens the run, one closes it. Neither ever claims the science - they sit
-   beside it, in their own voice, so the facts stay facts and the story stays story. */
+   Two people tied together before either of them had any say in it, who haven't
+   yet met anywhere the sun reaches - every night they find their way into the
+   same built room anyway, from opposite directions, equally. The "someday" is
+   real in the telling and never real in the game: nothing here counts toward it,
+   nothing tracks it, it just stays true, the way it's stayed true every night so far. */
 var MYTH_OPEN=[
- "She saw him first on Latmus, asleep among his sheep, and could not look away. She asked Zeus for one thing: that he never wake, and never age, so she could come back to exactly this face forever.",
- "This is the cave on Mount Latmus, and it is always the same night. Somewhere above it Selene is already turning her chariot down out of the stars, the way she has every night since the first one.",
- "No one remembers whether Endymion chose this, or only Selene did. What's certain is that he has been asleep a very long time, and she has not missed a single night of it.",
- "Her brother Helios drives the sun and is seen by everyone, loved by no one in particular. Selene drives the moon and is seen by almost no one - only him, only now, only like this.",
- "They say she bore him fifty daughters without him ever opening his eyes - one for each month between the old Games. Whatever is true of that, something is always made when she comes.",
- "Zeus offered Endymion anything a mortal could want. He could have chosen a longer life. He chose a longer sleep instead, and a goddess who would rather have that than have him awake and aging beside her."
+ "Nobody tied the thread recently. It was already there, taut and warm, before either of them had a face to put to the other end of it.",
+ "This is the room again - not the same room, never quite the same room, but the same two people finding their way back into it from opposite directions.",
+ "He doesn't know her name yet, not really, not in the world that has daylight in it. He knows the shape of her anyway, the way you know a word you haven't learned to say out loud.",
+ "She comes down through the dark the way she always does, following a thread that has never once gone slack, whatever the waking world has had to say about where she actually belongs.",
+ "Somewhere, the world is still deciding when it will finally get out of their way. Tonight, like every night so far, it hasn't yet - so they meet here instead.",
+ "Two people who have never stood in the same daylight are about to spend the whole night together anyway, the way they do, the way the thread apparently insists they must."
 ];
 var MYTH_CLOSE=[
- "She will come again tomorrow night, the same as every night before it - not because anything requires her to, but because she always has.",
- "He will not remember any of this when he does not wake. She will remember all of it, every night, the same way, forever.",
- "Nothing about tonight was the first time, and nothing about it will be the last.",
- "The sky will have her back before dawn. She goes without complaint. She will be down again by dark.",
- "This is not a story moving toward an ending. It's the one kind of love that was never supposed to resolve.",
- "Somewhere above the cave, Helios is already arriving to take the sky back from her, the way he does every single morning, and she goes, and she returns."
+ "The thread will still be there tomorrow night, just as taut, just as warm, whether or not the world has moved an inch closer to letting them keep each other in the daylight.",
+ "Neither of them knows which night will finally be the one where the waking world catches up. Tonight wasn't it. It rarely is. They come back anyway.",
+ "This isn't a story moving toward an ending. It's the one kind of love that gets to start over completely, on purpose, every single time.",
+ "He'll carry the shape of tonight all through tomorrow without being able to name it. She'll carry all of it, the way she always does, until the thread pulls taut again.",
+ "Somewhere above the room, morning is already arriving to take it apart. It always does. It has never once managed to take the thread with it.",
+ "They will build this again tomorrow, from nothing, the way they've built it every night since neither of them can remember - and somehow, that's never once been the sad part."
 ];
 
-/* ---------- Selene's lullaby ----------
-   Two generative layers, both re-rolled from scratch each run so nothing ever repeats
-   note-for-note. Underneath, a slow pad of consonant chords drawn from a small set of
-   voicings, fading one into the next. Over it, an actual tune: a soft music-box melody
-   that takes a weighted random walk across a pentatonic scale - small steps most of
-   the time, the occasional larger drift, and a gentle pull back to the home note every
-   handful of phrases so it always resolves like a real tune instead of wandering off.
-   No fixed loop exists anywhere in here to get tired of. */
+/* ---------- the sound of the room ----------
+   Borrowed in spirit (and most of the actual architecture) from Firework's ambient
+   layer: a reverb convolver and a compressor on the master bus, a slow four-chord
+   pad cycling underneath - each chord two detuned voices (sine + triangle) through a
+   lowpass filter, fading in over 3.5s, held, fading out by 12.5s, with the next chord
+   starting at 9s so they overlap instead of ever cutting cleanly - and a sparse,
+   wandering chime drifting through at random intervals, panned to a random point in
+   the stereo field each time. No foreground tune anymore, just the room itself.
+   It starts on the very first interaction anywhere in the app (click, tap, or key -
+   browsers won't allow audio before that) and, once started, keeps playing across
+   every view - Latmus, the Vigil, a run, the diff screen - not only during a run. */
 var Ambient=(function(){
- var ctx=null,master=null,padGain=null,meloGain=null,vibGain=null,timer=null,meloTimer=null,running=false,muted=false;
- var ROOT=65.41; // C2, the pad's home
- var VOICINGS=[[0,7,12],[0,5,12],[0,7,15],[0,3,12],[0,5,7],[-5,0,7]]; // light, 3 voices - kinder to low-end CPUs
- var SCALE=[0,2,4,7,9,12,14,16,19,21]; // major pentatonic, two octaves, over the same root
- var meloOctaves=3; // how far above the pad's root the tune sits
- var meloIdx=0,sinceHome=0;
- function freq(semi){return ROOT*Math.pow(2,semi/12)}
- function meloFreq(semi){return ROOT*Math.pow(2,meloOctaves)*Math.pow(2,semi/12)}
- function playChord(voicing,dur){
-  var filt=ctx.createBiquadFilter();filt.type="lowpass";filt.frequency.value=620;
-  var lfo=ctx.createOscillator();lfo.frequency.value=0.018+Math.random()*0.015;
-  var lfoGain=ctx.createGain();lfoGain.gain.value=70;
-  lfo.connect(lfoGain);lfoGain.connect(filt.frequency);lfo.start();
-  filt.connect(padGain);
-  var now=ctx.currentTime;
-  voicing.forEach(function(semi,idx){
-   var o=ctx.createOscillator();o.type="sine";
-   o.frequency.value=freq(semi)+(Math.random()*0.4-0.2);
-   var g=ctx.createGain();g.gain.setValueAtTime(0,now);
-   o.connect(g);g.connect(filt);
-   var vol=(idx===0?0.065:0.038)/voicing.length*2.2;
-   g.gain.linearRampToValueAtTime(vol,now+dur*0.4);
-   g.gain.linearRampToValueAtTime(0,now+dur);
-   o.start(now);o.stop(now+dur+0.3);
+ var ctx=null,master=null,mus=null,rev=null,chordTimer=null,chimeTimer=null,running=false,muted=false,chordI=0;
+ var mf=function(m){return 440*Math.pow(2,(m-69)/12)};
+ var CHORDS=[[50,57,62,66,69],[47,54,59,62,66],[43,50,55,59,64],[45,52,57,61,64]];
+ var SCALE=[50,52,54,57,59,62,64,66,69,71,74,76,78,81];
+ function impulse(secs,decay){
+  var len=Math.round(ctx.sampleRate*secs),buf=ctx.createBuffer(2,len,ctx.sampleRate);
+  for(var ch=0;ch<2;ch++){var d=buf.getChannelData(ch);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay)}
+  return buf;
+ }
+ function panner(x){
+  if(!ctx.createStereoPanner)return null;
+  var p=ctx.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,x));return p;
+ }
+ function playChord(){
+  if(!running)return;
+  var t=ctx.currentTime,notes=CHORDS[chordI++%CHORDS.length];
+  var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=780;
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.05,t+3.5);
+  g.gain.setValueAtTime(0.05,t+7.5);g.gain.exponentialRampToValueAtTime(0.0001,t+12.5);
+  lp.connect(g);g.connect(mus);
+  var send=ctx.createGain();send.gain.value=0.55;g.connect(send);send.connect(rev);
+  notes.forEach(function(m){
+   var o=ctx.createOscillator();o.type="sine";o.frequency.value=mf(m);o.detune.value=(Math.random()*10-5);
+   var og=ctx.createGain();og.gain.value=0.65;o.connect(og);og.connect(lp);o.start(t);o.stop(t+12.7);
+   var o2=ctx.createOscillator();o2.type="triangle";o2.frequency.value=mf(m);o2.detune.value=6;
+   var og2=ctx.createGain();og2.gain.value=0.3;o2.connect(og2);og2.connect(lp);o2.start(t);o2.stop(t+12.7);
   });
-  setTimeout(function(){try{lfo.stop()}catch(e){}},dur*1000+400);
+  chordTimer=setTimeout(playChord,9000);
  }
- function padLoop(){
+ function chime(){
   if(!running)return;
-  var dur=rnd(20,30);
-  playChord(pick(VOICINGS),dur);
-  timer=setTimeout(padLoop,dur*1000*0.55);
+  var t=ctx.currentTime,f=mf(pick(SCALE.slice(5)));
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.045,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+4.5);
+  var p=panner(Math.random()*1.4-0.7);
+  var send=ctx.createGain();send.gain.value=0.4;
+  if(p){g.connect(p);p.connect(mus);g.connect(send);send.connect(rev)}
+  else{g.connect(mus);g.connect(send);send.connect(rev)}
+  [[1,1],[2,0.25]].forEach(function(pair){
+   var o=ctx.createOscillator();o.type="sine";o.frequency.value=f*pair[0];
+   var og=ctx.createGain();og.gain.value=pair[1];o.connect(og);og.connect(g);o.start(t);o.stop(t+4.6);
+  });
+  chimeTimer=setTimeout(chime,rnd(4000,11000));
  }
- function nextMeloSemi(){
-  sinceHome++;
-  if(sinceHome>ri(5,9)){sinceHome=0;meloIdx=pick([0,0,2,4]);return SCALE[meloIdx]}
-  var step=pick([-2,-1,-1,0,1,1,1,2]);
-  meloIdx=Math.max(0,Math.min(SCALE.length-1,meloIdx+step));
-  return SCALE[meloIdx];
- }
-/* one vibrato LFO lives for the whole session (started/stopped with the engine)
-    instead of a fresh oscillator per note - every note just taps the same
-    shared wobble, which sounds identical but costs far less on weak hardware. */
- function playNote(semi,dur,now){
-  var filt=ctx.createBiquadFilter();filt.type="lowpass";filt.frequency.value=2600;
-  var g=ctx.createGain();g.gain.setValueAtTime(0,now);
-  filt.connect(g);g.connect(meloGain);
-  var o=ctx.createOscillator();o.type="sine";o.frequency.value=meloFreq(semi);
-  if(vibGain)vibGain.connect(o.detune);
-  o.connect(filt);
-  g.gain.linearRampToValueAtTime(0.1,now+Math.min(0.25,dur*0.3));
-  g.gain.linearRampToValueAtTime(0.0,now+dur);
-  o.start(now);o.stop(now+dur+0.3);
- }
- function meloLoop(){
-  if(!running)return;
-  var rest=Math.random()<0.16;
-  var dur=pick([0.9,1.3,1.3,1.7,1.7,2.1,2.5]);
-  if(!rest)playNote(nextMeloSemi(),dur,ctx.currentTime);
-  meloTimer=setTimeout(meloLoop,dur*1000+rnd(60,220));
- }
- var vibLfo=null;
  function start(){
   if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}}
   if(!ctx)return;
   if(ctx.state==="suspended")ctx.resume();
   if(!master){
-   master=ctx.createGain();master.gain.value=muted?0:1;master.connect(ctx.destination);
-   padGain=ctx.createGain();padGain.gain.value=1;padGain.connect(master);
-   meloGain=ctx.createGain();meloGain.gain.value=1;meloGain.connect(master);
-   vibLfo=ctx.createOscillator();vibLfo.frequency.value=4.2;
-   vibGain=ctx.createGain();vibGain.gain.value=2.5;
-   vibLfo.connect(vibGain);vibLfo.start();
+   master=ctx.createGain();master.gain.value=muted?0:0.9;
+   var comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;
+   master.connect(comp);comp.connect(ctx.destination);
+   rev=ctx.createConvolver();rev.buffer=impulse(2.6,2.6);
+   var revOut=ctx.createGain();revOut.gain.value=0.5;rev.connect(revOut);revOut.connect(master);
+   mus=ctx.createGain();mus.gain.value=1;mus.connect(master);
   }
   if(running)return;
-  running=true;sinceHome=0;meloIdx=0;
+  running=true;chordI=0;
   var now=ctx.currentTime;
   master.gain.cancelScheduledValues(now);
   master.gain.setValueAtTime(master.gain.value,now);
-  master.gain.linearRampToValueAtTime(muted?0:1,now+4);
-  padLoop();
-  setTimeout(meloLoop,1800);
+  master.gain.linearRampToValueAtTime(muted?0:0.9,now+4);
+  playChord();
+  chimeTimer=setTimeout(chime,rnd(3000,7000));
  }
  function stop(){
-  running=false;clearTimeout(timer);clearTimeout(meloTimer);
+  running=false;clearTimeout(chordTimer);clearTimeout(chimeTimer);
   if(master&&ctx){
    var now=ctx.currentTime;
    master.gain.cancelScheduledValues(now);
@@ -16401,22 +16429,30 @@ var Ambient=(function(){
  }
  function setMuted(m){
   muted=m;
-  if(master&&ctx&&running){
+  if(master&&ctx){
    var now=ctx.currentTime;
    master.gain.cancelScheduledValues(now);
    master.gain.setValueAtTime(master.gain.value,now);
-   master.gain.linearRampToValueAtTime(muted?0:1,now+1.5);
+   master.gain.linearRampToValueAtTime(muted?0:0.9,now+1.5);
   }
  }
  return {start:start,stop:stop,setMuted:setMuted};
 })();
+/* start on the first interaction anywhere in the app - browsers require a gesture
+   before audio can play, and after this it just keeps running, view to view. */
+(function(){
+ function boot(){Ambient.start();document.removeEventListener("pointerdown",boot);document.removeEventListener("keydown",boot)}
+ document.addEventListener("pointerdown",boot);
+ document.addEventListener("keydown",boot);
+})();
 
 /* ---------- state ---------- */
-var S={theme:"phosphor",soundOn:true,saved:{consolidate:[],incubate:[]}};
+var S={theme:"phosphor",soundOn:true,saved:{consolidate:[],incubate:[]},journal:[]};
 try{var r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&typeof r==="object"){
  S.theme=r.theme||"phosphor";
  S.soundOn=r.soundOn!==false;
  S.saved={consolidate:Array.isArray(r.saved&&r.saved.consolidate)?r.saved.consolidate:[],incubate:Array.isArray(r.saved&&r.saved.incubate)?r.saved.incubate:[]};
+ S.journal=Array.isArray(r.journal)?r.journal:[];
 }}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 document.body.setAttribute("data-theme",S.theme);
@@ -16443,17 +16479,26 @@ function render(){
  var m=$("#main"),h="";
  if(view==="lounge"){
   h+='<div class="wrap">';
-  h+='<h1>Selene</h1><p class="dim" style="margin:4px 0 16px">Every night she comes down to him, and nothing about his sleep bends to her except two small things. This is a real, human-readable script of what a night\'s sleep actually does - most of it locked, the same for everyone, a few lines left for what you bring her tonight.</p>';
+  h+='<h1>Selene</h1><p class="dim" style="margin:4px 0 16px">Two people, tied together by something neither of them tied themselves, who haven\'t yet met anywhere the sun reaches. Every night they find their way into the same room anyway - built fresh, every time, out of an ordinary night\'s sleep. This is a real, human-readable script of what that sleep actually does: mostly the same for everyone, every night, with a couple of lines left open for whatever either of them is carrying in tonight.</p>';
   h+='<div class="card"><div class="row spread" style="justify-content:flex-end">';
-  h+='<button class="btn pri" id="bootbtn">Let her come down</button></div></div>';
-  h+='<div class="card"><h3 style="margin:0 0 8px;font-size:13px;color:var(--dim)">what you\'re bringing him tonight</h3>';
+  h+='<button class="btn pri" id="bootbtn">Begin tonight\'s room</button></div></div>';
+  h+='<div class="card"><h3 style="margin:0 0 8px;font-size:13px;color:var(--dim)">what\'s being carried in tonight</h3>';
   h+=queueSummaryHtml(working);
   h+='<div class="row" style="margin-top:10px"><button class="btn sm" data-v="editor">Keep vigil</button></div></div>';
   h+='</div>';
  } else if(view==="editor"){
-  h+='<div class="wrap"><h1>The Vigil</h1><p class="dim small" style="margin:4px 0 14px">The locked lines are his sleep, and even she can\'t touch them - they run the same for everyone, every night. The highlighted lines are what she\'s allowed to carry down with her. Write your own, or borrow something common.</p>';
+  h+='<div class="wrap"><h1>The Vigil</h1><p class="dim small" style="margin:4px 0 14px">The locked lines are the room itself - real sleep architecture, the same for anyone, any night, and neither of them gets a vote over it. The highlighted lines are the two things either of them gets to bring in. Write your own, or borrow something common.</p>';
   h+=editorHtml();
-  h+='<div class="row" style="margin-top:14px"><button class="btn pri" id="bootbtn2">Let her come down</button></div>';
+  h+='<div class="row" style="margin-top:14px"><button class="btn pri" id="bootbtn2">Begin tonight\'s room</button></div>';
+  h+='</div>';
+ } else if(view==="journal"){
+  h+='<div class="wrap"><h1>Journal</h1><p class="dim small" style="margin:4px 0 14px">Nothing here is scored, finished, or missed. Just what the room has let slip, one visit at a time, kept in no particular order.</p>';
+  if(!S.journal.length){h+='<div class="empty">Nothing yet. Some night, something will surface.</div>'}
+  else{
+   h+='<div class="card">';
+   S.journal.forEach(function(t){h+='<div class="small" style="margin:0 0 10px">· '+esc(t)+'</div>'});
+   h+='</div>';
+  }
   h+='</div>';
  }
  m.innerHTML=h;
@@ -16475,17 +16520,17 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
 
 function editorHtml(){
  var h='<pre class="src">';
- h+=scriptLine("heading","boot()")+scriptLine("comment","// Endymion goes under. light, easy to wake, a few minutes (N1)")+scriptLine("ro","release_voluntary_motor_control()")+scriptLine("ro","hypnagogic_imagery = stray_fragments_of(today)")+scriptLine("heading","while (asleep) {")+scriptLine("comment","  // her whole night with him: 4-6 cycles, about 90 minutes each - never the same twice");
+ h+=scriptLine("heading","boot()")+scriptLine("comment","// the gate opens. light, easy to wake, a few minutes (N1)")+scriptLine("ro","release_voluntary_motor_control()")+scriptLine("ro","hypnagogic_imagery = stray_fragments_of(today)")+scriptLine("heading","while (asleep) {")+scriptLine("comment","  // the whole night in the room: 4-6 cycles, about 90 minutes each - never the same twice");
  h+=hookBlockHtml("consolidate")+hookBlockHtml("incubate");
- h+=scriptLine("comment","  // N3 (slow-wave sleep) replays the day from hippocampus into cortex - biggest early in the night. even she cannot touch this.")+scriptLine("ro","  slow_oscillations.sync(hippocampal_replay)");
- h+=scriptLine("comment","  // REM lengthens across the night, priming associative, out-of-category thought. hers alone to witness.")+scriptLine("ro","  cholinergic_system.enable_associative_drift()");
+ h+=scriptLine("comment","  // N3 (slow-wave sleep) replays the day from hippocampus into cortex - biggest early in the night. neither of them gets a vote over this.")+scriptLine("ro","  slow_oscillations.sync(hippocampal_replay)");
+ h+=scriptLine("comment","  // REM lengthens across the night, priming associative, out-of-category thought. the one hour logic doesn't get a vote.")+scriptLine("ro","  cholinergic_system.enable_associative_drift()");
  h+=scriptLine("heading","}")+scriptLine("comment","// sleep inertia - the slow clearing on the way back out, not an instant switch")+scriptLine("ro","while (inertia > 0) { inertia *= decay }");
  h+="</pre>";
  return h;
 }
 function scriptLine(type,text){return '<span class="ln '+type+'">'+(type==="ro"?'<span class="lock">locked</span>':'')+esc(text)+'</span>'}
 function hookBlockHtml(cat){
- var label=cat==="consolidate"?"consolidate([ ]) -- what she carries into tonight's replay of the day":"incubate([ ]) -- what she carries into the dream that circles forward";
+ var label=cat==="consolidate"?"consolidate([ ]) -- what gets carried into tonight's replay of the day":"incubate([ ]) -- what circles forward into the vivid hour";
  var h='<span class="ln heading" style="font-size:12px">  '+label+'</span><div class="hookwrap" data-cat="'+cat+'">';
  working[cat].forEach(function(t,i){
   h+='<div class="qline"><textarea data-cat="'+cat+'" data-i="'+i+'" rows="1">'+esc(t)+'</textarea><button class="iconbtn" data-del="'+cat+':'+i+'">✕</button></div>';
@@ -16537,7 +16582,7 @@ function startBoot(){
  Ambient.start();
  $("#boot").style.display="flex";
  $("#bootlog").innerHTML='<div class="wrap"></div>';
- $("#bootstatus").textContent="she's coming down to him…";
+ $("#bootstatus").textContent="the room is taking shape…";
  $("#bootskip").style.display="";
  $("#bootcontinue").style.display="none";
  var night=buildNight();
@@ -16568,7 +16613,7 @@ function startBoot(){
   if(i>=beats.length){finishBoot();return}
   var b=beats[i++];
   var div=document.createElement("div");
-  div.className="b "+(b.type==="heading"?"stagehead":b.type==="hook"?"":b.type==="hookintro"?"hookintro":b.type==="inertia"?"inertia":b.type==="myth"?"myth":"para");
+  div.className="b "+(b.type==="heading"?"stagehead":b.type==="hook"?"":b.type==="hookintro"?"hookintro":b.type==="inertia"?"inertia":b.type==="myth"?"myth":b.type==="aside"?"aside":"para");
   $("#bootlog .wrap").appendChild(div);
   if(b.type==="hook"){
    div.innerHTML="";
@@ -16593,14 +16638,17 @@ function startBoot(){
  step();
 }
 function buildRunBeats(night,q){
- var out=[];
+ var out=[],a;
  out.push({type:"myth",text:pick(MYTH_OPEN)});
  out.push({type:"para",text:paraFull("onset")});
+ a=maybeAside("onset");if(a)out.push(a);
  out.push({type:"para",text:paraFull("n2")});
+ a=maybeAside("n2");if(a)out.push(a);
  night.cycles.forEach(function(c){
   out.push({type:"heading",text:"cycle "+c.n+" of "+night.cycles.length});
   if(c.n3>0){
    out.push({type:"para",text:paraFull("n3")});
+   var a3=maybeAside("n3");if(a3)out.push(a3);
    if(c.consolidatePass && q.consolidate.length){
     out.push({type:"hookintro",text:"and right now, that replay is carrying what you asked it to:"});
     out.push({type:"hook",items:q.consolidate.slice()});
@@ -16610,6 +16658,7 @@ function buildRunBeats(night,q){
   }
   if(c.rem>0){
    out.push({type:"para",text:paraFull("rem")});
+   var arem=maybeAside("rem");if(arem)out.push(arem);
    if(q.incubate.length){
     out.push({type:"hookintro",text:"and the associative drift has a direction - it's circling:"});
     out.push({type:"hook",items:q.incubate.slice()});
@@ -16620,11 +16669,12 @@ function buildRunBeats(night,q){
  });
  out.push({type:"heading",text:"waking"});
  out.push({type:"para",text:paraFull("wake")});
+ a=maybeAside("wake");if(a)out.push(a);
  out.push({type:"inertia",text:"awake."});
  return out;
 }
 function finishBoot(){
- $("#bootstatus").textContent="she has stayed as long as the night allows.";
+ $("#bootstatus").textContent="the room has lasted as long as it can.";
  $("#bootskip").style.display="none";
  var cont=$("#bootcontinue");
  cont.style.display="";
@@ -16653,7 +16703,7 @@ function showDiff(){
  h+='<div class="moon">☾</div><h1 id="difftitle">'+esc(pick(MYTH_CLOSE))+'</h1>';
  var any=dc.added.length||dc.removed.length||di.added.length||di.removed.length;
  if(!any){
-  h+='<p class="dim">Nothing changed since last time - she carried the same things down with her.</p>';
+  h+='<p class="dim">Nothing changed since last time - the room carried the same things in, same as always.</p>';
  } else {
   h+='<div class="card">';
   if(dc.added.length||dc.removed.length){
@@ -16668,13 +16718,12 @@ function showDiff(){
   }
   h+='</div>';
  }
- h+='<button class="btn pri" id="closebtn">Let him sleep</button>';
+ h+='<button class="btn pri" id="closebtn">Let the night end</button>';
  h+='</div>';
  $("#main").innerHTML=h;
  $("#closebtn").addEventListener("click",function(){
   S.saved=JSON.parse(JSON.stringify(working));
   save();
-  Ambient.stop();
   view="lounge";render();
  });
 }
@@ -16695,8 +16744,7 @@ $("#soundbtn").addEventListener("click",function(){
 render();
 })();
 <~/script>
-</body></html>
-</script>
+</body></html></script>
 
 
 
