@@ -16352,61 +16352,85 @@ var MYTH_CLOSE=[
    browsers won't allow audio before that) and, once started, keeps playing across
    every view - Latmus, the Vigil, a run, the diff screen - not only during a run. */
 var Ambient=(function(){
- var ctx=null,master=null,mus=null,rev=null,chordTimer=null,chimeTimer=null,running=false,muted=false,chordI=0;
+ /* Rebuilt for slow hardware after the pad was lagging and dropping out. Two causes,
+    both fixed: (1) a real convolution reverb is one of the heaviest things Web Audio
+    can run - replaced with a cheap 3-tap feedback-delay reverb instead, which sounds
+    nearly as spacious for pennies on the CPU. (2) chords and chimes were triggered by
+    a plain setTimeout that scheduled them "now" the instant it fired - on a slow or
+    busy CPU that callback itself can arrive late, and because nothing was scheduled
+    ahead of time, a late callback meant an audible gap. Fixed with a proper lookahead
+    scheduler: a cheap timer ticks often and schedules each event a second or so ahead
+    of when it actually needs to play, directly on the audio clock, so the sound itself
+    stays sample-accurate even if the JS thread is lagging behind. Oscillator count per
+    voice is also cut roughly in half - one oscillator per note instead of two. */
+ var ctx=null,master=null,mus=null,rev=null,schedTimer=null,running=false,muted=false,chordI=0;
+ var nextChordAt=0,nextChimeAt=0;
+ var LOOKAHEAD=1.0,TICK=200;
  var mf=function(m){return 440*Math.pow(2,(m-69)/12)};
- var CHORDS=[[50,57,62,66,69],[47,54,59,62,66],[43,50,55,59,64],[45,52,57,61,64]];
+ var CHORDS=[[50,57,62],[47,54,59],[43,50,55],[45,52,57]];
  var SCALE=[50,52,54,57,59,62,64,66,69,71,74,76,78,81];
- function impulse(secs,decay){
-  var len=Math.round(ctx.sampleRate*secs),buf=ctx.createBuffer(2,len,ctx.sampleRate);
-  for(var ch=0;ch<2;ch++){var d=buf.getChannelData(ch);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay)}
-  return buf;
+ function makeReverb(){
+  rev=ctx.createGain();rev.gain.value=1;
+  var taps=[0.29,0.37,0.43],out=ctx.createGain();out.gain.value=0.5;
+  taps.forEach(function(t){
+   var d=ctx.createDelay(1.0);d.delayTime.value=t;
+   var fb=ctx.createGain();fb.gain.value=0.32;
+   var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2200;
+   rev.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(out);
+  });
+  return out;
  }
  function panner(x){
   if(!ctx.createStereoPanner)return null;
   var p=ctx.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,x));return p;
  }
- function playChord(){
-  if(!running)return;
-  var t=ctx.currentTime,notes=CHORDS[chordI++%CHORDS.length];
+ function playChordAt(t){
+  var notes=CHORDS[chordI++%CHORDS.length];
   var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=780;
   var g=ctx.createGain();
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.05,t+3.5);
   g.gain.setValueAtTime(0.05,t+7.5);g.gain.exponentialRampToValueAtTime(0.0001,t+12.5);
   lp.connect(g);g.connect(mus);
-  var send=ctx.createGain();send.gain.value=0.55;g.connect(send);send.connect(rev);
+  var send=ctx.createGain();send.gain.value=0.5;g.connect(send);send.connect(rev);
   notes.forEach(function(m){
-   var o=ctx.createOscillator();o.type="sine";o.frequency.value=mf(m);o.detune.value=(Math.random()*10-5);
-   var og=ctx.createGain();og.gain.value=0.65;o.connect(og);og.connect(lp);o.start(t);o.stop(t+12.7);
-   var o2=ctx.createOscillator();o2.type="triangle";o2.frequency.value=mf(m);o2.detune.value=6;
-   var og2=ctx.createGain();og2.gain.value=0.3;o2.connect(og2);og2.connect(lp);o2.start(t);o2.stop(t+12.7);
+   var o=ctx.createOscillator();o.type="triangle";o.frequency.value=mf(m);o.detune.value=(Math.random()*8-4);
+   var og=ctx.createGain();og.gain.value=0.55;o.connect(og);og.connect(lp);o.start(t);o.stop(t+12.7);
   });
-  chordTimer=setTimeout(playChord,9000);
  }
- function chime(){
-  if(!running)return;
-  var t=ctx.currentTime,f=mf(pick(SCALE.slice(5)));
+ function chimeAt(t){
+  var f=mf(pick(SCALE.slice(5)));
   var g=ctx.createGain();
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.045,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+4.5);
   var p=panner(Math.random()*1.4-0.7);
-  var send=ctx.createGain();send.gain.value=0.4;
+  var send=ctx.createGain();send.gain.value=0.35;
   if(p){g.connect(p);p.connect(mus);g.connect(send);send.connect(rev)}
   else{g.connect(mus);g.connect(send);send.connect(rev)}
-  [[1,1],[2,0.25]].forEach(function(pair){
-   var o=ctx.createOscillator();o.type="sine";o.frequency.value=f*pair[0];
-   var og=ctx.createGain();og.gain.value=pair[1];o.connect(og);og.connect(g);o.start(t);o.stop(t+4.6);
-  });
-  chimeTimer=setTimeout(chime,rnd(4000,11000));
+  var o=ctx.createOscillator();o.type="sine";o.frequency.value=f;
+  o.connect(g);o.start(t);o.stop(t+4.6);
+ }
+ function scheduler(){
+  if(!running||!ctx)return;
+  var now=ctx.currentTime,horizon=now+LOOKAHEAD;
+  while(nextChordAt<horizon){
+   if(nextChordAt<now)nextChordAt=now+0.05;
+   playChordAt(nextChordAt);
+   nextChordAt+=9;
+  }
+  while(nextChimeAt<horizon){
+   if(nextChimeAt<now)nextChimeAt=now+0.05;
+   chimeAt(nextChimeAt);
+   nextChimeAt+=rnd(4000,11000)/1000;
+  }
  }
  function start(){
-  if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}}
+  if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"playback"})}catch(e){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e2){return}}}
   if(!ctx)return;
   if(ctx.state==="suspended")ctx.resume();
   if(!master){
    master=ctx.createGain();master.gain.value=muted?0:0.9;
    var comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;
    master.connect(comp);comp.connect(ctx.destination);
-   rev=ctx.createConvolver();rev.buffer=impulse(2.6,2.6);
-   var revOut=ctx.createGain();revOut.gain.value=0.5;rev.connect(revOut);revOut.connect(master);
+   var revOut=makeReverb();revOut.connect(master);
    mus=ctx.createGain();mus.gain.value=1;mus.connect(master);
   }
   if(running)return;
@@ -16415,11 +16439,13 @@ var Ambient=(function(){
   master.gain.cancelScheduledValues(now);
   master.gain.setValueAtTime(master.gain.value,now);
   master.gain.linearRampToValueAtTime(muted?0:0.9,now+4);
-  playChord();
-  chimeTimer=setTimeout(chime,rnd(3000,7000));
+  nextChordAt=now+0.05;
+  nextChimeAt=now+rnd(3000,7000)/1000;
+  scheduler();
+  schedTimer=setInterval(scheduler,TICK);
  }
  function stop(){
-  running=false;clearTimeout(chordTimer);clearTimeout(chimeTimer);
+  running=false;clearInterval(schedTimer);
   if(master&&ctx){
    var now=ctx.currentTime;
    master.gain.cancelScheduledValues(now);
