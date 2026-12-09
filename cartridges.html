@@ -16487,19 +16487,25 @@ var Ambient=(function(){
  var driftLog=[];
  var DRIFT_NAMES=["a slower tide","a little brighter","further out","closer in","paler","deeper","a quieter room","something nearer dawn"];
  function clamp01(x){return Math.max(0,Math.min(100,x))}
- function paceSeconds(){return 9+(50-GEN.pace)*0.08}
+ /* All four curves below pivot exactly through the original fixed sound at the
+    slider's default (50 for pace/stars/space, 0 for warmth, since the original
+    had none at all) - but past this fix the two ends now actually sound like
+    two different places, not a faint shading of the same one. Each is a
+    two-segment line through (0, low), (default, original), (100, high) so nothing
+    jumps at the pivot. */
+ function paceSeconds(){
+  return GEN.pace<=50?(18-(GEN.pace/50)*9):(9-((GEN.pace-50)/50)*5.5);
+ }
  function chimeRange(){
-  /* piecewise so the default (50) lands exactly on the original rnd(4000,11000) */
-  var lo=GEN.stars<=50?(8000-80*GEN.stars):(4000-40*(GEN.stars-50));
-  var hi=16000-100*GEN.stars;
-  return [Math.max(1200,lo),Math.max(2500,hi)];
+  var lo=GEN.stars<=50?(10000-120*GEN.stars):(4000-64*(GEN.stars-50));
+  var hi=GEN.stars<=50?(20000-180*GEN.stars):(11000-170*(GEN.stars-50));
+  return [Math.max(700,lo),Math.max(2200,hi)];
  }
  function spaceParams(){
-  return {
-   tapScale:1.0+(GEN.space-50)*0.012,
-   feedback:Math.max(0.1,Math.min(0.5,0.32+(GEN.space-50)*0.003)),
-   lowpass:Math.max(900,Math.min(3200,2200+(GEN.space-50)*14))
-  };
+  var tapScale=GEN.space<=50?(0.3+0.014*GEN.space):(1.0+0.024*(GEN.space-50));
+  var feedback=GEN.space<=50?(0.08+0.0048*GEN.space):(0.32+0.0046*(GEN.space-50));
+  var lowpass=GEN.space<=50?(800+28*GEN.space):(2200+46*(GEN.space-50));
+  return {tapScale:tapScale,feedback:Math.max(0.05,Math.min(0.58,feedback)),lowpass:Math.max(600,Math.min(5000,lowpass))};
  }
  function breedWalk(){
   var STEPS=[-5,-4,-3,-2,2,3,4,5,7,-7];
@@ -16558,7 +16564,10 @@ var Ambient=(function(){
   }
   var root=walk[chordI++%walk.length];
   var notes=[root,root+7,root+12];
-  if(Math.random()<GEN.warmth*0.006){
+  /* at 0 this never happens at all - at 100 nearly every chord gets a third, and
+     a loud one, so the top of the slider actually sounds like warm full chords
+     instead of the same bare fifths with an occasional faint extra note */
+  if(Math.random()<GEN.warmth*0.0088){
    notes=notes.slice();notes.splice(1,0,root+(Math.random()<0.5?3:4));
   }
   var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=780;
@@ -16568,9 +16577,10 @@ var Ambient=(function(){
   g.gain.setValueAtTime(0.05,t+dur*0.85);g.gain.exponentialRampToValueAtTime(0.0001,t+dur*1.4);
   lp.connect(g);g.connect(mus);
   var send=ctx.createGain();send.gain.value=0.5;g.connect(send);send.connect(revBus);
+  var thirdGain=0.2+0.35*(GEN.warmth/100);
   notes.forEach(function(m,i){
    var o=ctx.createOscillator();o.type="triangle";o.frequency.value=mf(m);o.detune.value=(Math.random()*8-4);
-   var og=ctx.createGain();og.gain.value=notes.length>3&&i===1?0.3:0.55;
+   var og=ctx.createGain();og.gain.value=notes.length>3&&i===1?thirdGain:0.55;
    o.connect(og);og.connect(lp);o.start(t);o.stop(t+dur*1.42);
   });
  }
