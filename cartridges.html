@@ -16118,6 +16118,92 @@ pre.src{
 .diffline.rem::before{content:"- "}
 .moon{font-size:34px;margin:14px 0}
 .empty{border:1px dashed var(--line);border-radius:4px;padding:18px;text-align:center;color:var(--dim)}
+
+/* ---- music box ---- */
+.mbox-stage{
+ display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 14px 20px;
+ background:radial-gradient(ellipse at 50% 20%,rgba(243,217,154,.08),transparent 65%);
+}
+.mbox-figures{position:relative;width:160px;height:120px}
+.mbox-figures svg{width:100%;height:100%;overflow:visible}
+.mbox-pair{transform-origin:80px 95px;transition:transform .6s ease}
+.mbox-figures.dancing .mbox-pair{animation:mbox-sway 2.6s ease-in-out infinite}
+@keyframes mbox-sway{
+ 0%{transform:rotate(-3deg) translateY(0)}
+ 25%{transform:rotate(2deg) translateY(-3px)}
+ 50%{transform:rotate(4deg) translateY(0)}
+ 75%{transform:rotate(-2deg) translateY(-3px)}
+ 100%{transform:rotate(-3deg) translateY(0)}
+}
+.mbox-key{
+ background:none;border:none;cursor:pointer;color:var(--accent);padding:6px;
+ display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.mbox-key svg{width:30px;height:30px;transition:transform .5s cubic-bezier(.3,1.4,.4,1)}
+.mbox-key.wound svg{transform:rotate(300deg)}
+.mbox-key .lbl{font-size:11px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.mbox-sliders{display:grid;gap:16px;margin-top:4px}
+.mbox-row{display:grid;grid-template-columns:86px 1fr 40px;align-items:center;gap:10px}
+.mbox-row label{font-size:12px;color:var(--dim)}
+.mbox-row input[type=range]{width:100%;accent-color:var(--accent)}
+.mbox-row .val{font-size:11px;color:var(--dim);text-align:right}
+.mbox-note{font-size:12px;color:var(--dim);font-style:italic;margin-top:2px}
+.mbox-drifts{margin-top:4px}
+.mbox-drifts .small{opacity:.85}
+.mbox-scenecard{border-color:var(--accent)}
+#soundhint{
+ position:fixed;left:50%;bottom:16px;transform:translateX(-50%);
+ background:var(--pan2);border:1px solid var(--line);color:var(--dim);
+ font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+ padding:7px 16px;border-radius:999px;opacity:.9;transition:opacity .65s;
+ pointer-events:none;z-index:90;white-space:nowrap;
+}
+#soundhint.gone{opacity:0}
+
+/* ---- the scene (fullscreen sleep screensaver) ---- */
+#scene{
+ position:fixed;inset:0;background:#030308;display:none;z-index:80;
+ align-items:center;justify-content:center;flex-direction:column;cursor:pointer;
+}
+#scene.open{display:flex}
+#scene svg{width:min(92vw,900px);height:auto}
+.scene-hint{position:absolute;bottom:26px;color:var(--dim);font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.55}
+.scene-point{animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+.scene-point.a{animation-name:scene-a;animation-duration:var(--scene-dur,30s)}
+.scene-point.b{animation-name:scene-b;animation-duration:var(--scene-dur,30s)}
+.scene-thread{
+ transform-box:view-box;transform-origin:200px 150px;
+ animation:scene-thread-op var(--scene-dur,30s) ease-in-out infinite;
+}
+.scene-pair{
+ transform-origin:40px 42px;opacity:0;
+ animation:scene-pair-op var(--scene-dur,30s) ease-in-out infinite,scene-pair-sway 3s ease-in-out infinite;
+}
+@keyframes scene-a{
+ 0%,30%{transform:translateX(0)}
+ 45%,70%{transform:translateX(140px)}
+ 85%,100%{transform:translateX(0)}
+}
+@keyframes scene-b{
+ 0%,30%{transform:translateX(0)}
+ 45%,70%{transform:translateX(-140px)}
+ 85%,100%{transform:translateX(0)}
+}
+@keyframes scene-thread-op{
+ 0%,30%{opacity:.18;transform:scaleX(1)}
+ 45%,70%{opacity:.7;transform:scaleX(.02)}
+ 85%,100%{opacity:.18;transform:scaleX(1)}
+}
+@keyframes scene-pair-op{
+ 0%,40%{opacity:0}
+ 48%,68%{opacity:1}
+ 76%,100%{opacity:0}
+}
+@keyframes scene-pair-sway{
+ 0%{transform:rotate(-2deg)}
+ 50%{transform:rotate(2deg)}
+ 100%{transform:rotate(-2deg)}
+}
 </style>
 </head><body data-theme="phosphor">
 <div id="app">
@@ -16127,6 +16213,7 @@ pre.src{
   <button class="btn sm" data-v="lounge">Latmus</button>
   <button class="btn sm" data-v="editor">Vigil</button>
   <button class="btn sm" data-v="journal">Journal</button>
+  <button class="btn sm" data-v="musicbox">Music Box</button>
  </nav>
  <button class="btn sm ghost" id="soundbtn">Sound: on</button>
  <button class="btn sm ghost" id="themebtn">Theme</button>
@@ -16143,6 +16230,31 @@ pre.src{
    <button class="btn sm pri" id="bootcontinue" style="display:none">Continue</button>
   </span>
  </div>
+</div>
+
+<div id="scene">
+ <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
+  <defs>
+   <radialGradient id="seamGlow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="var(--accent)" stop-opacity=".55"/>
+    <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+   </radialGradient>
+  </defs>
+  <line x1="200" y1="0" x2="200" y2="128" stroke="var(--line)" stroke-width="1.5"/>
+  <line x1="200" y1="172" x2="200" y2="300" stroke="var(--line)" stroke-width="1.5"/>
+  <circle cx="200" cy="150" r="30" fill="url(#seamGlow)"/>
+  <path class="scene-thread" d="M60 150 C120 150 280 150 340 150" fill="none" stroke="#ff6a6a" stroke-width="1.4"/>
+  <circle class="scene-point a" cx="60" cy="150" r="4" fill="var(--accent)"/>
+  <circle class="scene-point b" cx="340" cy="150" r="4" fill="var(--accent)"/>
+  <g transform="translate(160,108) scale(.92)">
+   <g class="scene-pair">
+    <path d="M18 72 C14 50 18 35 26 26 C30 22 30 16 26 12" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M62 72 C66 50 62 35 54 26 C50 22 50 16 54 12" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M26 12 C32 8 48 8 54 12" fill="none" stroke="#ff6a6a" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>
+   </g>
+  </g>
+ </svg>
+ <div class="scene-hint">press anything to come back</div>
 </div>
 
 <script>
@@ -16352,31 +16464,84 @@ var MYTH_CLOSE=[
    browsers won't allow audio before that) and, once started, keeps playing across
    every view - Latmus, the Vigil, a run, the diff screen - not only during a run. */
 var Ambient=(function(){
- /* Rebuilt for slow hardware after the pad was lagging and dropping out. Two causes,
-    both fixed: (1) a real convolution reverb is one of the heaviest things Web Audio
-    can run - replaced with a cheap 3-tap feedback-delay reverb instead, which sounds
-    nearly as spacious for pennies on the CPU. (2) chords and chimes were triggered by
-    a plain setTimeout that scheduled them "now" the instant it fired - on a slow or
-    busy CPU that callback itself can arrive late, and because nothing was scheduled
-    ahead of time, a late callback meant an audible gap. Fixed with a proper lookahead
-    scheduler: a cheap timer ticks often and schedules each event a second or so ahead
-    of when it actually needs to play, directly on the audio clock, so the sound itself
-    stays sample-accurate even if the JS thread is lagging behind. Oscillator count per
-    voice is also cut roughly in half - one oscillator per note instead of two. */
- var ctx=null,master=null,mus=null,rev=null,schedTimer=null,running=false,muted=false,chordI=0;
- var nextChordAt=0,nextChimeAt=0;
- var LOOKAHEAD=1.0,TICK=200;
+ /* The pad engine. Originally rebuilt for slow hardware (cheap feedback-delay reverb
+    instead of a real convolution reverb; a proper lookahead scheduler instead of
+    setTimeout-triggered playback, so a slow JS thread can't cause an audible gap;
+    one oscillator per note instead of two) - now also rebuilt around a genome
+    instead of one fixed progression. Nothing here is hand-authored tracks: a track
+    is a small set of traits (warmth, pace, how the chimes scatter, how big the
+    space feels) plus a procedurally-walked chord progression bred from them, the
+    same way the other games breed folios or games instead of shipping a fixed list.
+    The four genome traits are live - the Music Box sliders retarget them on the
+    running engine directly, smoothly, with no rebuild and no click. Independently,
+    the chord walk itself quietly regenerates every so often through a long night,
+    always at a chord boundary so it's never an audible cut, just a drift. */
+ var ctx=null,master=null,mus=null,running=false,muted=false,chordI=0;
+ var revDelays=[],revFeedbacks=[],revFilter=null,revBus=null,schedTimerRef=null;
+ var nextChordAt=0,nextChimeAt=0,nextDriftWall=0;
+ var LOOKAHEAD=1.0,TICK=200,DRIFT_MS=25*60*1000;
  var mf=function(m){return 440*Math.pow(2,(m-69)/12)};
- var CHORDS=[[50,57,62],[47,54,59],[43,50,55],[45,52,57]];
  var SCALE=[50,52,54,57,59,62,64,66,69,71,74,76,78,81];
+ var GEN={warmth:0,pace:50,stars:50,space:50};
+ var walk=breedWalk();
+ var driftLog=[];
+ var DRIFT_NAMES=["a slower tide","a little brighter","further out","closer in","paler","deeper","a quieter room","something nearer dawn"];
+ function clamp01(x){return Math.max(0,Math.min(100,x))}
+ function paceSeconds(){return 9+(50-GEN.pace)*0.08}
+ function chimeRange(){
+  /* piecewise so the default (50) lands exactly on the original rnd(4000,11000) */
+  var lo=GEN.stars<=50?(8000-80*GEN.stars):(4000-40*(GEN.stars-50));
+  var hi=16000-100*GEN.stars;
+  return [Math.max(1200,lo),Math.max(2500,hi)];
+ }
+ function spaceParams(){
+  return {
+   tapScale:1.0+(GEN.space-50)*0.012,
+   feedback:Math.max(0.1,Math.min(0.5,0.32+(GEN.space-50)*0.003)),
+   lowpass:Math.max(900,Math.min(3200,2200+(GEN.space-50)*14))
+  };
+ }
+ function breedWalk(){
+  var STEPS=[-5,-4,-3,-2,2,3,4,5,7,-7];
+  var root=43+Math.floor(Math.random()*8),out=[];
+  for(var i=0;i<4;i++){
+   if(i>0){
+    var step=STEPS[Math.floor(Math.random()*STEPS.length)];
+    root+=step;
+    if(root<38)root+=12;
+    if(root>58)root-=12;
+   }
+   out.push(root);
+  }
+  return out;
+ }
+ function applySpaceParams(immediate){
+  if(!ctx||!revFilter)return;
+  var sp=spaceParams(),now=ctx.currentTime,taps=[0.29,0.37,0.43];
+  for(var i=0;i<revDelays.length;i++){
+   var t=taps[i]*sp.tapScale;
+   if(immediate){revDelays[i].delayTime.setValueAtTime(t,now)}
+   else{revDelays[i].delayTime.setTargetAtTime(t,now,2.5)}
+  }
+  for(i=0;i<revFeedbacks.length;i++){
+   if(immediate){revFeedbacks[i].gain.setValueAtTime(sp.feedback,now)}
+   else{revFeedbacks[i].gain.setTargetAtTime(sp.feedback,now,2.5)}
+  }
+  if(immediate){revFilter.frequency.setValueAtTime(sp.lowpass,now)}
+  else{revFilter.frequency.setTargetAtTime(sp.lowpass,now,2.5)}
+ }
  function makeReverb(){
-  rev=ctx.createGain();rev.gain.value=1;
+  var rev=ctx.createGain();rev.gain.value=1;
   var taps=[0.29,0.37,0.43],out=ctx.createGain();out.gain.value=0.5;
-  taps.forEach(function(t){
-   var d=ctx.createDelay(1.0);d.delayTime.value=t;
-   var fb=ctx.createGain();fb.gain.value=0.32;
-   var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2200;
+  var sp=spaceParams();
+  revDelays=[];revFeedbacks=[];
+  taps.forEach(function(t,i){
+   var d=ctx.createDelay(1.5);d.delayTime.value=t*sp.tapScale;
+   var fb=ctx.createGain();fb.gain.value=sp.feedback;
+   var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=sp.lowpass;
    rev.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(out);
+   revDelays.push(d);revFeedbacks.push(fb);
+   revFilter=lp;
   });
   return out;
  }
@@ -16385,16 +16550,28 @@ var Ambient=(function(){
   var p=ctx.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,x));return p;
  }
  function playChordAt(t){
-  var notes=CHORDS[chordI++%CHORDS.length];
+  if(chordI>0&&chordI%walk.length===0&&Date.now()>=nextDriftWall){
+   walk=breedWalk();
+   nextDriftWall=Date.now()+DRIFT_MS;
+   driftLog.push(pick(DRIFT_NAMES));
+   try{window.dispatchEvent(new CustomEvent("selene-drift"))}catch(e){}
+  }
+  var root=walk[chordI++%walk.length];
+  var notes=[root,root+7,root+12];
+  if(Math.random()<GEN.warmth*0.006){
+   notes=notes.slice();notes.splice(1,0,root+(Math.random()<0.5?3:4));
+  }
   var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=780;
   var g=ctx.createGain();
-  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.05,t+3.5);
-  g.gain.setValueAtTime(0.05,t+7.5);g.gain.exponentialRampToValueAtTime(0.0001,t+12.5);
+  var dur=paceSeconds();
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.05,t+Math.min(3.5,dur*0.4));
+  g.gain.setValueAtTime(0.05,t+dur*0.85);g.gain.exponentialRampToValueAtTime(0.0001,t+dur*1.4);
   lp.connect(g);g.connect(mus);
-  var send=ctx.createGain();send.gain.value=0.5;g.connect(send);send.connect(rev);
-  notes.forEach(function(m){
+  var send=ctx.createGain();send.gain.value=0.5;g.connect(send);send.connect(revBus);
+  notes.forEach(function(m,i){
    var o=ctx.createOscillator();o.type="triangle";o.frequency.value=mf(m);o.detune.value=(Math.random()*8-4);
-   var og=ctx.createGain();og.gain.value=0.55;o.connect(og);og.connect(lp);o.start(t);o.stop(t+12.7);
+   var og=ctx.createGain();og.gain.value=notes.length>3&&i===1?0.3:0.55;
+   o.connect(og);og.connect(lp);o.start(t);o.stop(t+dur*1.42);
   });
  }
  function chimeAt(t){
@@ -16403,23 +16580,33 @@ var Ambient=(function(){
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.045,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+4.5);
   var p=panner(Math.random()*1.4-0.7);
   var send=ctx.createGain();send.gain.value=0.35;
-  if(p){g.connect(p);p.connect(mus);g.connect(send);send.connect(rev)}
-  else{g.connect(mus);g.connect(send);send.connect(rev)}
+  if(p){g.connect(p);p.connect(mus);g.connect(send);send.connect(revBus)}
+  else{g.connect(mus);g.connect(send);send.connect(revBus)}
   var o=ctx.createOscillator();o.type="sine";o.frequency.value=f;
   o.connect(g);o.start(t);o.stop(t+4.6);
  }
  function scheduler(){
-  if(!running||!ctx)return;
+  if(!running)return;
+  /* Self-healing watchdog: the browser itself can suspend (or, after long enough
+     backgrounding on some platforms, fully close) the AudioContext with nobody
+     asking it to - there's no event for this, so every tick just checks. A closed
+     context can't be resumed at all, so it's torn down and rebuilt from scratch;
+     a merely suspended one just needs resume(), which doesn't require a fresh
+     gesture once the context has played before. */
+  if(ctx&&ctx.state==="closed"){ctx=null;master=null;mus=null;revBus=null;running=false;start();return}
+  if(ctx&&ctx.state==="suspended")ctx.resume();
+  if(!ctx)return;
   var now=ctx.currentTime,horizon=now+LOOKAHEAD;
   while(nextChordAt<horizon){
    if(nextChordAt<now)nextChordAt=now+0.05;
    playChordAt(nextChordAt);
-   nextChordAt+=9;
+   nextChordAt+=paceSeconds();
   }
   while(nextChimeAt<horizon){
    if(nextChimeAt<now)nextChimeAt=now+0.05;
    chimeAt(nextChimeAt);
-   nextChimeAt+=rnd(4000,11000)/1000;
+   var cr=chimeRange();
+   nextChimeAt+=rnd(cr[0],cr[1])/1000;
   }
  }
  function start(){
@@ -16430,11 +16617,12 @@ var Ambient=(function(){
    master=ctx.createGain();master.gain.value=muted?0:0.9;
    var comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;
    master.connect(comp);comp.connect(ctx.destination);
-   var revOut=makeReverb();revOut.connect(master);
+   revBus=makeReverb();revBus.connect(master);
    mus=ctx.createGain();mus.gain.value=1;mus.connect(master);
   }
   if(running)return;
   running=true;chordI=0;
+  nextDriftWall=Date.now()+DRIFT_MS;
   var now=ctx.currentTime;
   master.gain.cancelScheduledValues(now);
   master.gain.setValueAtTime(master.gain.value,now);
@@ -16442,10 +16630,10 @@ var Ambient=(function(){
   nextChordAt=now+0.05;
   nextChimeAt=now+rnd(3000,7000)/1000;
   scheduler();
-  schedTimer=setInterval(scheduler,TICK);
+  if(!schedTimerRef)schedTimerRef=setInterval(scheduler,TICK);
  }
  function stop(){
-  running=false;clearInterval(schedTimer);
+  running=false;
   if(master&&ctx){
    var now=ctx.currentTime;
    master.gain.cancelScheduledValues(now);
@@ -16462,27 +16650,75 @@ var Ambient=(function(){
    master.gain.linearRampToValueAtTime(muted?0:0.9,now+1.5);
   }
  }
- return {start:start,stop:stop,setMuted:setMuted};
+ function configure(cfg){
+  GEN.warmth=clamp01(cfg.warmth);GEN.pace=clamp01(cfg.pace);
+  GEN.stars=clamp01(cfg.stars);GEN.space=clamp01(cfg.space);
+  applySpaceParams(false);
+ }
+ function getDrifts(){return driftLog}
+ function cycleSeconds(){return walk.length*paceSeconds()}
+ return {start:start,stop:stop,setMuted:setMuted,configure:configure,getDrifts:getDrifts,cycleSeconds:cycleSeconds};
 })();
-/* start on the first interaction anywhere in the app - browsers require a gesture
-   before audio can play, and after this it just keeps running, view to view. */
+/* This is meant to run the whole time the app is open, like a little music app of
+   its own - not just during a sleep run. Browsers require a user gesture before
+   audio can start at all - no site can skip this, it's a deliberate anti-autoplay
+   rule enforced by every browser - so the first click or keypress anywhere boots
+   it; after that the watchdog in scheduler() keeps it alive on its own. The gesture
+   listeners are kept attached forever (never removed) rather than firing once,
+   because a click is also the cheapest possible nudge for a context the browser
+   has quietly suspended, and costs nothing to run again. A tab coming back into
+   view after being hidden a long time is the other moment this tends to happen,
+   so that gets its own direct check too. Since the game is played inside its own
+   iframe, the gesture has to happen inside THIS document specifically - a click on
+   the outer Cartridges "Play" button doesn't count, so there's always a brief,
+   unavoidable silence until the first click lands in here. The hint below just
+   makes that visible instead of leaving it a silent mystery. */
 (function(){
- function boot(){Ambient.start();document.removeEventListener("pointerdown",boot);document.removeEventListener("keydown",boot)}
+ var hinted=false;
+ function showHint(){
+  if(hinted)return;hinted=true;
+  var el=document.createElement("div");
+  el.id="soundhint";el.textContent="a soft tap anywhere wakes the music";
+  document.body.appendChild(el);
+ }
+ function hideHint(){
+  var el=document.getElementById("soundhint");
+  if(el){el.classList.add("gone");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},700)}
+ }
+ var firstGesture=true;
+ function boot(){
+  if(firstGesture){firstGesture=false;hideHint()}
+  Ambient.start();
+ }
  document.addEventListener("pointerdown",boot);
  document.addEventListener("keydown",boot);
+ document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible")Ambient.start();
+ });
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",showHint);
+ else showHint();
 })();
 
 /* ---------- state ---------- */
-var S={theme:"phosphor",soundOn:true,saved:{consolidate:[],incubate:[]},journal:[]};
+var S={theme:"phosphor",soundOn:true,saved:{consolidate:[],incubate:[]},journal:[],musicbox:{warmth:0,pace:50,stars:50,space:50}};
 try{var r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&typeof r==="object"){
  S.theme=r.theme||"phosphor";
  S.soundOn=r.soundOn!==false;
  S.saved={consolidate:Array.isArray(r.saved&&r.saved.consolidate)?r.saved.consolidate:[],incubate:Array.isArray(r.saved&&r.saved.incubate)?r.saved.incubate:[]};
  S.journal=Array.isArray(r.journal)?r.journal:[];
+ var mb=r.musicbox||{};
+ S.musicbox={
+  warmth:typeof mb.warmth==="number"?mb.warmth:0,
+  pace:typeof mb.pace==="number"?mb.pace:50,
+  stars:typeof mb.stars==="number"?mb.stars:50,
+  space:typeof mb.space==="number"?mb.space:50
+ };
 }}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 document.body.setAttribute("data-theme",S.theme);
 Ambient.setMuted(!S.soundOn);
+Ambient.configure(S.musicbox);
+window.addEventListener("selene-drift",function(){if(view==="musicbox")render()});
 function syncSoundBtn(){$("#soundbtn").textContent="Sound: "+(S.soundOn?"on":"off")}
 syncSoundBtn();
 
@@ -16526,11 +16762,86 @@ function render(){
    h+='</div>';
   }
   h+='</div>';
+ } else if(view==="musicbox"){
+  h+='<div class="wrap"><h1>Music Box</h1><p class="dim small" style="margin:4px 0 14px">The music plays the whole time the app is open - it doesn\'t need winding. The key is just for watching them dance. The sliders are the only thing that shapes the sound itself, now and as the night drifts on its own.</p>';
+  h+='<div class="card mbox-scenecard"><div class="row spread">';
+  h+='<div><h3 style="margin:0 0 4px;font-size:13px;color:var(--accent)">The Scene</h3><p class="dim small" style="margin:0">This is what you press right before you close your eyes - the same two of them, reaching across the one line kept between them, meeting, and starting over. Full screen, on a loop, timed to the music\'s own breathing.</p></div>';
+  h+='<button class="btn pri" id="sceneBtn" style="white-space:nowrap">Begin the scene</button>';
+  h+='</div></div>';
+  h+='<div class="card"><div class="mbox-stage">';
+  h+='<div class="mbox-figures" id="mboxFigures"><svg viewBox="0 0 160 120">';
+  h+='<ellipse cx="80" cy="98" rx="62" ry="10" fill="none" stroke="var(--line)" stroke-width="1.5"/>';
+  h+='<g class="mbox-pair">';
+  h+='<path d="M58 92 C54 70 58 55 66 46 C70 42 70 36 66 32" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>';
+  h+='<path d="M102 92 C106 70 102 55 94 46 C90 42 90 36 94 32" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>';
+  h+='<path d="M66 32 C72 28 88 28 94 32" fill="none" stroke="#ff6a6a" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>';
+  h+='</g></svg></div>';
+  h+='<button class="mbox-key" id="mboxKey" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="5"/><path d="M13 12h9M18 12v4M21 12v3"/></svg><span class="lbl">wind the key</span></button>';
+  h+='</div></div>';
+  h+='<div class="card"><h3 style="margin:0 0 10px;font-size:13px;color:var(--dim)">the generator</h3><div class="mbox-sliders">';
+  h+=mboxRow("Warmth","warmth",S.musicbox.warmth);
+  h+=mboxRow("Pace","pace",S.musicbox.pace);
+  h+=mboxRow("Stars","stars",S.musicbox.stars);
+  h+=mboxRow("Space","space",S.musicbox.space);
+  h+='</div><p class="mbox-note">Warmth lets a soft third slip into the open fifths now and then. Pace is how slowly it breathes. Stars is how often and how high the little chimes scatter. Space is how big the room around it feels.</p></div>';
+  h+='<div class="card mbox-drifts"><h3 style="margin:0 0 8px;font-size:13px;color:var(--dim)">tonight\'s drifts</h3>';
+  var drifts=Ambient.getDrifts();
+  if(!drifts.length){h+='<div class="small dim">Nothing yet - a long night drifts into a few new variations on its own, roughly every half hour.</div>'}
+  else{drifts.forEach(function(d){h+='<div class="small" style="margin:0 0 6px">· '+esc(d)+'</div>'})}
+  h+='</div>';
+  h+='</div>';
  }
  m.innerHTML=h;
  var bb=$("#bootbtn");if(bb)bb.addEventListener("click",startBoot);
  var bb2=$("#bootbtn2");if(bb2)bb2.addEventListener("click",startBoot);
  wireEditor();
+ wireMusicBox();
+}
+function mboxRow(label,key,val){
+ return '<div class="mbox-row"><label>'+label+'</label><input type="range" min="0" max="100" value="'+val+'" data-g="'+key+'"><span class="val" data-gv="'+key+'">'+Math.round(val)+'</span></div>';
+}
+var mboxWindTimer=null;
+function wireMusicBox(){
+ var key=$("#mboxKey");
+ if(key){
+  key.addEventListener("click",function(){
+   var figs=$("#mboxFigures");
+   key.classList.add("wound");
+   if(figs)figs.classList.add("dancing");
+   clearTimeout(mboxWindTimer);
+   mboxWindTimer=setTimeout(function(){
+    key.classList.remove("wound");
+    if(figs)figs.classList.remove("dancing");
+   },14000);
+  });
+ }
+ $$('.mbox-row input[type=range]').forEach(function(inp){
+  inp.addEventListener("input",function(){
+   var g=inp.dataset.g;
+   S.musicbox[g]=Number(inp.value);
+   var lbl=$('[data-gv="'+g+'"]');if(lbl)lbl.textContent=inp.value;
+   Ambient.configure(S.musicbox);
+   save();
+  });
+ });
+ var sb=$("#sceneBtn");if(sb)sb.addEventListener("click",openScene);
+}
+function openScene(){
+ var el=$("#scene");if(!el)return;
+ el.style.setProperty("--scene-dur",Ambient.cycleSeconds()+"s");
+ el.classList.add("open");
+ try{if(el.requestFullscreen)el.requestFullscreen().catch(function(){})}catch(e){}
+ function close(){
+  el.classList.remove("open");
+  el.removeEventListener("click",close);
+  document.removeEventListener("keydown",close);
+  document.removeEventListener("fullscreenchange",onFsChange);
+  if(document.fullscreenElement===el){try{document.exitFullscreen()}catch(e){}}
+ }
+ function onFsChange(){if(!document.fullscreenElement)close()}
+ el.addEventListener("click",close);
+ document.addEventListener("keydown",close);
+ document.addEventListener("fullscreenchange",onFsChange);
 }
 function queueSummaryHtml(q){
  var n=q.consolidate.length+q.incubate.length;
