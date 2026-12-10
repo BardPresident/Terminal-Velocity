@@ -16143,10 +16143,9 @@ pre.src{
 .mbox-key.wound svg{transform:rotate(300deg)}
 .mbox-key .lbl{font-size:11px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
 .mbox-sliders{display:grid;gap:16px;margin-top:4px}
-.mbox-row{display:grid;grid-template-columns:86px 1fr 40px;align-items:center;gap:10px}
+.mbox-row{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:10px}
 .mbox-row label{font-size:12px;color:var(--dim)}
-.mbox-row input[type=range]{width:100%;accent-color:var(--accent)}
-.mbox-row .val{font-size:11px;color:var(--dim);text-align:right}
+.mbox-row select{width:100%;background:var(--pan2);color:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
 .mbox-note{font-size:12px;color:var(--dim);font-style:italic;margin-top:2px}
 .mbox-drifts{margin-top:4px}
 .mbox-drifts .small{opacity:.85}
@@ -16468,45 +16467,116 @@ var Ambient=(function(){
     instead of a real convolution reverb; a proper lookahead scheduler instead of
     setTimeout-triggered playback, so a slow JS thread can't cause an audible gap;
     one oscillator per note instead of two) - now also rebuilt around a genome
-    instead of one fixed progression. Nothing here is hand-authored tracks: a track
-    is a small set of traits (warmth, pace, how the chimes scatter, how big the
-    space feels) plus a procedurally-walked chord progression bred from them, the
-    same way the other games breed folios or games instead of shipping a fixed list.
-    The four genome traits are live - the Music Box sliders retarget them on the
-    running engine directly, smoothly, with no rebuild and no click. Independently,
-    the chord walk itself quietly regenerates every so often through a long night,
-    always at a chord boundary so it's never an audible cut, just a drift. */
+    instead of one fixed progression. Nothing here is hand-authored tracks: the
+    chord progression is procedurally walked, the same way the other games breed
+    folios or games instead of shipping a fixed list. The chord walk quietly
+    regenerates every so often through a long night, always at a chord boundary
+    so it's never an audible cut, just a drift. Separately, which instrument
+    plays the chime and which plays the sustained hum are simple picks in the
+    Music Box - everything else about the sound stays the same either way. */
  var ctx=null,master=null,mus=null,running=false,muted=false,chordI=0;
  var revDelays=[],revFeedbacks=[],revFilter=null,revBus=null,schedTimerRef=null;
  var nextChordAt=0,nextChimeAt=0,nextDriftWall=0;
  var LOOKAHEAD=1.0,TICK=200,DRIFT_MS=25*60*1000;
  var mf=function(m){return 440*Math.pow(2,(m-69)/12)};
  var SCALE=[50,52,54,57,59,62,64,66,69,71,74,76,78,81];
- var GEN={warmth:0,pace:50,stars:50,space:50};
  var walk=breedWalk();
  var driftLog=[];
  var DRIFT_NAMES=["a slower tide","a little brighter","further out","closer in","paler","deeper","a quieter room","something nearer dawn"];
- function clamp01(x){return Math.max(0,Math.min(100,x))}
- /* All four curves below pivot exactly through the original fixed sound at the
-    slider's default (50 for pace/stars/space, 0 for warmth, since the original
-    had none at all) - but past this fix the two ends now actually sound like
-    two different places, not a faint shading of the same one. Each is a
-    two-segment line through (0, low), (default, original), (100, high) so nothing
-    jumps at the pivot. */
- function paceSeconds(){
-  return GEN.pace<=50?(18-(GEN.pace/50)*9):(9-((GEN.pace-50)/50)*5.5);
- }
- function chimeRange(){
-  var lo=GEN.stars<=50?(10000-120*GEN.stars):(4000-64*(GEN.stars-50));
-  var hi=GEN.stars<=50?(20000-180*GEN.stars):(11000-170*(GEN.stars-50));
-  return [Math.max(700,lo),Math.max(2200,hi)];
- }
- function spaceParams(){
-  var tapScale=GEN.space<=50?(0.3+0.014*GEN.space):(1.0+0.024*(GEN.space-50));
-  var feedback=GEN.space<=50?(0.08+0.0048*GEN.space):(0.32+0.0046*(GEN.space-50));
-  var lowpass=GEN.space<=50?(800+28*GEN.space):(2200+46*(GEN.space-50));
-  return {tapScale:tapScale,feedback:Math.max(0.05,Math.min(0.58,feedback)),lowpass:Math.max(600,Math.min(5000,lowpass))};
- }
+ /* Pace, chime scatter and reverb size used to be live sliders. They're fixed now,
+    at exactly the values the original sound always used - these numbers are just
+    that original sound, written down instead of computed from a slider position. */
+ function paceSeconds(){return 9}
+ function chimeRange(){return [4000,11000]}
+ function spaceParams(){return {tapScale:1.0,feedback:0.32,lowpass:2200}}
+ /* The two things that actually change the sound: which instrument plays the
+    scattered chime notes, and which instrument plays the sustained chord
+    underneath. Everything else - the chord walk, the timing, the room around
+    it - is the same regardless of which voice is chosen. "bell" and "strings"
+    are the original pair; picking another just swaps the oscillator/envelope
+    shape used for that role, nothing upstream of it changes. */
+ var CHIME_CHOICE="bell",PAD_CHOICE="strings";
+ var CHIME_VOICES={
+  bell:function(t,f,out){
+   var g=ctx.createGain();
+   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.045,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+4.5);
+   var o=ctx.createOscillator();o.type="sine";o.frequency.value=f;
+   o.connect(g);g.connect(out);o.start(t);o.stop(t+4.6);
+  },
+  musicbox:function(t,f,out){
+   var g=ctx.createGain();
+   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.05,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+2.3);
+   var o=ctx.createOscillator();o.type="triangle";o.frequency.value=f;o.detune.value=(Math.random()*6-3);
+   o.connect(g);g.connect(out);o.start(t);o.stop(t+2.4);
+   var g2=ctx.createGain();
+   g2.gain.setValueAtTime(0.0001,t);g2.gain.exponentialRampToValueAtTime(0.016,t+0.004);g2.gain.exponentialRampToValueAtTime(0.0001,t+0.8);
+   var o2=ctx.createOscillator();o2.type="sine";o2.frequency.value=f*3.0;
+   o2.connect(g2);g2.connect(out);o2.start(t);o2.stop(t+0.9);
+  },
+  glass:function(t,f,out){
+   var g=ctx.createGain();
+   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.035,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+6.2);
+   var o=ctx.createOscillator();o.type="sine";o.frequency.value=f;
+   o.connect(g);g.connect(out);o.start(t);o.stop(t+6.3);
+   var g2=ctx.createGain();
+   g2.gain.setValueAtTime(0.0001,t);g2.gain.exponentialRampToValueAtTime(0.016,t+0.03);g2.gain.exponentialRampToValueAtTime(0.0001,t+5.5);
+   var o2=ctx.createOscillator();o2.type="triangle";o2.frequency.value=f*2.01;
+   o2.connect(g2);g2.connect(out);o2.start(t);o2.stop(t+5.6);
+  },
+  flute:function(t,f,out){
+   var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2200;lp.connect(out);
+   var g=ctx.createGain();
+   g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.04,t+0.18);g.gain.exponentialRampToValueAtTime(0.0001,t+5.2);
+   var o=ctx.createOscillator();o.type="sine";o.frequency.value=f;
+   o.connect(g);g.connect(lp);o.start(t);o.stop(t+5.3);
+  },
+  kalimba:function(t,f,out){
+   var g=ctx.createGain();
+   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.05,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+1.6);
+   var o=ctx.createOscillator();o.type="triangle";o.frequency.value=f;
+   o.connect(g);g.connect(out);o.start(t);o.stop(t+1.7);
+   var g2=ctx.createGain();
+   g2.gain.setValueAtTime(0.0001,t);g2.gain.exponentialRampToValueAtTime(0.012,t+0.003);g2.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+   var o2=ctx.createOscillator();o2.type="triangle";o2.frequency.value=f*2.0;o2.detune.value=8;
+   o2.connect(g2);g2.connect(out);o2.start(t);o2.stop(t+0.35);
+  }
+ };
+ var PAD_VOICES={
+  strings:function(t,notes,dur,out){
+   notes.forEach(function(m){
+    var o=ctx.createOscillator();o.type="triangle";o.frequency.value=mf(m);o.detune.value=(Math.random()*8-4);
+    var og=ctx.createGain();og.gain.value=0.55;
+    o.connect(og);og.connect(out);o.start(t);o.stop(t+dur*1.42);
+   });
+  },
+  choir:function(t,notes,dur,out){
+   notes.forEach(function(m){
+    [-14,14].forEach(function(cents){
+     var o=ctx.createOscillator();o.type="sine";o.frequency.value=mf(m);o.detune.value=cents+(Math.random()*5-2.5);
+     var og=ctx.createGain();og.gain.value=0.46;
+     o.connect(og);og.connect(out);o.start(t);o.stop(t+dur*1.42);
+    });
+   });
+  },
+  drone:function(t,notes,dur,out){
+   var tone=ctx.createBiquadFilter();tone.type="lowpass";tone.frequency.value=420;tone.connect(out);
+   notes.forEach(function(m){
+    var o=ctx.createOscillator();o.type="sawtooth";o.frequency.value=mf(m);o.detune.value=(Math.random()*6-3);
+    var og=ctx.createGain();og.gain.value=0.68;
+    o.connect(og);og.connect(tone);o.start(t);o.stop(t+dur*1.42);
+   });
+  },
+  organ:function(t,notes,dur,out){
+   notes.forEach(function(m){
+    var f=mf(m);
+    [[1,"triangle",0.5],[2,"sine",0.3],[3,"sine",0.17]].forEach(function(h){
+     var o=ctx.createOscillator();o.type=h[1];o.frequency.value=f*h[0];
+     var og=ctx.createGain();og.gain.value=h[2];
+     o.connect(og);og.connect(out);o.start(t);o.stop(t+dur*1.42);
+    });
+   });
+  }
+ };
  function breedWalk(){
   var STEPS=[-5,-4,-3,-2,2,3,4,5,7,-7];
   var root=43+Math.floor(Math.random()*8),out=[];
@@ -16520,21 +16590,6 @@ var Ambient=(function(){
    out.push(root);
   }
   return out;
- }
- function applySpaceParams(immediate){
-  if(!ctx||!revFilter)return;
-  var sp=spaceParams(),now=ctx.currentTime,taps=[0.29,0.37,0.43];
-  for(var i=0;i<revDelays.length;i++){
-   var t=taps[i]*sp.tapScale;
-   if(immediate){revDelays[i].delayTime.setValueAtTime(t,now)}
-   else{revDelays[i].delayTime.setTargetAtTime(t,now,2.5)}
-  }
-  for(i=0;i<revFeedbacks.length;i++){
-   if(immediate){revFeedbacks[i].gain.setValueAtTime(sp.feedback,now)}
-   else{revFeedbacks[i].gain.setTargetAtTime(sp.feedback,now,2.5)}
-  }
-  if(immediate){revFilter.frequency.setValueAtTime(sp.lowpass,now)}
-  else{revFilter.frequency.setTargetAtTime(sp.lowpass,now,2.5)}
  }
  function makeReverb(){
   var rev=ctx.createGain();rev.gain.value=1;
@@ -16564,12 +16619,6 @@ var Ambient=(function(){
   }
   var root=walk[chordI++%walk.length];
   var notes=[root,root+7,root+12];
-  /* at 0 this never happens at all - at 100 nearly every chord gets a third, and
-     a loud one, so the top of the slider actually sounds like warm full chords
-     instead of the same bare fifths with an occasional faint extra note */
-  if(Math.random()<GEN.warmth*0.0088){
-   notes=notes.slice();notes.splice(1,0,root+(Math.random()<0.5?3:4));
-  }
   var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=780;
   var g=ctx.createGain();
   var dur=paceSeconds();
@@ -16577,23 +16626,16 @@ var Ambient=(function(){
   g.gain.setValueAtTime(0.05,t+dur*0.85);g.gain.exponentialRampToValueAtTime(0.0001,t+dur*1.4);
   lp.connect(g);g.connect(mus);
   var send=ctx.createGain();send.gain.value=0.5;g.connect(send);send.connect(revBus);
-  var thirdGain=0.2+0.35*(GEN.warmth/100);
-  notes.forEach(function(m,i){
-   var o=ctx.createOscillator();o.type="triangle";o.frequency.value=mf(m);o.detune.value=(Math.random()*8-4);
-   var og=ctx.createGain();og.gain.value=notes.length>3&&i===1?thirdGain:0.55;
-   o.connect(og);og.connect(lp);o.start(t);o.stop(t+dur*1.42);
-  });
+  (PAD_VOICES[PAD_CHOICE]||PAD_VOICES.strings)(t,notes,dur,lp);
  }
  function chimeAt(t){
   var f=mf(pick(SCALE.slice(5)));
-  var g=ctx.createGain();
-  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.045,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+4.5);
+  var out=ctx.createGain();out.gain.value=1;
   var p=panner(Math.random()*1.4-0.7);
   var send=ctx.createGain();send.gain.value=0.35;
-  if(p){g.connect(p);p.connect(mus);g.connect(send);send.connect(revBus)}
-  else{g.connect(mus);g.connect(send);send.connect(revBus)}
-  var o=ctx.createOscillator();o.type="sine";o.frequency.value=f;
-  o.connect(g);o.start(t);o.stop(t+4.6);
+  if(p){out.connect(p);p.connect(mus);out.connect(send);send.connect(revBus)}
+  else{out.connect(mus);out.connect(send);send.connect(revBus)}
+  (CHIME_VOICES[CHIME_CHOICE]||CHIME_VOICES.bell)(t,f,out);
  }
  function scheduler(){
   if(!running)return;
@@ -16661,9 +16703,8 @@ var Ambient=(function(){
   }
  }
  function configure(cfg){
-  GEN.warmth=clamp01(cfg.warmth);GEN.pace=clamp01(cfg.pace);
-  GEN.stars=clamp01(cfg.stars);GEN.space=clamp01(cfg.space);
-  applySpaceParams(false);
+  if(cfg&&CHIME_VOICES[cfg.chime])CHIME_CHOICE=cfg.chime;
+  if(cfg&&PAD_VOICES[cfg.pad])PAD_CHOICE=cfg.pad;
  }
  function getDrifts(){return driftLog}
  function cycleSeconds(){return walk.length*paceSeconds()}
@@ -16710,7 +16751,7 @@ var Ambient=(function(){
 })();
 
 /* ---------- state ---------- */
-var S={theme:"phosphor",soundOn:true,saved:{consolidate:[],incubate:[]},journal:[],musicbox:{warmth:0,pace:50,stars:50,space:50}};
+var S={theme:"phosphor",soundOn:true,saved:{consolidate:[],incubate:[]},journal:[],musicbox:{chime:"bell",pad:"strings"}};
 try{var r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&typeof r==="object"){
  S.theme=r.theme||"phosphor";
  S.soundOn=r.soundOn!==false;
@@ -16718,10 +16759,8 @@ try{var r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&typeof r==="object
  S.journal=Array.isArray(r.journal)?r.journal:[];
  var mb=r.musicbox||{};
  S.musicbox={
-  warmth:typeof mb.warmth==="number"?mb.warmth:0,
-  pace:typeof mb.pace==="number"?mb.pace:50,
-  stars:typeof mb.stars==="number"?mb.stars:50,
-  space:typeof mb.space==="number"?mb.space:50
+  chime:typeof mb.chime==="string"?mb.chime:"bell",
+  pad:typeof mb.pad==="string"?mb.pad:"strings"
  };
 }}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -16773,7 +16812,7 @@ function render(){
   }
   h+='</div>';
  } else if(view==="musicbox"){
-  h+='<div class="wrap"><h1>Music Box</h1><p class="dim small" style="margin:4px 0 14px">The music plays the whole time the app is open - it doesn\'t need winding. The key is just for watching them dance. The sliders are the only thing that shapes the sound itself, now and as the night drifts on its own.</p>';
+  h+='<div class="wrap"><h1>Music Box</h1><p class="dim small" style="margin:4px 0 14px">The music plays the whole time the app is open - it doesn\'t need winding. The key is just for watching them dance. The two choices below are what shape the sound itself.</p>';
   h+='<div class="card mbox-scenecard"><div class="row spread">';
   h+='<div><h3 style="margin:0 0 4px;font-size:13px;color:var(--accent)">The Scene</h3><p class="dim small" style="margin:0">This is what you press right before you close your eyes - the same two of them, reaching across the one line kept between them, meeting, and starting over. Full screen, on a loop, timed to the music\'s own breathing.</p></div>';
   h+='<button class="btn pri" id="sceneBtn" style="white-space:nowrap">Begin the scene</button>';
@@ -16788,12 +16827,10 @@ function render(){
   h+='</g></svg></div>';
   h+='<button class="mbox-key" id="mboxKey" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="5"/><path d="M13 12h9M18 12v4M21 12v3"/></svg><span class="lbl">wind the key</span></button>';
   h+='</div></div>';
-  h+='<div class="card"><h3 style="margin:0 0 10px;font-size:13px;color:var(--dim)">the generator</h3><div class="mbox-sliders">';
-  h+=mboxRow("Warmth","warmth",S.musicbox.warmth);
-  h+=mboxRow("Pace","pace",S.musicbox.pace);
-  h+=mboxRow("Stars","stars",S.musicbox.stars);
-  h+=mboxRow("Space","space",S.musicbox.space);
-  h+='</div><p class="mbox-note">Warmth lets a soft third slip into the open fifths now and then. Pace is how slowly it breathes. Stars is how often and how high the little chimes scatter. Space is how big the room around it feels.</p></div>';
+  h+='<div class="card"><h3 style="margin:0 0 10px;font-size:13px;color:var(--dim)">the instruments</h3><div class="mbox-sliders">';
+  h+=mboxSelectRow("Chime","chime",S.musicbox.chime,CHIME_LIST);
+  h+=mboxSelectRow("Pad / hum","pad",S.musicbox.pad,PAD_LIST);
+  h+='</div><p class="mbox-note">Chime is what plays the little scattered notes. Pad is what plays the sustained hum underneath. Everything else - the chords, the timing, the room around it - stays the same no matter which you pick.</p></div>';
   h+='<div class="card mbox-drifts"><h3 style="margin:0 0 8px;font-size:13px;color:var(--dim)">tonight\'s drifts</h3>';
   var drifts=Ambient.getDrifts();
   if(!drifts.length){h+='<div class="small dim">Nothing yet - a long night drifts into a few new variations on its own, roughly every half hour.</div>'}
@@ -16807,8 +16844,11 @@ function render(){
  wireEditor();
  wireMusicBox();
 }
-function mboxRow(label,key,val){
- return '<div class="mbox-row"><label>'+label+'</label><input type="range" min="0" max="100" value="'+val+'" data-g="'+key+'"><span class="val" data-gv="'+key+'">'+Math.round(val)+'</span></div>';
+var CHIME_LIST=[["bell","Bell (original)"],["musicbox","Music Box"],["glass","Glass"],["flute","Flute"],["kalimba","Kalimba"]];
+var PAD_LIST=[["strings","Strings (original)"],["choir","Choir"],["drone","Drone"],["organ","Organ"]];
+function mboxSelectRow(label,key,val,list){
+ var opts=list.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===val?' selected':'')+'>'+o[1]+'</option>'}).join('');
+ return '<div class="mbox-row"><label>'+label+'</label><select data-g="'+key+'">'+opts+'</select></div>';
 }
 var mboxWindTimer=null;
 function wireMusicBox(){
@@ -16825,11 +16865,10 @@ function wireMusicBox(){
    },14000);
   });
  }
- $$('.mbox-row input[type=range]').forEach(function(inp){
-  inp.addEventListener("input",function(){
-   var g=inp.dataset.g;
-   S.musicbox[g]=Number(inp.value);
-   var lbl=$('[data-gv="'+g+'"]');if(lbl)lbl.textContent=inp.value;
+ $$('.mbox-row select').forEach(function(sel){
+  sel.addEventListener("change",function(){
+   var g=sel.dataset.g;
+   S.musicbox[g]=sel.value;
    Ambient.configure(S.musicbox);
    save();
   });
