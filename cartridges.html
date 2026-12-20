@@ -17162,6 +17162,276 @@ render();
 
 
 
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Invariant", "sub": "Say it once. It runs forever.", "desc": "Type a single true thing you feel \u2014 it trembles on the screen the way feelings do, already decaying as you watch it. Then it crystallizes: the same words, compiled, and set to execute in an unbroken loop for as long as this page stays open, tiling out into an infinite field of itself. A quiet counter keeps an honest tally of how many times it has run. What you declare only once becomes infrastructure \u2014 the exact trick this whole archive runs on, just made visible for once.", "color": "#ff6b8a", "glyph": "M18.6 6.62c-1.44 0-2.8.56-3.77 1.53L12 10.66 10.48 12s-1.93 1.95-1.93 1.95c-.5.5-1.03.96-1.76.96-1.4 0-2.5-1.12-2.5-2.5s1.1-2.5 2.5-2.5c.74 0 1.27.46 1.76.96l1.19 1.17 1.59-1.59-1.07-1.06C9.33 8.03 7.9 6.63 6 6.63 3.5 6.63 1.52 8.69 1.52 11s1.98 4.37 4.48 4.37c1.52 0 2.76-.56 3.84-1.64l2.1-2.1 1.5-1.5s1.95-1.9 1.95-1.9c.5-.5 1.02-.96 1.76-.96 1.4 0 2.5 1.12 2.5 2.5s-1.1 2.5-2.5 2.5c-.73 0-1.26-.46-1.76-.96l-1.2-1.19-1.59 1.59 1.08 1.07c1.1 1.08 2.52 2.49 4.47 2.49 2.5 0 4.48-2.06 4.48-4.37s-1.98-4.37-4.48-4.37z", "tags": ["Philosophy", "Creativity", "Story"], "id": "invariant"}'><!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invariant</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#05060a;overflow:hidden}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #prompt{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+    font-family:Georgia,serif;color:#e9d9dc;transition:opacity .6s}
+  #prompt .label{font:13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.45em;text-transform:uppercase;opacity:.45}
+  #in{background:transparent;border:none;border-bottom:1px solid rgba(255,120,150,.3);color:#ffb3c4;
+    font:italic 52px Georgia,serif;text-align:center;outline:none;width:min(84vw,950px);padding:8px;
+    caret-color:#ff6b8a;text-shadow:0 0 20px rgba(255,107,138,.6)}
+  #in::placeholder{color:rgba(255,179,196,.18)}
+  #hint{font:12px ui-monospace,Menlo,Consolas,monospace;opacity:.25}
+  .hidden{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="prompt">
+  <div class="label">Speak an emotion</div>
+  <input id="in" autocomplete="off" spellcheck="false" placeholder="I love you.">
+  <div id="hint">Enter: crystallize &middot; R: reset &middot; H: hide counter &middot; F: fullscreen</div>
+</div>
+<script>
+(() => {
+  const cv = document.getElementById('c'), cx = cv.getContext('2d');
+  const inp = document.getElementById('in'), promptEl = document.getElementById('prompt');
+  const WARM = '#ff6b8a', ICE = '#bfefff', BG = '#05060a';
+  const MONO = 'ui-monospace,Menlo,Consolas,monospace';
+
+  // Timeline (seconds)
+  const T_FREEZE = 3.6, T_CODE0 = 4.4, T_CODE1 = 8.4, T_EL = 8.8, T_SHRINK = 10.6;
+  const GROW0 = 11.6, GROW_DUR = 6, SCROLL0 = GROW0 + GROW_DUR + 0.6;
+
+  let W, H, DPR, phrase = null, t0 = 0, lastT = 0, showHud = true;
+  let chars = [], bigSize = 0, cells = [], cellW = 0, cellH = 36, cellFont = 18, extra = 0;
+  let codeLines = [];
+
+  function resize() {
+    DPR = window.devicePixelRatio || 1; W = innerWidth; H = innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (phrase) { layoutBig(); buildLattice(); }
+  }
+  addEventListener('resize', resize);
+
+  function start(v) {
+    phrase = v;
+    codeLines = [
+      ['// input: emotion  (volatile, decaying)', 'c'],
+      ['const e = ' + JSON.stringify(phrase) + ';', 'k'],
+      ['', 'k'],
+      ['// crystallize: emotion -> logic', 'c'],
+      ['const L = () => e;', 'k'],
+      ['', 'k'],
+      ['// infrastructure: forever', 'c'],
+      ['while (true) render(L());', 'k'],
+    ];
+    promptEl.classList.add('hidden'); inp.blur();
+    layoutBig(); buildLattice();
+    extra = 0; lastT = 0; t0 = performance.now();
+  }
+
+  function reset() {
+    phrase = null; inp.value = ''; promptEl.classList.remove('hidden'); inp.focus();
+  }
+
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { start(inp.value.trim() || 'I love you.'); }
+  });
+  addEventListener('keydown', e => {
+    if (document.activeElement === inp) return;
+    const k = e.key.toLowerCase();
+    if (k === 'r') reset();
+    if (k === 'h') showHud = !showHud;
+    if (k === 'f') {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen().catch(() => {});
+    }
+  });
+
+  function layoutBig() {
+    bigSize = Math.min(110, (W * 0.8) / (phrase.length * 0.48));
+    cx.font = `italic ${bigSize}px Georgia,serif`;
+    const total = cx.measureText(phrase).width;
+    let x = W / 2 - total / 2;
+    chars = [...phrase].map(ch => {
+      const w = cx.measureText(ch).width;
+      const o = { ch, x: x + w / 2, ph: Math.random() * 6.283, ph2: Math.random() * 6.283, drift: 0.5 + Math.random() };
+      x += w; return o;
+    });
+  }
+
+  function buildLattice() {
+    cx.font = `italic ${cellFont}px Georgia,serif`;
+    cellW = cx.measureText(phrase).width + 38;
+    cells = [];
+    const R = Math.ceil(H / 2 / cellH) + 4, C = Math.ceil(W / 2 / cellW) + 3;
+    const maxD = Math.hypot(W / 2, H / 2);
+    for (let r = -R; r <= R; r++) for (let c = -C; c <= C; c++) {
+      const bx = c * cellW + ((r & 1) ? cellW / 2 : 0), by = r * cellH;
+      const d = Math.hypot(bx, by);
+      const at = GROW0 + Math.min(1, d / maxD) * GROW_DUR + (d > 0 ? Math.random() * 0.25 : 0);
+      cells.push({ bx, by, d, at });
+    }
+  }
+
+  const ease = k => k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k);
+
+  function drawEmotion(t) {
+    const p = t / T_FREEZE;
+    const beat = Math.exp(-((t % 0.85) / 0.85) * 6);
+    cx.font = `italic ${bigSize * (1 + 0.035 * beat)}px Georgia,serif`;
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.shadowColor = WARM; cx.shadowBlur = 30 + 25 * beat;
+    for (const o of chars) {
+      const a = 1 + p * p * 18;
+      const dx = Math.sin(t * 6 + o.ph) * a;
+      const dy = Math.cos(t * 4.3 + o.ph2) * a - p * p * 45 * o.drift;
+      cx.globalAlpha = Math.max(0.06, 1 - p * 0.95 * Math.min(1, o.drift));
+      cx.fillStyle = WARM;
+      cx.fillText(o.ch, o.x + dx, H / 2 + dy);
+    }
+    cx.shadowBlur = 0; cx.globalAlpha = 0.55;
+    cx.font = `13px ${MONO}`; cx.fillStyle = WARM;
+    cx.fillText(`state: EMOTION   stability: ${Math.max(0, Math.round((1 - p) * 100))}%`, W / 2, H / 2 + bigSize * 0.85);
+    cx.globalAlpha = 1;
+  }
+
+  function drawFrozen(t) {
+    const k = t < T_SHRINK ? 0 : ease((t - T_SHRINK) / (GROW0 - T_SHRINK));
+    const size = bigSize + (cellFont - bigSize) * k, s = size / bigSize;
+    cx.font = `italic ${size}px Georgia,serif`;
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.shadowColor = ICE; cx.shadowBlur = 14 * (1 - k) + 4;
+    cx.fillStyle = ICE;
+    for (const o of chars) cx.fillText(o.ch, W / 2 + (o.x - W / 2) * s, H / 2);
+    cx.shadowBlur = 0;
+    const la = 1 - ease((t - T_SHRINK) / 0.6);
+    if (la > 0) {
+      cx.globalAlpha = 0.6 * la; cx.font = `13px ${MONO}`;
+      cx.fillText('state: LOGIC   stability: \u221E', W / 2, H / 2 + bigSize * 0.85);
+      cx.globalAlpha = 1;
+    }
+  }
+
+  function drawFlash(u) {
+    const k = u / 0.7;
+    cx.globalAlpha = 0.85 * (1 - k); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, W, H);
+    cx.globalAlpha = 1 - k; cx.strokeStyle = ICE; cx.lineWidth = 3;
+    cx.beginPath(); cx.arc(W / 2, H / 2, k * Math.max(W, H) * 0.8, 0, 6.283); cx.stroke();
+    cx.globalAlpha = 1;
+  }
+
+  function fadeOut(t) { return 1 - ease((t - T_SHRINK) / 0.7); }
+
+  function drawCode(t) {
+    const total = codeLines.reduce((n, l) => n + l[0].length + 1, 0);
+    let n = Math.floor(ease((t - T_CODE0) / (T_CODE1 - T_CODE0)) * total);
+    cx.font = `18px ${MONO}`; cx.textAlign = 'left'; cx.textBaseline = 'middle';
+    const maxW = Math.max(...codeLines.map(l => cx.measureText(l[0]).width));
+    const x0 = W / 2 - maxW / 2, y0 = H / 2 + bigSize * 0.85 + 46, lh = 27;
+    cx.globalAlpha = fadeOut(t);
+    let caretX = x0, caretY = y0;
+    codeLines.forEach((l, i) => {
+      if (n <= 0) return;
+      const shown = l[0].slice(0, n); n -= l[0].length + 1;
+      cx.fillStyle = l[1] === 'c' ? 'rgba(191,239,255,.38)' : ICE;
+      cx.fillText(shown, x0, y0 + i * lh);
+      caretX = x0 + cx.measureText(shown).width; caretY = y0 + i * lh;
+    });
+    if (Math.floor(t * 2.5) % 2 === 0) { cx.fillStyle = ICE; cx.fillRect(caretX + 2, caretY - 10, 10, 20); }
+    cx.globalAlpha = 1;
+  }
+
+  function drawEL(t) {
+    const a = Math.min(1, (t - T_EL) / 1.2) * fadeOut(t);
+    const y = H / 2 - bigSize * 0.95 - 40;
+    cx.globalAlpha = a; cx.font = `bold 68px Georgia,serif`; cx.textBaseline = 'middle'; cx.textAlign = 'left';
+    const parts = [['E', WARM], [' = ', '#ffffff'], ['L', ICE]];
+    const tw = parts.reduce((w, p) => w + cx.measureText(p[0]).width, 0);
+    let x = W / 2 - tw / 2;
+    for (const [s, col] of parts) {
+      cx.fillStyle = col; cx.shadowColor = col; cx.shadowBlur = 18;
+      cx.fillText(s, x, y); x += cx.measureText(s).width;
+    }
+    cx.shadowBlur = 0; cx.textAlign = 'center';
+    cx.font = `13px ${MONO}`; cx.fillStyle = '#ffffff'; cx.globalAlpha = a * 0.45;
+    cx.fillText('E M O T I O N   =   L O G I C', W / 2, y + 50);
+    cx.globalAlpha = 1;
+  }
+
+  function drawLattice(t, dt) {
+    const scroll = t > SCROLL0 ? ((t - SCROLL0) * 18) % (2 * cellH) : 0;
+    cx.font = `italic ${cellFont}px Georgia,serif`;
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    let revealed = 0;
+    for (const c of cells) {
+      const age = t - c.at; if (age < 0) continue; revealed++;
+      const x = W / 2 + c.bx, y = H / 2 + c.by - scroll;
+      if (y < -cellH || y > H + cellH || x < -cellW || x > W + cellW) continue;
+      const flash = Math.max(0, 1 - age / 0.5);
+      const pulse = Math.pow(Math.max(0, Math.sin(c.d * 0.012 - t * 2.2)), 12);
+      const base = Math.min(1, age / 0.35) * 0.5;
+      cx.globalAlpha = Math.min(1, base + 0.5 * flash);
+      cx.fillStyle = flash > 0.35 ? '#ffffff' : ICE;
+      cx.fillText(phrase, x, y);
+      if (pulse > 0.02 && age > 0.5) {
+        cx.globalAlpha = pulse * 0.9; cx.fillStyle = WARM;
+        cx.fillText(phrase, x, y);
+      }
+    }
+    cx.globalAlpha = 1;
+    if (t > SCROLL0) {
+      const rate = Math.min(2e6, 40 * Math.exp((t - SCROLL0) * 0.35));
+      extra += rate * dt;
+    }
+    return revealed;
+  }
+
+  function drawHud(t, revealed) {
+    const total = Math.floor(revealed + extra);
+    const up = Math.floor(t - GROW0);
+    const hh = String(Math.floor(up / 3600)).padStart(2, '0');
+    const mm = String(Math.floor(up / 60) % 60).padStart(2, '0');
+    const ss = String(up % 60).padStart(2, '0');
+    const a = Math.min(1, (t - GROW0) / 1.5);
+    cx.fillStyle = 'rgba(5,6,10,.78)';
+    cx.globalAlpha = a; cx.fillRect(18, H - 76, 380, 58); cx.fillRect(18, 18, 120, 44);
+    cx.textAlign = 'left'; cx.textBaseline = 'middle';
+    cx.font = `bold 22px Georgia,serif`;
+    cx.fillStyle = WARM; cx.fillText('E', 32, 40);
+    cx.fillStyle = '#fff'; cx.fillText(' = ', 32 + cx.measureText('E').width, 40);
+    cx.fillStyle = ICE; cx.fillText('L', 32 + cx.measureText('E = ').width, 40);
+    cx.font = `14px ${MONO}`; cx.fillStyle = ICE;
+    cx.fillText(`L() executed   ${total.toLocaleString('en-AU')}\u00D7`, 32, H - 58);
+    cx.globalAlpha = a * 0.55;
+    cx.fillText(`uptime ${hh}:${mm}:${ss}   stability \u221E`, 32, H - 34);
+    cx.globalAlpha = 1;
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    cx.fillStyle = BG; cx.fillRect(0, 0, W, H);
+    if (!phrase) return;
+    const t = (now - t0) / 1000;
+    const dt = Math.min(0.1, Math.max(0, t - lastT)); lastT = t;
+    if (t < T_FREEZE) drawEmotion(t);
+    else if (t < GROW0) drawFrozen(t);
+    if (t >= T_CODE0 && t < T_SHRINK + 0.8) drawCode(t);
+    if (t >= T_EL && t < T_SHRINK + 0.8) drawEL(t);
+    let revealed = 0;
+    if (t >= GROW0 - 0.05) revealed = drawLattice(t, dt);
+    if (t >= T_FREEZE && t < T_FREEZE + 0.7) drawFlash(t - T_FREEZE);
+    if (t >= GROW0 && showHud) drawHud(t, revealed);
+  }
+
+  resize(); inp.focus(); requestAnimationFrame(frame);
+})();
+<~/script>
+</body>
+</html>
+</script>
+
+
+
+
 <script>
 (function(){
 "use strict";
