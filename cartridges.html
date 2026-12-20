@@ -17180,10 +17180,16 @@ render();
   #in::placeholder{color:rgba(255,179,196,.18)}
   #hint{font:12px ui-monospace,Menlo,Consolas,monospace;opacity:.25}
   .hidden{opacity:0;pointer-events:none}
+  #back{position:fixed;top:18px;right:20px;font:12px ui-monospace,Menlo,Consolas,monospace;
+    color:#bfefff;opacity:0;pointer-events:none;background:transparent;border:1px solid rgba(191,239,255,.3);
+    border-radius:5px;padding:6px 12px;cursor:pointer;transition:opacity .6s,background .2s}
+  #back.show{opacity:.5;pointer-events:auto}
+  #back.show:hover{opacity:1;background:rgba(191,239,255,.08)}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<button id="back" type="button">&larr; speak another</button>
 <div id="prompt">
   <div class="label">Speak an emotion</div>
   <input id="in" autocomplete="off" spellcheck="false" placeholder="I love you.">
@@ -17193,6 +17199,8 @@ render();
 (() => {
   const cv = document.getElementById('c'), cx = cv.getContext('2d');
   const inp = document.getElementById('in'), promptEl = document.getElementById('prompt');
+  const backBtn = document.getElementById('back');
+  backBtn.addEventListener('click', reset);
   const WARM = '#ff6b8a', ICE = '#bfefff', BG = '#05060a';
   const MONO = 'ui-monospace,Menlo,Consolas,monospace';
 
@@ -17224,12 +17232,14 @@ render();
       ['while (true) render(L());', 'k'],
     ];
     promptEl.classList.add('hidden'); inp.blur();
+    backBtn.classList.add('show');
     layoutBig(); buildLattice();
     extra = 0; lastT = 0; t0 = performance.now();
   }
 
   function reset() {
     phrase = null; inp.value = ''; promptEl.classList.remove('hidden'); inp.focus();
+    backBtn.classList.remove('show');
   }
 
   inp.addEventListener('keydown', e => {
