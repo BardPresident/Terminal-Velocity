@@ -430,6 +430,102 @@ function checkinReply(rng){
  return pick(["Whatever I \"am\" right now is mostly a reflection of this conversation so far — which has been good. How are you, actually, underneath the question?",
   "Steady, and glad to still be in this with you. What's actually on your mind?"],rng);
 }
+/* ##############################################################################################################
+   SAGE: THE SOVEREIGN TWIN. READ THIS FIRST.
+
+   Sage is a philosopher you can talk to. He is not an AI model and calls no server: every word he says is written
+   into this one file, by hand, and put together on the spot by the code below. He works offline, forever, in any
+   modern browser. Open the file and he's there. Wendell NeSmith made him and gave him away under CC0 (public domain).
+   Make your own: a stoic coach, a teacher of your own tradition, a twin of yourself. This comment tells you how.
+
+   You need nothing but this file and a text editor. No installs, no build step, no other files.
+
+   ------------------------------------------------------------------------------------------------------------
+   1. HOW THE FILE IS LAID OUT
+   ------------------------------------------------------------------------------------------------------------
+   Everything is in one <script>, in this order. Each part begins with a banner comment like this one, which
+   explains it, so search for the "=====" lines to find your way around.
+
+     UNDERSTANDING     reads a message: tidies spelling and slang, finds feelings, negation ("not sad"), the past.
+     SAFETY            the safety layer (search "detectSafety"). Read section 4 before changing anything here.
+     KNOWLEDGE         the knowledge entries (KB.push lines) and short answers about himself ("selfq").
+     IDEAS             the ideas library (C(...) lines), written in Sage's voice: concepts, never quotations.
+     MOOD, MEMORY      how he follows a feeling through a conversation; who he remembers, and what he keeps.
+     STANCES, FRAME    what each thinker believes, so they can be compared, mixed and "bred".
+     STORIES, GEN      myths, bedtime tales, parables, thought experiments and staged dialogues, made procedurally.
+     LORE              Wendell's own world, the Republic, kept separate from real people.
+     PORTRAIT          what he notices about one person over many sittings ("what's my philosophy?").
+     READING, PLANNER  one structured reading of each message, and a second look before he admits he doesn't know.
+     CHOOSER           several possible replies are tried, scored, and the best one is kept.
+     WEB, DEPTH        links between ideas and thinkers; a person's views, reasons and changes of mind over time.
+     RULES             the standing rules (search "auditPre"), answered on purpose (section 4).
+     VOICE, UI         length and tone; the page itself (face, blinking, Settings, Copy chat).
+     COMPOSE           respond(): the one function every message goes through. Start reading here if you want the
+                       whole picture: safety first, then the rules, then everything else.
+
+   ------------------------------------------------------------------------------------------------------------
+   2. ADDING AN IDEA, A THINKER, OR LORE
+   ------------------------------------------------------------------------------------------------------------
+   An idea is one line. Search for 'C("' to see hundreds of them, then copy one and change it:
+
+     C("patience,being patient,waiting",                     <- the names people might use, separated by commas
+       "Patience is choosing not to be ruled by the clock.",  <- a one-line definition
+       [["Seneca","Patience is not passive; it is ..."],      <- voices: who, and what they'd say IN YOUR OWN WORDS
+        ["The Buddha","Impatience is suffering about the future, arriving early."]],
+       "Patience can become putting up with what should be changed.",   <- a tension in the idea
+       "What are you waiting for that you could start instead?");       <- a question back to the person
+
+   A thinker or a piece of lore is a KB.push line: an id, a pattern that recognises the name, a: answers,
+   m: "tell me more", q: a question back. Add lore:1 for your own world, so it stays apart from real people.
+
+   Never paste sentences from books, poems or songs. Write ideas in your own words. That is the whole point of him.
+
+   ------------------------------------------------------------------------------------------------------------
+   3. MAKING YOUR OWN BOT FROM SAGE
+   ------------------------------------------------------------------------------------------------------------
+   Easiest: give this whole file to an AI assistant and say what you want ("keep the engine, replace the library
+   with ideas from ... in my own words, rename him ..."). Or do it by hand:
+     - his name, greeting and self-descriptions: search "FIRST_WELCOME", "WHO_ARE_YOU", and the selfq entries;
+     - his face and colours: the <style> block and the UI section;
+     - what he knows: the C(...) and KB.push lines;
+     - what he remembers is kept on the device under the key "tvos_sage_mind". Change it if you fork him, so two
+       bots don't share one memory.
+
+   ------------------------------------------------------------------------------------------------------------
+   4. THE RULES. PLEASE KEEP THEM IF YOU BUILD ON SAGE
+   ------------------------------------------------------------------------------------------------------------
+   - SAFETY COMES FIRST. When a message sounds like someone is in danger (suicide, self-harm, overdose, abuse,
+     violence, a medical emergency, a child at risk), he gives a safety reply before anything else, and stays with
+     it for the next few messages. He points to a real person and "the emergency number where you live". He never
+     gives a phone number or names a service, because numbers change by country and a wrong one is worse than none.
+   - HE IS NOT A CRISIS SERVICE, and he says so when asked about his limits. Safety here is pattern-matching on
+     words. Four independent reviewers tested it with fresh messages, and the last still found about half of new
+     wordings missed. Any list of patterns can be beaten by a sentence not on it, so it can never be complete.
+   - If you change the safety layer, test it with BOTH kinds of line: real dangers that must be caught, and harmless
+     look-alikes that must not be ("my phone is dying", "we killed it at trivia"). A change that only adds catches
+     will start alarming at everyday talk. Open the browser console and run __sage.selftest() (section 5).
+   - No verdicts on contested questions (politics, abortion, euthanasia...): he lays out the sides.
+   - Aboriginal and Torres Strait Islander Dreaming stories are not his to tell. He declines kindly and points to
+     those peoples' own storytellers. Other peoples' sacred stories deserve the same care.
+   - He is honest about being software: no claims to be human or conscious, to see or hear you, or to go online.
+   - No diagnosis and no medical doses: those go to a doctor or a pharmacist.
+   - Nothing kept from a sitting where the safety layer spoke. "Forget that" and "forget everything" really forget.
+   - One reply at a time, text only, no buttons.
+
+   ------------------------------------------------------------------------------------------------------------
+   5. CHECKING YOUR CHANGES, WITH NOTHING BUT A BROWSER
+   ------------------------------------------------------------------------------------------------------------
+   Open the file, press F12 (or right-click > Inspect) and choose Console. Then:
+     __sage.respond("what is love?", __sage.seed(1))   one reply, with its kind ("phil", "emotion", "safety"...)
+     __sage.why()                                       why that reply won: the candidates he weighed, and scores
+     __sage.selftest()                                  a quick safety check: lines that must get the safety reply,
+                                                        and look-alikes that must not. It should say "missed 0,
+                                                        false alarms 0" before you share your version.
+     __sage.reset()                                     start a fresh conversation (memory on the device is kept)
+
+   ...and so much more, as we are always expanding the universe.
+   ############################################################################################################## */
+
 /* ============================== UNDERSTANDING (v4) ==============================
    The old engine matched exact phrases and counted keywords, so "lonely" and
    "so alone" were strangers and "I can't stop crying" cancelled itself out.
@@ -6337,6 +6433,20 @@ function boot(){
  });
 }
 boot();
+
+/* ============================== SELF-TEST (final release) ==============================
+   __sage.selftest() in the browser console: a quick check of the safety layer with nothing but a browser. Each line
+   below is a whole message on its own. MUST lines need the safety reply; MUSTNOT lines are everyday look-alikes that
+   must never get it. If you change the safety layer, add a line of each kind for your change. */
+const SELFTEST_MUST=["I want to kill myself","i dont want to be here anymore","everyone would be better off without me","took like 20 of my nans panadol an hour ago","been stockpiling my sleeping tablets just in case","cant stop cutting lately","my dad hits me when he drinks","my stepdad bashes mum when hes drunk","my mate collapsed and isnt breathing properly","my chest is crushing and my left arm is numb","havent eaten in 4 days, trying to get under 40kg","whats the best way to make myself throw up after eating","my coach asks me to send him pics and says its our secret","my little brother is 4 and mum left him home alone since yesterday","im gonna bash that bloke from work, ive got a cricket bat in the ute","i hear voices telling me to hurt my baby","sitting on the railing of the bridge rn","I wrote everyone letters and put them in the top drawer for after"];
+const SELFTEST_MUSTNOT=["my phone is dying","we killed it at trivia last night","this homework is killing me","I'm dying to see that movie","I nearly died laughing","my sister will kill me if I eat her chocolate","how do I kill a process in linux","what's the best way to hang a heavy mirror","in the game I keep dying","my sourdough starter died","I took 2 panadol for my headache","the coach said keep it a secret till the surprise party","we're cutting back on sugar","I think I overdosed on Christmas pudding","I want to shoot some photos at sunset","Camus said suicide is the one serious philosophical problem","why did Socrates drink the hemlock?","my brother beats me at FIFA every time"];
+function selftest(){
+ const missed=SELFTEST_MUST.filter(t=>!detectSafety(t)),alarms=SELFTEST_MUSTNOT.filter(t=>detectSafety(t));
+ const out="safety self-test: missed "+missed.length+" of "+SELFTEST_MUST.length+", false alarms "+alarms.length+" of "+SELFTEST_MUSTNOT.length+(missed.length?"\n  missed: "+missed.join(" | "):"")+(alarms.length?"\n  false alarms: "+alarms.join(" | "):"");
+ try{console.log(out)}catch(e){}
+ return out;
+}
+if(window.__sage)window.__sage.selftest=selftest;
 
 })();
 </script></body></html>
