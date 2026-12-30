@@ -6,7 +6,11 @@
  This comment is the only place these instructions live. Nothing outside this
  file (no script, no /tmp scratch work from a past session) is needed to edit
  this pack by hand. A past session's own build tooling does not survive between
- sessions — this comment does, because it travels with the file.
+ sessions — this comment does, because it travels with the file. If you are an
+ AI being handed this file cold, with no other context: everything you need to
+ understand the format, extend this pack, or build a new one is below. You do
+ not need to reverse-engineer the minified JS further down the file to do any
+ of that — the next section explains what it does.
 
  WHAT THIS FILE IS
  One HTML file is one "pack" (a store of games) for Terminal Velocity's
@@ -24,6 +28,136 @@
  adding or editing a game by hand, do that escaping yourself; when a build
  script does it, it must do exactly that and nothing more.
 
+ THE ENGINE IN BRIEF (what the code below this comment actually does)
+ You don't have to read the minified app below to work on this pack, but a
+ short map of it saves you from guessing:
+ - On load, it finds every <script class="cartsrc"> in the page, JSON-parses
+   each one's data-meta attribute, and builds an array called CATALOG from
+   them — one object per game, with that game's own <script> element kept on
+   it so its source can be read back out later. CATALOG is then sorted
+   alphabetically by name once, right there (CATALOG.sort(...)) — that one
+   call is the entire ordering mechanism. File order inside this document is
+   never shown to a player and doesn't need to be kept tidy or alphabetical;
+   don't hand-sort the blocks, the code already does it.
+ - Three screens: "My cartridges" (installed games only), "Store" (every
+   game in CATALOG, install/uninstall), "Add by link" (lets a player attach
+   someone else's game by URL — a different, parallel kind of entry, not
+   something you create by editing this file).
+ - Installing a game just adds its id to a list in localStorage; nothing is
+   downloaded separately, since the whole game already shipped inside this
+   file's data-meta block.
+ - Playing a game pulls that <script> element's own text back out (reversing
+   the </script> and <!-- escaping), wraps it with a small injected shim, and
+   loads the result into a sandboxed <iframe> via srcdoc. The sandbox allows
+   scripts, forms, modals, popups, downloads, pointer lock and fullscreen —
+   but NOT allow-same-origin, so a game run this way has no real cookies, no
+   real cross-origin storage, no way to read anything outside itself. It is
+   exactly as isolated as a game downloaded from a stranger should be.
+ - Saves: the injected shim transparently REPLACES window.localStorage (and
+   window.sessionStorage) inside the sandboxed game with an in-memory proxy
+   that looks and behaves exactly like real Storage. A game author writes
+   completely ordinary localStorage.getItem/setItem/removeItem calls, same
+   as any normal webpage — there is no special save API to learn and no
+   postMessage code to write by hand. localStorage in the shim IS persisted:
+   roughly 300ms after a write, the shim posts the whole in-memory object
+   back to this pack's own page, which stores it under the game's id in one
+   shared object (S.saves), itself kept under one localStorage key alongside
+   the list of installed game ids — which is also exactly why Backup (an
+   OS-level feature, not decided in this file) can pick up every game's
+   progress just by backing up that one key. sessionStorage in the shim is
+   NOT persisted — it behaves like real sessionStorage in that it survives
+   within one play session but is gone the moment the game is closed; use it
+   only for things that genuinely shouldn't outlive the current sitting.
+   Total saved JSON per game is capped at ~600KB (enforced on the receiving
+   end); anything larger is rejected with a toast, not silently truncated.
+ - A game gets no network identity of its own (no allow-same-origin), so
+   don't rely on fetch() to your own origin, real cookies, IndexedDB, or
+   anything that assumes the page has a real URL. A game CAN still fetch()
+   or load assets from elsewhere on the open internet (CORS permitting) if
+   it genuinely needs to, same as any sandboxed iframe without
+   allow-same-origin can — but everything shipped in this pack so far is a
+   single self-contained file with no external dependencies, and that's the
+   easiest way to guarantee a game still works offline and forever, which
+   matters a great deal for a CC0 archive meant to outlast any one server.
+
+ THE data-meta SCHEMA — every field, and the rules that actually matter
+ data-meta is one JSON object, written as the value of an HTML attribute
+ that is itself delimited with single quotes (data-meta=X{...}X, X again
+ standing in for that single-quote delimiter), which is why the JSON inside
+ it can never contain a literal unescaped single quote.
+ Required fields, with their exact rules:
+ - "id": a short lowercase slug, unique across this entire file (and, if you
+   are building a second pack, unique across every pack that will ever
+   coexist with this one — see MAKING A NEW SEPARATE PACK below). A player's
+   save is keyed to this string. NEVER rename or reuse an id once a game
+   carrying it has shipped — doing so silently orphans or collides with real
+   players' saved progress. Pick it once, carefully, and leave it alone.
+ - "name": the game's display title, shown in the Store and on the shelf.
+   Plain text — it goes through an HTML-escaping function before being
+   rendered, so ordinary characters are safe here.
+ - "sub": a short one-line tagline under the name (a handful of words).
+ - "desc": the longer blurb shown on the card. House convention, matched
+   across every game in this pack and worth keeping consistent for any new
+   one: roughly 50 words; never uses the word "game" (describe what the
+   player actually does — "a desk for...", "a workshop for...", "walk the
+   pasture and..." — instead of naming the format); a literary, present-
+   tense, slightly wry voice, not an instruction manual; if the game carries
+   an esoteric or philosophical idea the player may not already have
+   context for (alchemy, a myth, a thought experiment), the desc explains
+   the idea itself in plain language rather than assuming it or naming it
+   and moving on — Wendell wants a stranger with zero background to still
+   understand what they're about to do.
+ - "color": a hex color (e.g. "#ff6b8a") used as the card's accent and the
+   glyph's tint. Pick something that doesn't visually collide with most of
+   the other cards already in the pack.
+ - "glyph": SVG path data (just the `d` attribute's contents) for a single
+   <path>, drawn in a 24x24 viewBox. Keep it simple enough to read at the
+   small size it's actually shown at — a single, iconic silhouette, not a
+   detailed illustration.
+ - "tags": an array of strings drawn from the shared vocabulary already in
+   use across this pack (reuse these rather than inventing near-duplicates,
+   so the Store's sense of categories stays coherent as it grows):
+   3D, Comedy, Comfort, Cozy, Craft, Creativity, Design, Electronics,
+   Engines, Exploration, Explore, Farming, Fun, Genetics, Hardware, Idle,
+   Kids, Learn, Music, Philosophy, Procedural, Puzzle, Repair, Story.
+   A genuinely new concept a game actually needs can still earn a new tag —
+   this list is a strong default, not a hard ceiling — but check it isn't
+   already covered by an existing word first (e.g. don't add "Cute" next to
+   "Cozy").
+ Optional field actually in use:
+ - "status": a short badge string (e.g. "Early version"). Wendell's own
+   standing rule: he only ships a game after testing it for a while, so
+   nothing of his should normally carry one of these — don't add one on his
+   games without him asking for it.
+ Whole-attribute formatting rule, because the data-meta string has to
+ survive being both JSON and an HTML attribute at once: every literal
+ apostrophe in any field must be written as the HTML entity &#39; (never a
+ raw ' character), and this pack is kept pure-ASCII throughout that
+ attribute — any character outside plain ASCII (an em dash, a curly quote,
+ anything non-Latin) is written as its JSON \uXXXX escape (e.g. an em dash
+ is the six characters \u2014, not a literal — character) rather than typed
+ literally. json.dumps(...).replace("'", "\\u0027") style handling, or the
+ equivalent by hand, gets this right; just typing the text normally and
+ saving will not.
+
+ A WORKED EXAMPLE — the smallest valid block, shape-complete
+ (X stands for a single quote again here, same reason as at the top of this
+ comment — so this example itself can't be mistaken for a real game block
+ by a script, or a person's find-in-file, scanning for that exact pattern)
+   <script type="text/plain" class="cartsrc" data-meta=X{"id":"example",
+   "name":"Example","sub":"A one-line tagline","desc":"Roughly fifty words,
+   present tense, never says the word game, apostrophes written as &#39;,
+   any non-ASCII character written as its own \u00e9-style escape instead
+   of typed literally, explaining in plain language whatever the player
+   actually does here.","color":"#7fd6c2","glyph":"M12 2L2 12l10 10 10-10z",
+   "tags":["Puzzle","Cozy"]}X>
+   <!doctype html><html><head><meta charset="utf-8"></head><body>
+   ...the game's complete, self-contained HTML, CSS and JS, verbatim,
+   with every literal </script written <~/script and every literal <!--
+   written <~!--...
+   </body></html>
+   </script>
+
  THIS FILE'S OWN HEAD METAS (keep these as they are)
    <meta name="cartridges-pack" content="core">
    <meta name="cartridges-pack-name" content="Core cartridges">
@@ -31,11 +165,79 @@
  switched off, and its id never changes.
 
  ADDING A GAME TO *THIS* PACK
- Paste in a new <script type="text/plain" class="cartsrc" data-meta=X...X>
- block (X = single quote, same shape as the ones already here), escaped as above. Give it an id
- that doesn't collide with any id already in this file, or in any other pack
- this file lists below. An id, once shipped, is never renamed or reused — a
- player's save is keyed to it.
+ Build and test the game as its own ordinary, standalone <!doctype html>
+ file first (open it directly in a browser, or serve it over plain HTTP —
+ see point 7 under MAKING A NEW SEPARATE PACK below for why bare file://
+ isn't a safe final check) — it should work on its own, with no knowledge
+ that Cartridges exists, using plain localStorage for anything it wants to
+ remember. Once it works standalone, paste it in as a new
+ <script type="text/plain" class="cartsrc" data-meta=X...X> block (X =
+ single quote, same shape as the ones already here), escaped as above, with
+ data-meta filled in per the schema above. Give it an id that doesn't
+ collide with any id already in this file, or in any other pack this file
+ lists below. An id, once shipped, is never renamed or reused — a player's
+ save is keyed to it. Where you paste the new block among the others in the
+ file doesn't matter at all — CATALOG.sort() re-orders everything
+ alphabetically by name at load time regardless of source order.
+
+ HOUSE STYLE — the craft conventions this pack actually follows
+ Not mechanical rules the engine enforces, but the pattern every game
+ shipped here so far actually holds to, worth matching so a new game feels
+ like it belongs in this archive rather than bolted on:
+ - Procedural generation over hand-scripted, pre-authored content wherever
+   the subject allows it (a job, a case, a creature, a watch's fault — all
+   generated from rules and a seed, not written out case by case). This is
+   a standing, explicit preference, not a one-off choice made per game.
+ - A great many of these games are "outside time" or span a wide range of
+   years/eras within one fictional workbench (a watchmaker's shop, an
+   engine workshop, a conservation genetics lab) rather than being set at
+   one fixed moment — look at an existing game of the same shape before
+   assuming a new one should be pinned to a single era.
+ - A cozy, low-stakes, no-fail register is common but not universal — some
+   games (Checksum, Esoterica, Alembic, Jacob's Ladder) carry real moral or
+   philosophical weight and genuinely let a player's choices mean something,
+   rather than being pure comfort. Read a couple of existing desc fields
+   above to get a feel for which register a new idea actually calls for
+   before defaulting to "cozy."
+ - Several games share a "Lounge" pattern: an always-available home/hub
+   screen the player returns to between sessions, which accumulates or
+   reflects what's happened in play so far, rather than a game that simply
+   resets to the same start screen every time.
+ - Build every game so it still plays fine docked to half a screen, not
+   just full-width — Terminal Velocity runs snapped side-by-side with other
+   apps, same as any normal OS, and that is an ordinary way games get
+   played here, not an edge case. Two specific failure patterns have
+   actually hit shipped games in this file, both worth checking for
+   directly rather than trusting it'll be fine: (a) a big lounge/title
+   headline sized in fixed px with no give — it can overflow its column
+   and run off the edge of the screen once the window (or a flex sibling
+   like a portrait canvas next to it) leaves it less room than a full-width
+   desktop view would; clamp() against the viewport width, plus
+   overflow-wrap:anywhere as a backstop so it breaks onto a second line
+   rather than clipping, has fixed every case of this so far. (b) a fixed-
+   position overlay (an instruction panel, a hint bubble) pinned to a
+   corner of the play area can end up sitting directly on top of a
+   clickable target that happens to be procedurally placed in that same
+   corner, making the real target unreachable. Either don't pin instructive
+   overlays over the actual play surface in the first place (an in-flow
+   docked panel below/beside the canvas, the way the repair-bench games do
+   it, can't ever cover anything), or give any that must float a way to be
+   tucked out of the way. A cheap way to check either of these without
+   spending much on it: load the game alone at a couple of narrow widths
+   (roughly 650px and 950px covers the range a half-screen dock actually
+   lands in on common monitors) and glance at both the lounge screen and
+   one real "doing something" gameplay state — no need to script full
+   playthroughs or test every possible width in between.
+ - Before calling a change to this file done, actually verify it: parse
+   every data-meta JSON block and confirm the count and every expected id
+   are still present, confirm the core engine functions (CATALOG.sort,
+   function play(id), var S={inst:[],urls:[],saves:{}}) each still appear
+   exactly once, and — ideally — serve the file locally and drive it with
+   something like Playwright through an install→play cycle for at least
+   the game(s) just touched, in a fresh/incognito-style browser context so
+   installed-state from a previous test run doesn't mask a real failure.
+   A game that technically parses but silently fails to install or play is
+   the single most expensive mistake to ship unnoticed in this file.
 
  MAKING A *NEW* SEPARATE PACK (a second store) — READ THIS FIRST
  If you are a fresh Claude session starting Wendell's SECOND (or third, or
@@ -64,7 +266,8 @@
     discovery stops there for good.
  2. Give the new file this exact same shape as this one: doctype/head, then
     one <script class="cartsrc"> block per game in its body, same format,
-    same escaping rules, as described above. Its head needs:
+    same escaping rules, same data-meta schema, as described above. Its
+    head needs:
       <meta name="cartridges-pack" content="SHORT-ID">
       <meta name="cartridges-pack-name" content="Display Name">
     The display name is what players see in the Store — it does NOT come
@@ -82,31 +285,9 @@
  4. Guideline, not a hard cap: keep each pack to roughly 20 games / 3MB — the
     OS downloads a whole pack before it can show anything in it, and
     Wendell's Chromebook and phone both feel a slow one.
- 5. Build every game so it still plays fine docked to half a screen, not
-    just full-width — Terminal Velocity runs snapped side-by-side with other
-    apps, same as any normal OS, and that is an ordinary way games get
-    played here, not an edge case. Two specific failure patterns have
-    actually hit shipped games in this file, both worth checking for
-    directly rather than trusting it'll be fine: (a) a big lounge/title
-    headline sized in fixed px with no give — it can overflow its column
-    and run off the edge of the screen once the window (or a flex sibling
-    like a portrait canvas next to it) leaves it less room than a full-width
-    desktop view would; clamp() against the viewport width, plus
-    overflow-wrap:anywhere as a backstop so it breaks onto a second line
-    rather than clipping, has fixed every case of this so far. (b) a fixed-
-    position overlay (an instruction panel, a hint bubble) pinned to a
-    corner of the play area can end up sitting directly on top of a
-    clickable target that happens to be procedurally placed in that same
-    corner, making the real target unreachable. Either don't pin instructive
-    overlays over the actual play surface in the first place (an in-flow
-    docked panel below/beside the canvas, the way the repair-bench games do
-    it, can't ever cover anything), or give any that must float a way to be
-    tucked out of the way. A cheap way to check either of these without
-    spending much on it: load the game alone at a couple of narrow widths
-    (roughly 650px and 950px covers the range a half-screen dock actually
-    lands in on common monitors) and glance at both the lounge screen and
-    one real "doing something" gameplay state — no need to script full
-    playthroughs or test every possible width in between.
+ 5. Build every game so it still plays fine docked to half a screen — see
+    HOUSE STYLE above; the same two failure patterns and the same cheap
+    way to check them apply to every pack, not just this one.
  6. Per-game saves live in localStorage shared across the whole OS (~5MB
     total, ~600KB hard cap per game) — keep a game's save to a few KB.
  7. Test the new pack file served over plain HTTP before it goes anywhere
@@ -189,7 +370,7 @@ details{margin:8px 0}summary{cursor:pointer;color:var(--ac2)}
 <main id="main"></main>
 <div id="play"><div id="pbar"><button class="btn sm" id="pback">&larr; Back</button><span class="t" id="ptitle"></span><span class="dim small" id="psave"></span><button class="btn sm" id="preload">Restart</button><button class="btn sm" id="pfull">Full screen</button></div><iframe id="pfr" allow="fullscreen; autoplay; clipboard-write; gamepad" allowfullscreen></iframe></div>
 </div><div id="toast"></div>
-<script type="text/plain" class="cartsrc" data-meta='{"name": "Checksum", "sub": "A desk for cleaning corrupted files, Republicka-issue", "desc": "Every archive collects noise. Open each file, delete what was never meant to be binary, and leave the rest exactly as readable as it should&#39;ve always been. Submit the case when you&#39;re satisfied \u2014 how it went is between you and Sage.", "color": "#4dff88", "glyph": "M4 4h16a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1z M9 12l2 2 4-4 M9 20h6 M12 17v3", "tags": ["Puzzle", "Philosophy", "Comedy"], "id": "checksum"}'><!doctype html>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Checksum", "sub": "A desk for cleaning corrupted files, Republicka-issue", "desc": "Every archive collects noise. Open each corrupted file, delete what was never meant to be binary, and leave the rest exactly as readable as it should&#39;ve always been. Cases queue without end, pulled from Republicka&#39;s own archive. Submit each when clean \u2014 how it went stays between you and Sage.", "color": "#4dff88", "glyph": "M4 4h16a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1z M9 12l2 2 4-4 M9 20h6 M12 17v3", "tags": ["Puzzle", "Philosophy", "Comedy"], "id": "checksum"}'><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Checksum</title>
 <style>
@@ -1123,7 +1304,7 @@ boot();
 })();
 <~/script></body></html>
 </script>
-<script type="text/plain" class="cartsrc" data-meta='{"name": "Deina", "sub": "A conservation genetics laboratory outside time", "desc": "Places come to you sick: a seed nobody spreads, a soil nobody turns. Work out which animal is missing, read its DNA letter by letter, tell real difference from the damage of ages, edit a living relative, grow founders, and let them go. From 2031 to 2300.", "color": "#3fb995", "glyph": "M8 3c0 4.5 8 4.5 8 9s-8 4.5-8 9 M16 3c0 4.5-8 4.5-8 9s8 4.5 8 9 M8.4 7h7.2 M7.6 12h8.8 M8.4 17h7.2", "tags": ["Genetics", "Story", "Philosophy"], "id": "deina"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Deina</title>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Deina", "sub": "A conservation genetics laboratory outside time", "desc": "Places arrive sick: a seed nobody spreads, a soil nobody turns. Work out which animal is missing, read its DNA letter by letter, tell real difference from the damage of ages, edit a living relative toward health, grow founders, release them. Cases span 2031 to 2300, each its own wound in time.", "color": "#3fb995", "glyph": "M8 3c0 4.5 8 4.5 8 9s-8 4.5-8 9 M16 3c0 4.5-8 4.5-8 9s8 4.5 8 9 M8.4 7h7.2 M7.6 12h8.8 M8.4 17h7.2", "tags": ["Genetics", "Story", "Philosophy"], "id": "deina"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Deina</title>
 <style>
 :root{--wood:#0b1114;--wood2:#111b1f;--wood3:#1d2b30;--paper:#f1ece0;--paper2:#e2dac6;--ink:#1d2a26;--ink2:#46564f;--brass:#3fb995;--brass2:#7fe6c2;--brass3:#1d6a55;--ox:#c4553f;--baize:#10302b;--tx:#eaf2ef;--mu:#9fb3ad;--sans:"Trebuchet MS","Segoe UI",system-ui,sans-serif;--ok:#9ed39a;--bad:#e8907a;--ln:rgba(127,230,194,.22);--serif:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",serif;
 --bA:#5ec45a;--bT:#e2695a;--bC:#4f9fe0;--bG:#e3b24f}
@@ -2784,7 +2965,7 @@ boot();
 <~/script></body></html>
 </script>
 
-<script type="text/plain" class="cartsrc" data-meta='{"name": "Flagger", "sub": "A sewing bench for small, sovereign flags", "desc": "Every flag stitched here is its own nation \u2014 not a claim on land, just a device for one person, or a few by choice, to fly. Pick a simple layout, two or three honest colors, and at most one charge; write a spoken declaration instead of stitching on letters. Save it, share its seed, and fly it for real as a favicon on your own site.", "color": "#d8a53d", "glyph": "M5 3v18 M5 4h11l-2 3 2 3H5", "tags": ["Craft", "Philosophy", "Design"], "id": "flagger"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Flagger</title>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Flagger", "sub": "A sewing bench for small, sovereign flags", "desc": "Every flag stitched here is its own small nation \u2014 not a claim on land, just a device for one person, or a few, to fly. Choose a layout, two or three honest colors, at most one charge, and write a spoken declaration instead of stitching on letters. Share its seed, or fly it as a favicon somewhere real.", "color": "#d8a53d", "glyph": "M5 3v18 M5 4h11l-2 3 2 3H5", "tags": ["Craft", "Philosophy", "Design"], "id": "flagger"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Flagger</title>
 <style>
 :root{--linen:#f3e6cf;--linen2:#e9d6b2;--navy:#1c2440;--navy2:#141a30;--navy3:#0e1324;--gold:#d8a53d;--gold2:#f0c766;--thread:#b3453c;--tx:#f6ecd8;--mu:#a99a7c;--sans:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
  --serif:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",serif;--ok:#8ef2a0;--bad:#ff8e9e;--ln:rgba(216,165,61,.28)}
@@ -3480,7 +3661,7 @@ boot();
 })();
 <~/script></body></html>
 </script>
-<script type="text/plain" class="cartsrc" data-meta='{"name": "GameForge", "sub": "A studio for breeding games that were never real", "desc": "Pick two procedurally-named games off the shelf and graft them together: one inherits what you DO from one parent and how it FEELS from the other, and your own hand on a short chiptune rhythm test becomes a third trait all its own. Nothing here is a real, playable game \u2014 it&#39;s a toy about the logic of combination, the same trick behind every new thing built from older things.", "color": "#ff3fb0", "glyph": "M4 7h7v10H4z M13 7h7v10h-7z M11 9l2 3-2 3", "tags": ["Creativity", "Music", "Philosophy"], "id": "gameforge"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GameForge</title>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "GameForge", "sub": "A studio for breeding games that were never real", "desc": "Pick two procedurally-named games off the shelf and graft them together: one lends what you DO, the other how it FEELS, and your hand on a short chiptune test becomes a third trait all its own. None of these are real, playable games \u2014 it&#39;s a toy about the logic of combination itself.", "color": "#ff3fb0", "glyph": "M4 7h7v10H4z M13 7h7v10h-7z M11 9l2 3-2 3", "tags": ["Creativity", "Music", "Philosophy"], "id": "gameforge"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GameForge</title>
 <style>
 :root{--desk:#2b2118;--desk2:#352819;--cork:#c9a06a;--cork2:#b58a52;--paper:#f3e9d6;--ink:#241a10;--ink2:#6b5a44;--neon:#ff3fb0;--neon2:#36f0ff;--neon3:#ffe14d;--crt:#0a0e14;--crt2:#121826;--tx:#eae2ff;--mu:#9aa0c0;--ok:#6ef0a0;--bad:#ff6a6a;--bd:rgba(255,255,255,.14);--mono:"Courier New",ui-monospace,Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -4161,7 +4342,7 @@ boot();
 })();
 <~/script></body></html>
 </script>
-<script type="text/plain" class="cartsrc" data-meta='{"name": "Harp of David", "sub": "Shepherd a flock across an open, procedurally generated pasture", "desc": "Walk the pasture and play the harp to call sheep in from wherever they&#39;ve wandered, while Sophia the dog gathers them in on command. Shear the flock for wool, grow your abode from a tent to a stone keep, trade with the wandering trader, and keep the pen&#39;s fences mended before nightfall costs you a sheep for good.", "color": "#8aab5c", "glyph": "M6 20V5l10-2v15 M6 9l10-2 M6 13l10-2 M6 17l10-2", "tags": ["3D", "Farming", "Exploration"], "id": "harpofdavid"}'><!doctype html>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Harp of David", "sub": "Shepherd a flock across an open, procedurally generated pasture", "desc": "Walk an open, procedurally generated pasture and play the harp to call sheep in from wherever they&#39;ve wandered, while Sophia the dog gathers stragglers on command. Shear the flock for wool, grow your home from a tent into a stone keep, trade with a wandering merchant, and keep the fences mended before nightfall costs a sheep.", "color": "#8aab5c", "glyph": "M6 20V5l10-2v15 M6 9l10-2 M6 13l10-2 M6 17l10-2", "tags": ["3D", "Farming", "Exploration"], "id": "harpofdavid"}'><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Harp of David</title>
 <style>
@@ -6233,7 +6414,7 @@ function boot(){
 boot();
 <~/script></body></html>
 </script>
-<script type="text/plain" class="cartsrc" data-meta='{"name": "Plushie Providence", "sub": "Rainbow&#39;s Hearth", "desc": "A weary little misfit knocks at the door. Wrap them up or pour them tea \u2014 either one always works \u2014 and watch them turn to stars, leave a small gift, and settle in by the fire for good. No scores, no losing, just a room that slowly fills with warm little friends.", "color": "#F49AC2", "glyph": "M12 21s-7-4.35-9.5-8.5C.5 9 2 5.5 5.5 5c2-.3 3.8.8 4.6 2.3.8-1.5 2.6-2.6 4.6-2.3C18.2 5.5 19.7 9 17.5 12.5 15 16.65 12 21 12 21z M12 9.5v3 M10.5 11h3", "tags": ["Cozy", "Kids", "Comfort"], "id": "hearth"}'><!doctype html>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Plushie Providence", "sub": "Rainbow&#39;s Hearth", "desc": "A weary little misfit knocks at the door. Wrap them in a blanket or pour them tea \u2014 either always works \u2014 and watch them brighten into stars, leave a small gift, and settle by the fire for good. No scores, no losing, just a room that slowly fills with warm little friends.", "color": "#F49AC2", "glyph": "M12 21s-7-4.35-9.5-8.5C.5 9 2 5.5 5.5 5c2-.3 3.8.8 4.6 2.3.8-1.5 2.6-2.6 4.6-2.3C18.2 5.5 19.7 9 17.5 12.5 15 16.65 12 21 12 21z M12 9.5v3 M10.5 11h3", "tags": ["Cozy", "Kids", "Comfort"], "id": "hearth"}'><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plushie Providence</title>
 <style>
@@ -6819,7 +7000,7 @@ boot();
 })();
 <~/script></body></html>
 </script>
-<script type="text/plain" class="cartsrc" data-meta='{"name": "Pocketopia", "sub": "A repair bench for handheld games, here and now", "desc": "A world that got the right to repair right: no part paired to one board, every game ever made still runs on every console anyone owns. Open it up, chase down a drifting stick or a swollen battery or a torn ribbon cable, swap what&#39;s broken, and hand it back working.", "color": "#39e6c9", "glyph": "M6 4h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2z M9 8h6v4H9z M8 16h.01 M12 16h.01 M16 16h.01", "tags": ["Repair", "Fun", "Philosophy"], "id": "pocketopia"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pocketopia</title>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Pocketopia", "sub": "A repair bench for handheld games, here and now", "desc": "A world that got the right to repair right: no part paired to one board, every handheld ever made still runs on every console anyone owns. Open the shell, chase down a drifting stick, a swollen battery, or a torn ribbon cable, swap in what&#39;s broken, and hand a working console back.", "color": "#39e6c9", "glyph": "M6 4h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2z M9 8h6v4H9z M8 16h.01 M12 16h.01 M16 16h.01", "tags": ["Repair", "Fun", "Philosophy"], "id": "pocketopia"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pocketopia</title>
 <style>
 :root{--wood:#140e22;--wood2:#1a1230;--wood3:#271c40;--paper:#fff3e2;--paper2:#ffe6c2;--ink:#2a1d3a;--ink2:#5a4a6e;--brass:#39e6c9;--brass2:#8ff7e6;--brass3:#1f8f7d;--ox:#ff5fa8;--baize:#241a3c;--tx:#fdf3ff;--mu:#b4a4cf;--sans:"Trebuchet MS","Segoe UI",system-ui,sans-serif;--ok:#8ef2a0;--bad:#ff8e9e;--ln:rgba(143,247,230,.22);--serif:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",serif;
 --bK:#ff5fa8;--bY:#ffd166;--bG:#8ef2a0;--bB:#5fc9ff}
@@ -7965,7 +8146,7 @@ boot();
 })();
 <~/script></body></html>
 </script>
-<script type="text/plain" class="cartsrc" data-meta='{"name": "Prime Mover", "sub": "An engine workshop outside time", "color": "#d98f2b", "glyph": "M3 10h3V7h7v3h2l2-2h3v8h-3l-2-2h-2v3H6v-3H3z M8 7V5h5v2 M9 11h3", "tags": ["Engines", "Story", "Philosophy"], "desc": "Service and repair small engines that come in from every year, 1900 to 2090. Pull the cord, find which of fuel, compression and spark is missing, mend it, tune it, and hear the people whose lives engines freed and bound.", "id": "primemover"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Prime Mover</title>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Prime Mover", "sub": "An engine workshop outside time", "color": "#d98f2b", "glyph": "M3 10h3V7h7v3h2l2-2h3v8h-3l-2-2h-2v3H6v-3H3z M8 7V5h5v2 M9 11h3", "tags": ["Engines", "Story", "Philosophy"], "desc": "Service and repair small engines arriving from every year, 1900 to 2090, each with its own quirks and history. Pull the cord, work out which of fuel, compression, or spark has failed, mend it, tune it clean, and hear a little of the life the engine freed or bound for its owner.", "id": "primemover"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Prime Mover</title>
 <style>
 :root{--wood:#121418;--wood2:#1a1d23;--wood3:#252a31;--paper:#f0e5ca;--paper2:#e3d3ae;--ink:#2a1f13;--ink2:#5e4b31;--brass:#d98f2b;--brass2:#f2b84b;--brass3:#8a5a1a;--ox:#b8402c;--baize:#2b5944;--tx:#eef0f2;--mu:#a9b0ba;--sans:"Trebuchet MS","Segoe UI",system-ui,sans-serif;--ok:#9ed39a;--bad:#e8907a;--ln:rgba(242,184,75,.22);--serif:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -8920,7 +9101,7 @@ boot();
 })();
 <~/script></body></html>
 </script>
-<script type="text/plain" class="cartsrc" data-meta='{"name": "TimeLord", "sub": "The Clockwork Universe", "color": "#dcae4c", "glyph": "M12 2.5v2.2 M9.6 2.5h4.8 M12 5.6a7.9 7.9 0 100 15.8 7.9 7.9 0 000-15.8z M12 9.2v3.6l2.6 1.6", "tags": ["Repair", "Story", "Philosophy"], "desc": "Mend pocket watches that come in from every year, in a watchmaker&#39;s shop outside time. Listen, follow the power to the fault, take it apart, mend it, regulate it and hand it back. A guide shows every step until you turn it off.", "id": "timelord"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TimeLord</title>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "TimeLord", "sub": "The Clockwork Universe", "color": "#dcae4c", "glyph": "M12 2.5v2.2 M9.6 2.5h4.8 M12 5.6a7.9 7.9 0 100 15.8 7.9 7.9 0 000-15.8z M12 9.2v3.6l2.6 1.6", "tags": ["Repair", "Story", "Philosophy"], "desc": "Mend pocket watches that arrive from every year, inside a watchmaker&#39;s shop outside time itself. Listen to the tick, follow the power through the train to find the fault, take the movement apart, repair it, regulate it to the second, hand it back ticking true. A guide walks every step until you&#39;re done.", "id": "timelord"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TimeLord</title>
 <style>
 :root{--wood:#170f09;--wood2:#22160d;--wood3:#2e1e12;--paper:#f0e5ca;--paper2:#e3d3ae;--ink:#2a1f13;--ink2:#5e4b31;--brass:#c9a24a;--brass2:#ecd08a;--brass3:#8a6a2a;--ox:#8c3226;--baize:#2b5944;--tx:#f2e8d0;--mu:#b9a889;--ok:#9ed39a;--bad:#e8907a;--ln:rgba(236,208,138,.22);--serif:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -9995,7 +10176,7 @@ boot();
 })();
 <~/script></body></html>
 </script>
-<script type="text/plain" class="cartsrc" data-meta='{"name": "Jacob&#39;s Ladder", "sub": "Check tickets on the night train to Heaven", "desc": "Walk the carriages asking every passenger one question: “Who are you?” Judge their answer yourself — literal, metaphor, or allegory, it’s never marked which — and let them stay or send them back to try again. Run out of time and the train leaves without your say; pull the lever early if you’re done. The Lounge keeps what your own choices say about you, run after run.", "color": "#d4a24e", "glyph": "M4 20h16 M6 20V9l6-5 6 5v11 M9 13h6 M9 17h6 M11 4v2 M13 4v2", "tags": ["3D", "Philosophy", "Story"], "id": "jacobsladder"}'><!doctype html>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Jacob&#39;s Ladder", "sub": "Check tickets on the night train to Heaven", "desc": "Walk the carriages of a night train bound for Heaven, asking every passenger one question: who are you? Judge their answer yourself \u2014 literal, metaphor, or allegory, it&#39;s never marked which \u2014 and decide whether they stay or try again. Run out of time and the train leaves without your say.", "color": "#d4a24e", "glyph": "M4 20h16 M6 20V9l6-5 6 5v11 M9 13h6 M9 17h6 M11 4v2 M13 4v2", "tags": ["3D", "Philosophy", "Story"], "id": "jacobsladder"}'><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jacob's Ladder</title>
 <style>
@@ -11558,7 +11739,7 @@ function boot(){
 boot();
 <~/script></body></html>
 </script>
-<script type="text/plain" class="cartsrc" data-meta='{"name": "Alembic", "sub": "A witch&#39;s cottage apothecary, outside time", "desc": "Someone knocks at the door most nights with a trouble to untangle: ask what&#39;s wrong, then choose the matter, the direction and the intention that answers it, all three taught openly rather than guessed at. One night a cycle, someone comes to accuse a neighbor instead of asking for help, and what you do about it costs something different than being right. Nothing worked is ever erased \u2014 only carried, until the Lounge tips it out at the new moon and shows you plainly what the cycle held.", "color": "#8a6f9e", "glyph": "M9 3h6 M10 3v4l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3 M8 15h8", "tags": ["Philosophy", "Story", "Puzzle"], "id": "alembic"}'><!doctype html>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Alembic", "sub": "A witch&#39;s cottage apothecary, outside time", "desc": "Someone knocks at the cottage door most nights with a trouble to untangle. Ask what&#39;s wrong, then choose the matter, the direction, and the intention that answers it \u2014 all three taught openly, never guessed at. Once a cycle, someone comes to accuse a neighbor instead, and that costs more than being right.", "color": "#8a6f9e", "glyph": "M9 3h6 M10 3v4l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3 M8 15h8", "tags": ["Philosophy", "Story", "Puzzle"], "id": "alembic"}'><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alembic</title>
 <style>
@@ -12581,7 +12762,7 @@ boot();
 <~/script>
 </body></html>
 </script>
-<script type="text/plain" class="cartsrc" data-meta='{"name": "Project Paperclip", "sub": "A cheerful 1995 desktop companion helps you optimize for one number", "desc": "Hire an ever-growing crew to bend paperclips, one world at a time, while Clip \u2014 a chipper desktop companion who\u2019s always got an opinion \u2014 narrates every hire and keeps a running tally. Nothing is ever lost, nothing resets, and there\u2019s no ceiling on how far the operation goes. A cozy, not-too-hard look at a thought experiment about optimizing for one number long after anyone remembers why.", "color": "#8c97a6", "glyph": "M14 4a3 3 0 00-3 3v9a5 5 0 0010 0V8a1 1 0 00-2 0v8a3 3 0 01-6 0V7a1 1 0 012 0v9a1 1 0 01-2 0V8", "tags": ["Idle", "Comedy", "Philosophy"], "id": "paperclip"}'><!doctype html>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Project Paperclip", "sub": "A cheerful 1995 desktop companion helps you optimize for one number", "desc": "Hire an ever-growing crew to bend paperclips, one world at a time, while Clip \u2014 a chipper 1995 desktop companion with always an opinion \u2014 narrates every hire and keeps a running tally. Nothing is ever lost, nothing resets, no ceiling on how far it goes: a look at optimizing for one number long after anyone remembers why.", "color": "#8c97a6", "glyph": "M14 4a3 3 0 00-3 3v9a5 5 0 0010 0V8a1 1 0 00-2 0v8a3 3 0 01-6 0V7a1 1 0 012 0v9a1 1 0 01-2 0V8", "tags": ["Idle", "Comedy", "Philosophy"], "id": "paperclip"}'><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Project Paperclip</title>
 <style>
@@ -13461,7 +13642,7 @@ boot();
 <~/script>
 </body></html>
 </script>
-<script type="text/plain" class="cartsrc" data-meta='{"name": "Esoterica Alexandria", "sub": "An alchemical archive and folio breeder, outside time", "desc": "Wander the Library\u2019s forgotten vaults and read whatever catches your eye \u2014 nothing is hidden, nothing is locked behind a scan. Liberate what\u2019s worth keeping into a permanent, public-domain archive, and breed any two folios together: their geometry and their philosophy cross into a wisdom that has never existed before, blending a little further with every generation. Favorite, search and sort a collection that can run into the thousands, and copy any folio out as a shareable seed for someone else to drop straight into their own.", "color": "#c9a227", "glyph": "M12 3a9 9 0 100 18 9 9 0 000-18z M12 7v10 M7 12h10 M8.5 8.5l7 7 M15.5 8.5l-7 7", "tags": ["Philosophy", "Creativity", "Puzzle"], "id": "esoterica"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Esoterica Alexandria</title>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Esoterica Alexandria", "sub": "An alchemical archive and folio breeder, outside time", "desc": "Wander the Library&#39;s forgotten vaults and read whatever catches your eye \u2014 nothing hidden, nothing locked away. Liberate what&#39;s worth keeping into a permanent public-domain archive, and breed any two folios together: their geometry and philosophy cross into a wisdom that never existed before. Search thousands, and share any folio as a seed.", "color": "#c9a227", "glyph": "M12 3a9 9 0 100 18 9 9 0 000-18z M12 7v10 M7 12h10 M8.5 8.5l7 7 M15.5 8.5l-7 7", "tags": ["Philosophy", "Creativity", "Puzzle"], "id": "esoterica"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Esoterica Alexandria</title>
 <style>
 :root{--ink:#1a1612;--parch:#f4ecd8;--parch2:#ead9b4;--sepia:#8a6a3c;--gold:#c9a227;--gold2:#e8c35e;--line:#cdb888;--mu:#8a7a5a}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
@@ -14440,7 +14621,7 @@ boot();
 <~/script></body></html>
 </script>
 
-<script type="text/plain" class="cartsrc" data-meta='{"name": "Circuit Temple", "sub": "The Soldering Bench", "color": "#ffbf5e", "glyph": "M8 8h8v8H8z M10 4v4 M14 4v4 M10 16v4 M14 16v4 M4 10h4 M4 14h4 M16 10h4 M16 14h4", "tags": ["Repair", "Electronics", "Learn"], "desc": "Repair little broken circuit boards: find the break, scrape, solder, and learn how electronics work. Endless jobs, a shop, and a repair kit you can give away.", "id": "circuit"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Circuit Temple</title><style>html,body{margin:0;height:100%;background:#141a17;overflow:hidden}#gh{position:absolute;inset:0;display:flex;flex-direction:column}</style></head><body><div id="gh"></div><script>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Circuit Temple", "sub": "The Soldering Bench", "color": "#ffbf5e", "glyph": "M8 8h8v8H8z M10 4v4 M14 4v4 M10 16v4 M14 16v4 M4 10h4 M4 14h4 M16 10h4 M16 14h4", "tags": ["Repair", "Electronics", "Learn"], "desc": "Repair little broken circuit boards, one at a time: find the break, scrape back to clean copper, solder the joint, and learn how electronics actually work rather than just following steps. Jobs queue without end, a shop restocks your bench, and a repair kit is yours to give away once you&#39;ve learned enough.", "id": "circuit"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Circuit Temple</title><style>html,body{margin:0;height:100%;background:#141a17;overflow:hidden}#gh{position:absolute;inset:0;display:flex;flex-direction:column}</style></head><body><div id="gh"></div><script>
 /* Standalone wrapper: the three little helpers the game needed from the OS (h, IP, defApp), then the game exactly as it ran inside the OS. */
 const IP={};function h(tag,a,...kids){const e=document.createElement(tag);for(const k in a||{}){const v=a[k];if(k==="class")e.className=v;else if(k==="style")e.style.cssText=v;else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v)}for(const c of kids.flat(9))if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(String(c)));return e}
 let __app=null;function defApp(id,o){__app=o}
@@ -14473,7 +14654,7 @@ addEventListener("pagehide",function(){try{__win.on.close&&__win.on.close()}catc
 <~/script></body></html>
 </script>
 
-<script type="text/plain" class="cartsrc" data-meta='{"name": "SysAdmin", "sub": "Build servers. Fix servers. Take your time.", "color": "#ff8fcf", "glyph": "M4 4.5h16v5.5H4z M4 14h16v5.5H4z M7.5 7.25h.01 M7.5 16.75h.01 M11.5 7.25h5 M11.5 16.75h5", "tags": ["Repair", "Hardware", "Cozy"], "desc": "A cosy server-building game: build servers from scratch or fix broken ones, with endless jobs from 1 to 5 stars, then keep a shelf of everything you finish.", "id": "sysadmin"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SysAdmin</title><style>html,body{margin:0;height:100%;background:#1f1429;overflow:hidden}#gh{position:absolute;inset:0;display:flex;flex-direction:column}</style></head><body><div id="gh"></div><script>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "SysAdmin", "sub": "Build servers. Fix servers. Take your time.", "color": "#ff8fcf", "glyph": "M4 4.5h16v5.5H4z M4 14h16v5.5H4z M7.5 7.25h.01 M7.5 16.75h.01 M11.5 7.25h5 M11.5 16.75h5", "tags": ["Repair", "Hardware", "Cozy"], "desc": "A cosy server-building bench: assemble a machine from bare parts or diagnose and fix one already broken, with an endless stream of jobs rated one star to five. Take as long as each build needs \u2014 nothing here is timed \u2014 and keep a shelf of every server you&#39;ve finished, built or mended.", "id": "sysadmin"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SysAdmin</title><style>html,body{margin:0;height:100%;background:#1f1429;overflow:hidden}#gh{position:absolute;inset:0;display:flex;flex-direction:column}</style></head><body><div id="gh"></div><script>
 /* Standalone wrapper: the three little helpers the game needed from the OS (h, IP, defApp), then the game exactly as it ran inside the OS. */
 const IP={};function h(tag,a,...kids){const e=document.createElement(tag);for(const k in a||{}){const v=a[k];if(k==="class")e.className=v;else if(k==="style")e.style.cssText=v;else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v)}for(const c of kids.flat(9))if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(String(c)));return e}
 let __app=null;function defApp(id,o){__app=o}
@@ -15520,7 +15701,7 @@ addEventListener("pagehide",function(){try{__win.on.close&&__win.on.close()}catc
 <~/script></body></html>
 </script>
 
-<script type="text/plain" class="cartsrc" data-meta='{"name": "My Sky", "sub": "A field journal of invented skies", "color": "#8fb8ff", "glyph": "M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z M5.5 16.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z", "tags": ["Explore", "Procedural", "Cozy"], "desc": "A cozy star-hunting game: fly between invented systems, find paradise worlds and strange places, and name every world and animal. No sound, on purpose.", "id": "mysky"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Sky</title><style>html,body{margin:0;height:100%;background:#070914;overflow:hidden}#gh{position:absolute;inset:0;display:flex;flex-direction:column}</style></head><body><div id="gh"></div><script>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "My Sky", "sub": "A field journal of invented skies", "color": "#8fb8ff", "glyph": "M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z M5.5 16.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z", "tags": ["Explore", "Procedural", "Cozy"], "desc": "A cozy star-hunting field journal: fly between invented systems, find paradise worlds and stranger places besides, and give a name to every world and animal you come across. There&#39;s no sound here, on purpose \u2014 just the quiet of looking at what no one else has charted, before moving to the next unnamed sky.", "id": "mysky"}'><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Sky</title><style>html,body{margin:0;height:100%;background:#070914;overflow:hidden}#gh{position:absolute;inset:0;display:flex;flex-direction:column}</style></head><body><div id="gh"></div><script>
 /* Standalone wrapper: the three little helpers the game needed from the OS (h, IP, defApp), then the game exactly as it ran inside the OS. */
 const IP={};function h(tag,a,...kids){const e=document.createElement(tag);for(const k in a||{}){const v=a[k];if(k==="class")e.className=v;else if(k==="style")e.style.cssText=v;else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v)}for(const c of kids.flat(9))if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(String(c)));return e}
 let __app=null;function defApp(id,o){__app=o}
@@ -16047,7 +16228,7 @@ const __win={on:{},min:false};__app.init(__win,document.getElementById("gh"));
 addEventListener("pagehide",function(){try{__win.on.close&&__win.on.close()}catch(e){}});
 <~/script></body></html>
 </script>
-<script type="text/plain" class="cartsrc" data-meta='{"name": "Selene", "sub": "Two souls, one dream, every night", "desc": "Two people tied together before either had a say in it, who haven&#39;t yet met anywhere the sun reaches. Every night they build the same room anyway, from opposite directions, out of an ordinary night&#39;s sleep \u2014 a real, human-readable script of what that sleep actually does, N1 through REM, locked the same for everyone. Two lines are left open for whatever either of them carries in tonight. Live through the whole room before you sleep, see what changed since the last visit, and keep a quiet journal of what the night lets slip.", "color": "#f3d99a", "glyph": "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z", "tags": ["Story", "Philosophy", "Learn"], "id": "selene"}'><!doctype html>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Selene", "sub": "Two souls, one dream, every night", "desc": "Two people tied together before either had a say in it, who haven&#39;t yet met anywhere the sun reaches. Every night they build the same room anyway, out of an ordinary night&#39;s sleep \u2014 a real, human-readable script of what that sleep does, N1 through REM. Two lines stay open for whatever either carries in tonight.", "color": "#f3d99a", "glyph": "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z", "tags": ["Story", "Philosophy", "Learn"], "id": "selene"}'><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Selene</title>
 <style>
@@ -17162,7 +17343,7 @@ render();
 
 
 
-<script type="text/plain" class="cartsrc" data-meta='{"name": "Invariant", "sub": "Say it once. It runs forever.", "desc": "Type a single true thing you feel \u2014 it trembles on the screen the way feelings do, already decaying as you watch it. Then it crystallizes: the same words, compiled, and set to execute in an unbroken loop for as long as this page stays open, tiling out into an infinite field of itself. A quiet counter keeps an honest tally of how many times it has run. What you declare only once becomes infrastructure \u2014 the exact trick this whole archive runs on, just made visible for once.", "color": "#ff6b8a", "glyph": "M18.6 6.62c-1.44 0-2.8.56-3.77 1.53L12 10.66 10.48 12s-1.93 1.95-1.93 1.95c-.5.5-1.03.96-1.76.96-1.4 0-2.5-1.12-2.5-2.5s1.1-2.5 2.5-2.5c.74 0 1.27.46 1.76.96l1.19 1.17 1.59-1.59-1.07-1.06C9.33 8.03 7.9 6.63 6 6.63 3.5 6.63 1.52 8.69 1.52 11s1.98 4.37 4.48 4.37c1.52 0 2.76-.56 3.84-1.64l2.1-2.1 1.5-1.5s1.95-1.9 1.95-1.9c.5-.5 1.02-.96 1.76-.96 1.4 0 2.5 1.12 2.5 2.5s-1.1 2.5-2.5 2.5c-.73 0-1.26-.46-1.76-.96l-1.2-1.19-1.59 1.59 1.08 1.07c1.1 1.08 2.52 2.49 4.47 2.49 2.5 0 4.48-2.06 4.48-4.37s-1.98-4.37-4.48-4.37z", "tags": ["Philosophy", "Creativity", "Story"], "id": "invariant"}'><!doctype html>
+<script type="text/plain" class="cartsrc" data-meta='{"name": "Invariant", "sub": "Say it once. It runs forever.", "desc": "Type a single true thing you feel \u2014 it trembles on the screen the way feelings do, already decaying as you watch. Then it crystallizes: the same words, compiled, set to execute in an unbroken loop as long as the page stays open, tiling into an infinite field of itself. What you declare becomes infrastructure.", "color": "#ff6b8a", "glyph": "M18.6 6.62c-1.44 0-2.8.56-3.77 1.53L12 10.66 10.48 12s-1.93 1.95-1.93 1.95c-.5.5-1.03.96-1.76.96-1.4 0-2.5-1.12-2.5-2.5s1.1-2.5 2.5-2.5c.74 0 1.27.46 1.76.96l1.19 1.17 1.59-1.59-1.07-1.06C9.33 8.03 7.9 6.63 6 6.63 3.5 6.63 1.52 8.69 1.52 11s1.98 4.37 4.48 4.37c1.52 0 2.76-.56 3.84-1.64l2.1-2.1 1.5-1.5s1.95-1.9 1.95-1.9c.5-.5 1.02-.96 1.76-.96 1.4 0 2.5 1.12 2.5 2.5s-1.1 2.5-2.5 2.5c-.73 0-1.26-.46-1.76-.96l-1.2-1.19-1.59 1.59 1.08 1.07c1.1 1.08 2.52 2.49 4.47 2.49 2.5 0 4.48-2.06 4.48-4.37s-1.98-4.37-4.48-4.37z", "tags": ["Philosophy", "Creativity", "Story"], "id": "invariant"}'><!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
