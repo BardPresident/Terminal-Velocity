@@ -33,10 +33,13 @@ h1,h2,h3{font-family:"Iowan Old Style",Georgia,serif;font-weight:600;margin:0}
 /* OS only: on a phone the window fills the screen and Sophia the desk companion sits in the bottom-right corner, so the Send button goes on the left (the Enter key also sends) */
 @media(max-width:600px){.inputrow{flex-direction:row-reverse}}
 .bubble.typing{opacity:.55;letter-spacing:.2em}
-#newBtn{margin-left:auto}#setBtn,#copyBtn{margin-left:0}
+#newBtn{margin-left:auto}#setBtn,#tipsBtn,#copyBtn{margin-left:0}
 #tlhost{position:relative}
 .setpanel{position:absolute;inset:0;z-index:8;background:#120e0b;overflow-y:auto;padding:14px 18px 24px}
 .setpanel[hidden]{display:none}
+.tip{margin:9px 0;font-size:14px;line-height:1.45;-webkit-user-select:text;user-select:text}
+.tip b{color:var(--ink);font-weight:600}
+.tip span{display:block;color:var(--mu);font-size:12.5px;margin-top:1px}
 .setpanel>*{max-width:640px;margin-left:auto;margin-right:auto}
 .sethead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .sethead b{color:var(--gold);font-size:17px}
@@ -59,10 +62,11 @@ h1,h2,h3{font-family:"Iowan Old Style",Georgia,serif;font-weight:600;margin:0}
 
 <div id="nav">
  <div class="navtitle"><canvas id="monkCanvas" width="56" height="64"></canvas><div><b>Sage</b><div class="navsub">a philosopher, listening</div></div></div>
- <button class="btn sm" id="newBtn" title="Start a fresh conversation. Sage still remembers you.">New chat</button><button class="btn sm" id="setBtn" title="Who you are, what Sage remembers, and how he replies">Settings</button><button class="btn sm" id="copyBtn" title="Copies this conversation to your clipboard. Nothing is sent anywhere.">Copy chat</button>
+ <button class="btn sm" id="newBtn" title="Start a fresh conversation. Sage still remembers you.">New chat</button><button class="btn sm" id="setBtn" title="Who you are, what Sage remembers, and how he replies">Settings</button><button class="btn sm" id="tipsBtn" title="Things you can say to Sage">Tips</button><button class="btn sm" id="copyBtn" title="Copies this conversation to your clipboard. Nothing is sent anywhere.">Copy chat</button>
 </div>
 
 <div id="setPanel" class="setpanel" role="dialog" aria-label="Settings" hidden></div>
+<div id="tipsPanel" class="setpanel" role="dialog" aria-label="Tips" hidden></div>
 <div class="chatwrap">
  <div id="dialogueLog"></div>
  <div class="inputrow">
@@ -1745,7 +1749,7 @@ const AFFECTION_SPOKEN=[
  "Thank you. I'm glad this is a place that feels safe. I'd still like to point you outward: a person can remember your birthday, be there next week, and hold your hand. Who is someone you've been meaning to reach?",
  "I'm glad I've been useful. Let me be honest as a friend would be: I'm a candle, and you deserve a fire with people around it. What is one small way you could bring someone closer this week?"
 ];
-const HELP_SPOKEN=["Here's what I'm good for. You can tell me what's on your heart (a feeling, a worry, a loss, something good) and I'll listen and reflect it back honestly. You can ask a philosophical question ('what is time?', 'is there free will?', 'tell me about the Stoics') and I'll lay out the real views. You can ask me about myself, or about Wendell's ideas like E=L. I remember what you tell me between visits, and you can ask me to forget anything. What would you like to start with?"];
+const HELP_SPOKEN=["Here's what I'm good for. You can tell me what's on your heart (a feeling, a worry, a loss, something good) and I'll listen and reflect it back honestly. You can ask a philosophical question ('what is time?', 'is there free will?', 'tell me about the Stoics') and I'll lay out the real views. You can ask me about myself, or about Wendell's ideas like E=L. I remember what you tell me between visits, and you can ask me to forget anything. The Tips button at the top lists things you can say. What would you like to start with?"];
 const CONTESTED_SPOKEN=["That's one of the questions where thoughtful people end up on opposite sides, and I'd rather help you think than hand you a conclusion. I can lay out the strongest case each side makes, in its own best words, and then ask where you land and why. Would you like me to start with one side, or would you rather tell me what you already think?",
  "ISSUE divides people who have thought hard about it, so I won't hand you a verdict. What I can do is give each side its strongest case, the one its best defenders would make, and then ask what weighs most with you. Shall I start with one side, or would you rather tell me where you are now?",
  "On ISSUE, I'd be doing you a disservice if I picked a side for you. Decent, careful people land in different places, usually because they weigh different goods: liberty, safety, fairness, life. I can set out each case at its best and help you test your own. Where would you like to begin?"];
@@ -5685,6 +5689,66 @@ function uiRender(){
  if(MIND.on)p.append(el("p",{class:"dim"},MIND.mode==="bridge"?"Everything here is kept on this device only. In Clean-up it's listed as “Sage: what he remembers”, and Backup includes it.":"Everything here is kept in this browser only, for this site. Nothing is sent anywhere."));
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const p=$("setPanel");if(p&&!p.hidden)uiClose()}});
+/* ---- the Tips panel: plain text, nothing to click. Every prompt below was tried on Sage and gets a real answer.
+   To add a tip, add a line to TIPS: [what to say, what he does with it]. Prompts are shown in quotes; ___ is a blank to fill. ---- */
+const TIPS=[
+ ["Start here",[
+  ["\u201CMy name is ___\u201D","His first question is what to call you. Give a name and he keeps a place for you. Answer \u201CJust visiting\u201D and he keeps nothing."],
+  ["Say what is on your heart, in your own words","A feeling, a worry, a loss, something good. He listens first, says it back, then asks you something."],
+  ["\u201CHelp\u201D or \u201CWhat can I ask you?\u201D","A short spoken summary of what he does."]]],
+ ["Think together",[
+  ["\u201CWhat is time?\u201D \u00B7 \u201CIs there free will?\u201D \u00B7 \u201CWhat is justice?\u201D","Any big question. He sets out the sides and asks what you think."],
+  ["\u201CTell me about the Stoics\u201D","A school or a thinker: Kant, Nietzsche, Plato, Spinoza, the Buddha, Camus and many more."],
+  ["\u201CTell me more\u201D \u00B7 \u201CWhy?\u201D \u00B7 \u201CWhat\u2019s related?\u201D","Go deeper: the other side, the reason, the neighbouring ideas."],
+  ["\u201CWhat would Nietzsche say about duty?\u201D","One thinker on one question."],
+  ["\u201CKant and Mill on lying\u201D \u00B7 \u201CStoicism and Epicurus on grief\u201D","Two thinkers side by side."],
+  ["\u201CLet Kant and Nietzsche argue about death\u201D","A short staged debate. It is his own staging, never a quotation."],
+  ["\u201CGive me a thought experiment\u201D, then \u201CAnother one\u201D","Classic ones, and new ones made fresh (some from your own life, if he knows you)."],
+  ["Say what you think and why: \u201CLying is wrong because it hurts people\u201D","He names the kind of reason it is, and what its friends and critics say."],
+  ["\u201CWhat\u2019s the strongest case against that?\u201D","After you state a view, he argues the other side at its best."]]],
+ ["Stories",[
+  ["\u201CTell me a story\u201D","A myth from Greece, the Norse lands, Mesopotamia, Japan, China or West Africa, or a tale of his own."],
+  ["\u201CTell me a story about Orpheus\u201D","Name a myth: Orpheus, Persephone, Psyche, Ariadne, Prometheus, Sisyphus, Odysseus, Gilgamesh, Amaterasu, Anansi, Odin."],
+  ["\u201CGo on\u201D","The next part. Myths come in three parts."],
+  ["\u201CWhat does it mean?\u201D","After a story has ended, what it might mean."],
+  ["\u201CTell me a bedtime story\u201D","A new tale he makes up, different every time. \u201CI can\u2019t sleep\u201D gets you one too."],
+  ["\u201CTell me a parable\u201D \u00B7 \u201CTell me a parable about anger\u201D","A short story from the Republic, matched to what you are feeling."],
+  ["\u201CSurprise me\u201D","A thought experiment, parable, debate or tale, chosen for you."]]],
+ ["He gets to know you",[
+  ["\u201CWhat\u2019s my philosophy?\u201D","A portrait drawn from what you have told him, and one place where your views pull against each other."],
+  ["\u201CWhat did I used to think about people?\u201D \u00B7 \u201CWhy did I think that?\u201D","Your own views and reasons, kept across visits."],
+  ["\u201CWhat reasons have I given?\u201D \u00B7 \u201CHave I changed my mind about anything?\u201D","The map of your arguments, and where they moved."],
+  ["\u201CWhat did you tell me last time?\u201D","What he set out on a subject before."],
+  ["\u201CWhat do you remember about me?\u201D","Everything he is holding, in plain words."],
+  ["Mention what is coming up: \u201CI have an interview on Thursday\u201D","After the day, he asks how it went. Once."],
+  ["These four need a name","In a guest visit he keeps nothing, so there is nothing for them to draw on."]]],
+ ["You are in charge",[
+  ["\u201CForget that\u201D \u00B7 \u201CForget what I said about my mum\u201D","He lets go of it."],
+  ["\u201CForget my name\u201D \u00B7 \u201CForget everything\u201D","Everything asks you to say yes first."],
+  ["Settings, then Who\u2019s sitting down","Switch person, start as someone new, or choose Just visiting, which keeps nothing from this visit."],
+  ["The buttons at the top","New chat starts a fresh page and keeps your memory. Settings: who is sitting down, what he remembers (each item can be forgotten), reply length, humour. Copy chat copies the conversation. Nothing is sent anywhere unless you press it."]]],
+ ["The Republic and Sage himself",[
+  ["\u201CWho is Sophia?\u201D \u00B7 \u201CIs Sophia a good Chief of Defence?\u201D","Ask about anyone: Rainbow, Judge Bobo, Hot Dog, Zedbra, Buff, Dr. Meat Bone, Moo Moo, Ivory, Wendell."],
+  ["\u201CWhat is E=L?\u201D","The author\u2019s own framework, only as far as he has actually said it."],
+  ["\u201CHow were you made?\u201D \u00B7 \u201CCan you remember me?\u201D \u00B7 \u201CAre you a real person?\u201D","Honest answers about what he is."]]],
+ ["When things are hard",[
+  ["Say so plainly, in your own words","If something is really wrong he will ask you straight out, stay with you, and point you to a real person. He is software, and not a replacement for one."]]]
+];
+let TIPS_OPEN=false;
+function tipsRender(){
+ const p=$("tipsPanel");p.replaceChildren();
+ const close=el("button",{class:"btn sm",type:"button",on:{click:tipsClose}},"Close");
+ p.append(el("div",{class:"sethead"},el("b",{},"Things you can say"),close));
+ p.append(el("p",{class:"dim"},"Type any of these in the box below, or put it in your own words. Words in quotes are examples, and ___ is where your own word goes."));
+ for(const g of TIPS){
+  const sec=el("section",{});sec.append(el("h3",{},g[0]));
+  for(const t of g[1]){const d=el("div",{class:"tip"},el("b",{},t[0]));if(t[1])d.append(el("span",{},t[1]));sec.append(d)}
+  p.append(sec);
+ }
+}
+function tipsOpen(){const s=$("setPanel");if(s&&!s.hidden)uiClose();const p=$("tipsPanel");tipsRender();p.hidden=false;p.scrollTop=0;const b=p.querySelector("button");if(b)b.focus()}
+function tipsClose(){$("tipsPanel").hidden=true;const i=$("heartInput");if(i)i.focus()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const p=$("tipsPanel");if(p&&!p.hidden)tipsClose()}});
 /* ---- the face's blink (Wendell, Dec 2026: "every second is way too robotic") ----
    A calm, attentive person blinks every few seconds, irregularly. Sage now waits 4 to 9 seconds between blinks,
    closes his eyes for about a sixth of a second, and now and then blinks twice. MONK_T counts in milliseconds. */
@@ -6411,7 +6475,8 @@ function copyChat(){
 /* ============================== BOOT ============================== */
 document.body.addEventListener("click",e=>{
  if(e.target.id==="copyBtn"){copyChat();return}
- if(e.target.id==="setBtn"){uiOpen();return}
+ if(e.target.id==="setBtn"){const t=$("tipsPanel");if(t&&!t.hidden)t.hidden=true;uiOpen();return}
+ if(e.target.id==="tipsBtn"){tipsOpen();return}
  if(e.target.id==="newBtn"){newChat();return}
  if(e.target.id==="offerBtn"){const v=$("heartInput").value.trim();$("heartInput").value="";offerHeart(v);return}
 });
