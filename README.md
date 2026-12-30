@@ -892,7 +892,10 @@ Firework (star icon, Games)
   the top right corner (it silences everything). Keys while the window
   is focused: Space surprise, A auto, S slow, M mute, H hide the controls,
   F fullscreen. Quality is Auto by default: it watches the frame rate and
-  steps down on a weak machine. Settings are remembered on this device.
+  steps down on a weak machine; on a weak machine (or at Low quality) the
+  sound also switches to a lighter mode (no reverb, fewer sounds at once)
+  so it does not stutter. Settings are remembered on this device and are
+  included in Backup.
 
 Cartridges (cartridge icon, Games)
   The place for games that live outside the OS. Programs is for your own
