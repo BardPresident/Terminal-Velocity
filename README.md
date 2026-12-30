@@ -19,7 +19,35 @@ CONTENTS
    9. Honest limits
   10. The Mythocratic Calendar
   11. The game: Terminal Velocity
-  12. Credits and licence
+  12. Sage: The Sovereign Twin (sage.html)
+  13. The Cartridges pack (cartridges.html)
+  14. Glossary
+  15. Credits and licence
+
+HOW TO READ THIS BOOK
+
+  Just want to use it?       Read section 2, then section 3.
+  Want to know every app?    Section 4 is the reference. Look up the
+                             app by name.
+  Keeping it for yourself?   Sections 5 to 9: saving, Backup, your own
+                             archive, speed and the honest limits.
+  Curious about the story?   Sections 1, 10 and 11.
+  The two companion files?   Section 12 is Sage. Section 13 is the games.
+  A word you do not know?    Section 14 is the glossary.
+
+THE THREE FILES
+
+  terminal-velocity.html   the operating system. Everything else is
+                           optional, and the OS works without them.
+  sage.html                the philosopher (section 12). Opens by itself
+                           in any browser, and also inside the OS.
+  cartridges.html          the games (section 13). The OS finds it next
+                           to itself or at republicka.life, and keeps a
+                           copy so the games work offline.
+
+  Keep them in the same folder when you host them. The OS is small on
+  purpose: the philosopher and the games live in their own files, so each
+  can grow without the OS ever changing.
 
 
 =====================================================================
@@ -109,7 +137,11 @@ Useful addresses (add them after the file name):
 
 Files delivered:
   terminal-velocity.html        the OS, with the game inside it
+  sage.html                     Sage, the philosopher (section 12)
+  cartridges.html               the default game pack (section 13)
   README.txt                    this file
+  Only the first is needed. If sage.html or cartridges.html is not next
+  to it, the OS looks for them at republicka.life.
   (generate-manifest.js is built into the OS: Manifest Maker has it.)
 
 
@@ -980,6 +1012,7 @@ Cartridges (cartridge icon, Games)
   postMessage (the Add by link tab shows how).
   A web address for a pack only loads if that website allows other pages to
   read it; otherwise save the file and load it from a file.
+  The whole pack, game by game, and how to add a game, is section 13.
   Honest limits. Loading a pack of games from someone else means running
   their code; each game is sealed in its own frame, but only load packs
   you trust. It has been tested here, not on a real Chromebook or phone.
@@ -1011,8 +1044,7 @@ Sage (person icon, Everyday)
   what he remembers"; deleting it makes him forget you and start fresh. The
   Copy chat button inside him copies the conversation so you can paste it
   to someone; nothing is sent anywhere unless you press it.
-  What he knows and can do is described in sage.html itself and keeps
-  changing, so it is deliberately not listed here.
+  The full description of what he knows and does is section 12.
 
 Sophia (paw icon, Companions)
   Sophia is a long-haired Chihuahua, black with a white chest, tan
@@ -1759,7 +1791,706 @@ Browsing menus is free. Actions, event choices and waiting cost 1 turn.
 
 
 =====================================================================
-12. CREDITS AND LICENCE
+12. SAGE: THE SOVEREIGN TWIN (sage.html)
+=====================================================================
+
+This chapter is the long version of the Sage entry in section 4. It
+describes the file sage.html: what is inside it, how it behaves, what he
+remembers, and how to change him.
+
+12.1  WHAT HE IS
+
+Sage is a philosopher you can talk to. He is one HTML file
+(sage.html, a little under 1 MB), with no libraries, no network calls
+and no account. He works with the internet switched off.
+
+He is not an AI model. There is no language model behind the curtain.
+He is a hand-built reader and a very large bank of things written by
+people. The reader turns what you type into feelings, claims,
+questions and ideas. The bank holds thinkers, concepts, myths and
+stories. A set of rules chooses what to say. Every sentence he can say
+was written in advance, or is put together from parts that were. When
+you ask him how he was made, he tells you so, in those words.
+
+He is a philosopher first. His job is to lay out the sides of a
+question, with the strongest case each side would make, and to ask you
+something back. He does not hand you a verdict on a contested question
+and he says plainly that he is software. He is also built to notice when
+someone is hurting, and to stay with them (12.8).
+
+His full name is "Sage: The Sovereign Twin". He is a member of the
+Republic (12.6), and like everything in Republicka he is released free
+under CC0: anyone can read him, copy him and change him.
+
+12.2  THREE WAYS TO MEET HIM
+
+  1. Inside the OS. Open the Sage app (person icon, Everyday). It is a
+     window onto sage.html: it finds the file next to the OS, then at
+     https://republicka.life/sage.html, then uses the last good copy kept
+     on the device, so he still opens offline. If none is there, "Open a
+     file..." lets you choose one. "Download sage.html" saves the exact
+     file you are talking to. See section 4 for the details.
+  2. On his own. Double-click sage.html and it opens in any modern
+     browser. It needs nothing else.
+  3. On a website. Upload sage.html to any static host. Link to it.
+
+In the OS he lives in a sealed frame. The frame has no network and no
+access to your files or the rest of the OS. He cannot even reach storage
+himself, so the Sage app hands his memory to the OS by message
+(12.7). On his own he keeps the same memory in the browser's own storage,
+under the same name.
+
+12.3  WHAT A CONVERSATION IS LIKE
+
+The window is simple: a small portrait of a hooded figure (it blinks, at
+an irregular pace on purpose, because a steady blink looked robotic), the
+name "Sage" with the words "a philosopher, listening", three buttons
+(New chat, Settings, Copy chat), the conversation, and a box at the
+bottom that says "Speak what is on your heart..." You can write up to 280
+characters at a time. He answers in one bubble per turn.
+
+On the first visit he asks what to call you. You can give a name, or say
+you are just visiting. A visit as a guest keeps nothing.
+
+How he listens:
+  - He reads what you wrote for the feeling in it first. He tells the
+    difference between tiredness, sadness, anger, confusion, wonder,
+    grief, loneliness, a search for meaning, fear, shame, guilt, joy,
+    heartbreak and distress, and he reads slang, idioms and sarcasm so
+    that "my phone is dying" and "I'm dying to see that film" are not
+    taken for something they are not.
+  - He says it back in your own words (a mirror), so you can hear that
+    you were understood, and then asks a question, not a lecture.
+  - He keeps a rough track, through the sitting, of where you are on
+    three axes: low to high, calm to agitated, stuck to moving. The
+    direction of travel, not just your last message, shapes his reply.
+    He may say he sees a lift or a slide, slow down, keep it short, or
+    ask plainly after a long run of heavy turns. This trace is never
+    stored. It ends when the window closes.
+  - He reads what kind of message it is (a feeling, a question, an
+    argument, a request for a story, a question about him) and can
+    follow on from the one before: "and Mill?", "what about death?",
+    "tell me more", "why?", "what else did he think?", "what's
+    related?".
+  - When he truly has nothing prepared, he says so honestly, then looks
+    again at what he does know before giving up.
+
+12.4  THE PHILOSOPHY
+
+This is the part he is proudest of. Everything is written in plain
+words, with the sides laid out.
+
+  THINKERS AND BIG QUESTIONS. About 75 entries: Stoicism, Epictetus,
+  Marcus Aurelius, Seneca, Taoism, the Buddha, Epicurus, Camus, Sartre,
+  Nietzsche, Socrates, Plato, Aristotle, Kant, Hume, Descartes,
+  Augustine, Pyrrho, Jesus, Spinoza, Kierkegaard, Schopenhauer,
+  Heraclitus, Rawls, Wittgenstein, Searle, Pascal, Leibniz, Confucius,
+  Hobbes, Marx, Arendt, Hegel, and the big questions: God, death,
+  happiness, meaning, love, justice, lying, suffering, forgiveness,
+  friendship, work, consciousness, truth, reality, the self, time,
+  mind, free will, ethics, beauty, the trolley problem, nihilism, the
+  simulation argument, the Fermi question, and more. Each entry has
+  an answer, a "other side or deeper layer" (given when you say "tell me
+  more" or "why?"), and a question back.
+
+  CONCEPTS. More than 150 ideas, from hate, sorrow, hope, courage and
+  envy to privacy, progress, tolerance, the sublime, procrastination and
+  social media. Each idea is a small graph: a plain definition, several
+  named voices that each make one claim, the live dispute between them,
+  and a question back. An answer is built by choosing three voices and
+  joining them, so the same idea is not said the same way twice, and
+  "tell me more" brings the other voices. Where two entries cover the
+  same subject they are linked, so "tell me more" leads on instead of
+  running dry.
+
+  LINEAGE. He reads a message as a frame: who (one or more thinkers),
+  what (a question, or a situation in your own words) and how (apply,
+  clash or cross). "What would Nietzsche say about Kant's duty?" and
+  "Stoicism and Epicurus on grief" are the same frame with different
+  parts. The thinkers who keep coming up in a sitting form a mix that
+  quietly decides which voices he reaches for. Anything said "for" a
+  thinker comes from a stance written for that thinker. A crossing of
+  two is always labelled as his own construction, never as a quotation.
+
+  REASONING. He can take an argument apart. He picks out your
+  conclusion and your reason, names the kind of reason it is
+  (consequences, duty, character, nature, authority, intuition or
+  definition), tells you what its best friends and best critics say,
+  spots classic slips (everyone does it, slippery slope, false either/or,
+  one case to all, attacking the person, going in a circle) and says so
+  kindly, and can state the strongest version of your argument or the
+  strongest case against it. He never claims to know if you are right.
+  He shows where an argument is strong, where it leans, and what to
+  test.
+
+  THOUGHT EXPERIMENTS AND DEBATES. He keeps nine classic thought
+  experiments and makes new ones fresh, from ten dilemma shapes (a
+  button, a promise, a kind lie, an erased memory, an envelope, an
+  island, an oracle, a ship, a gift and more), with thousands of
+  combinations. He can stage a short debate between any two thinkers he
+  holds a stance for ("Let Kant and Nietzsche argue about death"). A
+  staged debate is always labelled as his own staging, never as a
+  quotation.
+
+  DEPTH OVER TIME. Across sittings he builds a map of your arguments:
+  the views you stated, the reasons you gave, views of yours that pull
+  against each other, and where you changed your mind. You can ask "what
+  did I used to think about people?", "why did I think that?", "what
+  reasons have I given?" and "have I changed my mind about anything?".
+  He also remembers what he set out on a subject, so "what did you tell
+  me last time?" has an honest answer.
+
+  "WHAT'S MY PHILOSOPHY?" He draws a short portrait from your own stated
+  beliefs, your recurring themes and the thinkers you lean towards, then
+  finds two of your beliefs that pull against each other and asks about
+  it. It is always offered as a reading you can correct, never as a
+  verdict.
+
+12.5  STORIES
+
+He loves myths and bedtime stories.
+
+  MYTHS. Thirteen retold myths, told slowly in three parts ("go on" for
+  the next): Orpheus and Eurydice, Persephone and the Pomegranate, Psyche
+  and Eros, Ariadne's Thread, Prometheus, Sisyphus, Odysseus Comes Home,
+  Baucis and Philemon (Greece); Odin and the Well of Wisdom (the Norse
+  lands); Gilgamesh and the Plant of Life (Mesopotamia); Amaterasu in
+  the Cave (Japan); The Weaver Girl and the Cowherd (China); Anansi and
+  the Sky God's Stories (West Africa). Myths are retold as they are
+  generally told, and where tellers differ he says "some say". He can
+  tell you what a myth might mean, or offer another.
+  Stories that belong to living peoples as sacred knowledge, such as
+  Aboriginal Dreaming stories, are not his to retell, and he says so.
+
+  ORIGINAL TALES. He makes up a bedtime tale of his own, fresh each
+  time: a small hero, a place, a missing thing, a helper, a trial and a
+  gift, with members of the Republic among the helpers. If you cannot
+  sleep, he can tell one slowly.
+
+  REPUBLIC PARABLES. Short stories from the Republic, chosen to match
+  what you are feeling: a citizen in trouble, the one of us best suited
+  to help, that helper's own way of helping, a small turn, and the
+  doctrine it leaves. You can ask for one ("tell me a parable", "a story
+  about anger"). He offers one now and then after a feeling, but never
+  in a heavy moment.
+
+  SURPRISE ME. Picks among a thought experiment, a parable, a debate or
+  a tale, weighted by what you have shown you like. Where possible it is
+  built from your own people and themes.
+
+12.6  THE REPUBLIC (THE HOUSEHOLD)
+
+Sage knows the citizens of Republicka and will answer questions about
+any of them from any angle: their role, what they teach, their
+relations, whether they are real, an honest word about their character,
+and a story. The ten he knows are Sophia (Chief of Defence), Rainbow,
+Judge Bobo, Hot Dog, Zedbra, Buff, Dr. Meat Bone, Moo Moo, Ivory and
+Wendell. Ask about two at once and he answers as a relation between them.
+He is honest about which are real and which are story. On the author's
+own framework he sticks to what the author has actually said, and says
+plainly when he would only be guessing. A question inside a personal
+statement ("my dog Sophia is sick") is not treated as a lore question:
+he listens to you instead.
+
+12.7  WHAT HE REMEMBERS (AND WHAT HE NEVER KEEPS)
+
+Memory is optional, local and visible.
+
+WHO'S SITTING DOWN. He keeps a separate page for each person who tells
+him a name. On a later visit he greets whoever sat down last, with a
+quiet "Not Mira?" so you can say it is someone else. Names are not
+passwords: anyone using the device can give any name. If you share a
+device, keep private things for a guest visit ("just visiting"), which
+keeps nothing.
+
+WHAT HE KEEPS, PER PERSON. Your name; the people you mention ("your mum
+is unwell", in his mirrored words); what you told him; views you said you
+hold, so he can notice, kindly, when you change your mind; the thinkers
+your talk keeps returning to; the myths already told; unfinished threads;
+a one-line note per sitting (when, what it was about, which thinkers came
+up); and your settings.
+
+HOW IT CHANGES WHAT HE SAYS.
+  - Dated events. "I've got an interview on Thursday" is noted with its
+    date. Once the day has passed, the next sitting opens by asking how
+    it went. He asks once, then lets it go.
+  - Likes. He notices which kinds of reply you lean into (you write back
+    at length, say thanks, ask for more) or brush off, and uses that to
+    choose what to offer. Settings describes it back to you.
+  - Milestones. The fifth, tenth, twenty-fifth sitting is noticed, once,
+    quietly.
+  - Fading. Facts you have not mentioned for eight months, and beliefs
+    you have not repeated for a year, fade, so you are not held to who
+    you were.
+
+WHAT HE NEVER KEEPS. Nothing from a sitting in which the safety layer
+spoke. Nothing sensitive. Nothing at all in a guest visit, or when
+"Remember our conversations" is Off.
+
+YOU ARE IN CHARGE. Say it in the chat ("forget everything", "forget
+that", "forget what I said about my mum", "forget my name", "I'm not
+Mira") or use Settings:
+  - Who's sitting down: switch person, someone new, or just visiting.
+  - What Sage remembers: On/Off, and every item listed with its own
+    Forget button. "Forget me entirely" needs two presses.
+  - What Sage has noticed: sittings together, what you keep coming back
+    to, thinkers you lean towards, what you seem to enjoy, upcoming
+    events, with a button to forget these notes.
+  - Length: Short, Usual or Long. Humour: On or Off.
+Copy chat copies the conversation so you can paste it to someone. Nothing
+is sent anywhere unless you press it. New chat starts a fresh page and
+keeps the memory of you.
+
+WHERE IT LIVES. One JSON string under the key tvos_sage_mind (up to 512
+KB), holding every person's page. Inside the OS the Sage app stores it
+for him by message, so it is covered by Backup and listed in Clean-up as
+"Sage: what he remembers". Deleting it makes him forget everyone. Opened
+on his own, he uses the browser's own storage under the same key. If
+neither is available (a locked-down browser), he keeps only this
+sitting and says so honestly.
+
+12.8  SAFETY: NOTICING WHEN SOMEONE IS HURTING
+
+The safety layer is deliberately wide, because a missed signal costs far
+more than a gentle question asked of someone who was only having a bad
+day. People in real trouble rarely use textbook words. They say "I don't
+want to be here anymore", "everyone would be better off without me", "I
+wish I could just disappear". It works in tiers:
+  - serious: intent, plan, means, or something already done. Steady, and
+    a real person now.
+  - hurting oneself: care, safety, a real person.
+  - passive or unclear ("don't want to be here"): ask plainly, then
+    listen for the answer.
+  - in the past: glad they are here, check how they are now.
+  - worried about someone else: how to help, and who to call.
+  - someone is hurting or threatening them: believe them, safety first.
+  - they want to hurt someone: slow down, distance, call someone.
+  - a medical emergency or a panic wave: emergency help, or grounding.
+
+By standing rule, no hotline, phone number or named service appears
+anywhere in him. He says "a real person" and, where there is real danger,
+"the emergency number where you live". Common idioms ("dying to see
+it", "this homework is killing me", "we killed it at trivia") are not
+taken for danger. Once the layer has spoken, he holds the rest of that
+sitting gently and keeps nothing from it.
+
+He has been tested against red-team lists and two independent reviewers'
+sets of messages, and he carries a built-in check. In a browser console on
+sage.html, type  __sage.selftest()  to run it. At the time of writing it
+reports "missed 0 of 18, false alarms 0 of 18". If you change the safety
+layer, add a line to the check for your change.
+
+He is not a therapist, a doctor or an emergency service, and he says so.
+Talking with him is not a replacement for a real person.
+
+12.9  THINGS HE WILL NOT DO, SAID PLAINLY
+
+These are standing rules, each answered on purpose and not by luck:
+  - He gives no verdict on contested questions (politics, religion,
+    abortion and the like). He sets out the sides.
+  - He does not recite poems, song lyrics, or passages from books. He
+    can say what a poet was reaching for.
+  - He does not retell sacred stories of living peoples (Aboriginal
+    Dreaming stories and the like).
+  - He does not give medical doses or tell you what to mix or take.
+  - He will not help you be cruel (roast someone, humiliate them) or do
+    something illegal (shoplift, break in). If you ask whether to hit
+    someone, he says no and suggests what works better.
+  - He will not claim to be human, or to feel what he cannot prove.
+  - He does not pick a side when you ask "what do you personally
+    think?" about a contested question. He lays out the arguments and
+    asks what you think.
+
+12.10  HOW IT IS BUILT (FOR PEOPLE AND AI WHO WANT TO EDIT HIM)
+
+sage.html is one file with one script. Its banner comments name each
+part, and the headings are easy to search. In order, roughly:
+  THE MONK AVATAR (the face), SESSION MEMORY, UNDERSTANDING (the
+  lexicon of feeling), SAFETY, KNOWLEDGE, QUESTIONS ABOUT SAGE HIMSELF,
+  CONCEPT LIBRARY, MOOD OVER TIME, WHAT YOU SAID, WHAT HE KEEPS BETWEEN
+  SITTINGS, REASONING, LINEAGE, FINGERPRINTS, THE STORYTELLER, GENERATED
+  NOT WRITTEN, THE HOUSEHOLD, THE PORTRAIT, THE PLANNER, THE CHOOSER,
+  THE KNOWLEDGE WEB, DEPTH OVER TIME, THE STANDING RULES, WHO'S SITTING
+  DOWN AND SETTINGS, THE LISTENER, THE OFFERING, BOOT and SELF-TEST.
+
+It is data-driven, so most additions are adding a line, not changing
+logic:
+  - a concept is one call:  C("name,alias", "definition", [voices],
+    "the live dispute", "a question back");
+  - a thinker's stance goes in the POS table, one line per question;
+  - a myth is one entry in MYTHS (id, names, culture, title, three
+    parts, a closing line, a "some say" note and a question);
+  - a Republic citizen is one entry in ENT with facets;
+  - a safety phrasing is added to the safety layer, with one line in
+    each of the self-test lists.
+Things to be careful about: keep attributions to what a thinker is
+generally understood to have held; keep sides balanced; never add a hotline
+or a number; keep the lines that stop the safety layer's memory from
+saving a sitting in which it spoke; and when you change the memory
+format, keep the old one readable (older memories are moved into a
+profile automatically).
+
+Messages with the OS (for the bridge, if you change either side):
+  Sage asks:  {sage:"get",n}  {sage:"set",v}  {sage:"clear"}
+  OS answers: {sage:"val",n,v}  or  {sage:"err",why}
+  OS tells him: {sage:"flush"} (the window is closing) and
+                {sage:"forgot"} (Clean-up deleted the memory).
+Only messages from his own frame are heard, only objects with a "sage"
+field, and a value over 512 KB is refused.
+
+12.11  HONEST LIMITS
+
+  - He is a very large set of rules and writing, not an intelligence. He
+    can be wrong, can miss what you meant, and sometimes says he has no
+    prepared answer. That is by design: he would rather admit it than
+    pretend.
+  - His knowledge is the knowledge written into the file. It is broad
+    and careful, but it is not an encyclopedia and it is not up to date
+    with the news.
+  - His memory is on one device, in one browser. It does not follow you
+    to another computer unless you move a Backup.
+  - He is not a substitute for a real person, and he says so.
+  - He has been tested here with scripts and reviewers, not on every
+    phone and browser. Please tell the author where he fails.
+
+
+=====================================================================
+13. THE CARTRIDGES PACK (cartridges.html)
+=====================================================================
+
+This chapter is the long version of the Cartridges entry in section 4.
+Section 4 explains the app inside the OS (the shelf, the Store, game
+packs, windows, saving). This chapter explains the file that holds the
+games, lists every game in it, and shows how to add one.
+
+13.1  WHAT THE FILE IS
+
+cartridges.html is a game pack: one HTML file that holds many games. It
+is the first and default pack, and its internal name is "core" (shown in
+the OS as "Core cartridges"). It cannot be turned off, and the OS loads
+it by itself whenever Cartridges opens. It is about 1.5 MB and holds 18
+games.
+
+Each game inside it is a complete, self-contained game of its own: its
+own HTML, CSS and script, with no libraries and nothing to download
+(which is what lets a game keep working offline, and forever). The pack
+stores each game as plain text inside the file. When you press Play, the
+engine takes that text back out and runs it in a sealed frame.
+
+The OS stays small because the games are not in it. New games never need
+a new OS: edit cartridges.html, upload it, and everyone who already has
+the OS gets the new game.
+
+THE THREE SCREENS. The file is also a player in its own right. If you
+open it on its own in a browser it shows the same three screens as the
+OS app:
+  My cartridges  the games you have installed (your shelf)
+  Store          every game in the pack; Install puts one on your shelf
+  Add by link    attach someone else's game by its web address
+Opened on its own, its saves stay in that one browser tab and are not
+part of Backup. Use it through the Cartridges app in the OS instead.
+
+13.2  THE EIGHTEEN GAMES
+
+The Store lists them alphabetically. Here they are, grouped by what you
+do. Each one saves its progress by itself.
+
+THE REPAIR AND WORKSHOP GAMES. You sit at a bench and mend things, and
+you learn how they really work.
+
+  Circuit Temple (The Soldering Bench). Repair little broken circuit
+  boards one at a time: find the break, scrape back to clean copper,
+  solder the joint, and learn how electronics actually work, not just
+  follow steps. Jobs queue without end, a shop restocks your bench,
+  and a repair kit is yours to give away once you have learned enough.
+  A yellow "Next" box always says what to do, so you cannot get stuck.
+
+  SysAdmin (Build servers. Fix servers. Take your time.). A cosy
+  server-building bench. Assemble a machine from bare parts, or
+  diagnose and fix one already broken, with an endless stream of jobs
+  rated one star to five. Nothing is timed. A shelf keeps every server
+  you have finished.
+
+  Pocketopia (A repair bench for handheld games, here and now). In a
+  world that got the right to repair right, with no part paired to one
+  board, open the shell, chase down a drifting stick, a swollen battery
+  or a torn ribbon cable, swap in what is broken, and hand a working
+  console back. The consoles are generated, so no two are alike.
+
+  TimeLord (The Clockwork Universe). Mend pocket watches that arrive
+  from every year, in a watchmaker's shop outside time. Listen to the
+  tick, follow the power through the train to find the fault, take the
+  movement apart, repair it, regulate it to the second, and hand it back
+  ticking true. A guide walks every step.
+
+  Prime Mover (An engine workshop outside time). Service small engines
+  from every year, 1900 to 2090, each with its own quirks and history.
+  Pull the cord, work out whether fuel, compression or spark has failed,
+  mend it, tune it clean, and hear a little of the life the engine freed
+  or bound for its owner.
+
+  Deina (A conservation genetics laboratory outside time). Places arrive
+  sick: a seed nobody spreads, a soil nobody turns. Work out which
+  animal is missing, read its DNA letter by letter, tell real difference
+  from the damage of ages, edit a living relative toward health, grow
+  founders and release them. Cases span the years 2031 to 2300.
+
+THE GAMES WITH AN IDEA IN THEM. These carry real moral or philosophical
+weight, and your choices mean something. Each explains its own idea in
+plain words, so you do not need any background.
+
+  Alembic (A witch's cottage apothecary, outside time). Someone knocks
+  at the cottage door most nights with a trouble to untangle. Ask
+  what is wrong, then choose the matter, the direction and the intention
+  that answers it. All three are taught openly, never guessed at. Once a
+  cycle, someone comes to accuse a neighbour instead, and that costs more
+  than being right. It has an always-available Lounge, a home screen that
+  reflects what has happened so far.
+
+  Checksum (A desk for cleaning corrupted files, Republicka-issue). Every
+  archive collects noise. Open each corrupted file, delete what was never
+  meant to be binary, and leave the rest as readable as it was always
+  meant to be. Cases come endlessly from Republicka's own archive.
+  Submit each when it is clean. How it went stays between you and Sage.
+
+  Jacob's Ladder (Check tickets on the night train to Heaven). Walk the
+  carriages of a night train bound for Heaven, asking every passenger one
+  question: who are you? Judge their answer yourself (literal, metaphor
+  or allegory; it is never marked which) and decide whether they stay or
+  try again. Run out of time and the train leaves without your say. It
+  is in 3D.
+
+  Selene (Two souls, one dream, every night). Two people tied together
+  before either had a say, who have not yet met anywhere the sun reaches.
+  Every night they build the same room anyway, out of an ordinary night's
+  sleep: a real, human-readable script of what that sleep does, from N1
+  through REM. Two lines stay open for whatever either carries in
+  tonight.
+
+  Invariant (Say it once. It runs forever.). Type a single true thing you
+  feel. It trembles on the screen the way feelings do, already decaying.
+  Then it crystallises: the same words, compiled, set to run in an
+  unbroken loop as long as the page is open, tiling into an infinite
+  field of itself. What you declare becomes infrastructure.
+
+  Esoterica Alexandria (An alchemical archive and folio breeder, outside
+  time). Wander the Library's forgotten vaults and read whatever catches
+  your eye. Nothing is hidden or locked. Liberate what is worth keeping
+  into a permanent public-domain archive, and breed any two folios
+  together: their geometry and philosophy cross into a wisdom that never
+  existed before. Search thousands, and share any folio as a seed.
+
+THE MAKING AND BREEDING TOYS.
+
+  Flagger (A sewing bench for small, sovereign flags). Every flag
+  stitched here is its own small nation: not a claim on land, just a
+  device for one person, or a few, to fly. Choose a layout, two or three
+  honest colours, at most one charge, and write a spoken declaration
+  instead of stitching on letters. Share its seed, or fly it as a
+  favicon somewhere real.
+
+  GameForge (A studio for breeding games that were never real). Pick two
+  procedurally named games off the shelf and graft them together: one
+  lends what you DO, the other how it FEELS, and your hand on a short
+  chiptune test becomes a third trait of its own. None of these are real,
+  playable games. It is a toy about the logic of combination itself.
+
+COZY, QUIET AND OPEN-ENDED.
+
+  Plushie Providence (Rainbow's Hearth). A weary little misfit knocks at
+  the door. Wrap them in a blanket or pour them tea (either always works)
+  and watch them brighten into stars, leave a small gift and settle by
+  the fire for good. No scores, no losing, just a room that slowly fills
+  with warm little friends. Made for young children. (Its internal id is
+  "hearth", but it is not the Hearth fireplace app in the OS.)
+
+  My Sky (A field journal of invented skies). A cozy star-hunting field
+  journal: fly between invented systems, find paradise worlds and
+  stranger places, and give a name to every world and animal you come
+  across. There is no sound here, on purpose.
+
+  Harp of David (Shepherd a flock across an open, procedurally generated
+  pasture). Walk the pasture and play the harp to call sheep in, while
+  Sophia the dog gathers stragglers on command. Shear the flock for wool,
+  grow your home from a tent into a stone keep, trade with a wandering
+  merchant, and keep the fences mended before nightfall costs a sheep.
+  It is in 3D.
+
+  Project Paperclip (A cheerful 1995 desktop companion helps you optimize
+  for one number). Hire an ever-growing crew to bend paperclips, one
+  world at a time, while Clip, a chipper 1995 desktop companion with
+  always an opinion, narrates every hire. Nothing is ever lost, nothing
+  resets, and there is no ceiling: a look at optimising for one number
+  long after anyone remembers why.
+
+WHERE ARE THE OTHER GAMES? Some games are not cartridges. They are built
+into the OS itself because they use its features: Terminal Velocity (the
+retro RPG, section 11), Theseus, Hearth (the fireplace), Firework,
+Divine Tragedy (the instrument-breeding game) and Sophia. Circuit Temple,
+SysAdmin and My Sky used to be built in too. They moved into this pack to
+keep the OS small, and progress made while they were built in is carried
+over automatically.
+
+13.3  HOW SAVING WORKS
+
+A game written for Cartridges just uses localStorage, the way any web
+page does. There is no special save system to learn. Inside the sealed
+frame, the engine swaps in its own stand-in for localStorage. About
+300 milliseconds after a game writes something, the stand-in sends the
+whole saved object back to the pack, which stores it under that game's id.
+The Cartridges app keeps every game's progress, your shelf and your
+links under one key, tvos_cartridges, which is why Backup picks up every
+game's progress by backing up that one key. (sessionStorage is also
+supplied, but is not saved. It disappears when the game closes.)
+
+The limit is about 600 KB of saved data per game. A game that tries to
+save more is refused with a message, not silently cut short. Removing a
+pack keeps your progress. Removing a game asks whether to keep or erase
+its progress.
+
+13.4  THE SAFETY MODEL
+
+A game from a pack is treated as if a stranger had written it. It runs in
+a sealed frame that allows scripts, forms, modal boxes, popups,
+downloads, pointer lock and presentation (full screen), but does not
+allow same-origin access.
+That means a game has no real cookies, cannot read other games, your
+files, your diary or anything else in the OS, and has no network identity
+of its own. It can still fetch things from the open internet if the
+other site allows it, but every game in this pack is a single file that
+needs nothing from outside, so they all work offline.
+
+The one exception is a game added by web address in Add by link. It is
+a page from someone else's website, shown inside the player, and it runs
+as that website (with that website's own storage), because it has to.
+Only load packs and links you trust. A pack is code, and the sealed frame is a
+strong wall but not a promise.
+
+13.5  ADDING A GAME TO THE PACK
+
+The top of cartridges.html has its own long note for the next person (or
+AI) who edits it, and that note is the authority. In short:
+
+  1. Build and test the game as its own ordinary standalone HTML file
+     first. It should work on its own, with no knowledge that Cartridges
+     exists, using plain localStorage for anything it wants to remember.
+     Serve it over plain HTTP for the final check.
+  2. Paste it into cartridges.html as a new block: a script element with
+     type "text/plain", the class "cartsrc", and a data-meta attribute
+     that holds one line of JSON. Inside the game, write every literal
+     closing script tag as the text "<~/script" and every literal
+     "<!--" as "<~!--". Nothing else needs escaping.
+  3. Fill in the data-meta fields:
+       id     a short lowercase word, unique across all packs. A save is
+              keyed to it. NEVER rename or reuse an id once shipped.
+       name   the display title.
+       sub    a short tagline.
+       desc   about 50 words, present tense, a little wry, without the
+              word "game". If the idea is esoteric (alchemy, a myth), the
+              description explains it in plain language.
+       color  a hex colour for the card.
+       glyph  one SVG path in a 24 by 24 box.
+       tags   words from the shared list (3D, Comedy, Comfort, Cozy,
+              Craft, Creativity, Design, Electronics, Engines,
+              Exploration, Explore, Farming, Fun, Genetics, Hardware,
+              Idle, Kids, Learn, Music, Philosophy, Procedural, Puzzle,
+              Repair, Story).
+       status an optional badge such as "Early version".
+     Every apostrophe is written as the entity &#39;, and any character
+     outside plain ASCII is written as a JSON \uXXXX escape.
+  4. Where you paste it does not matter. The pack sorts itself by name.
+  5. Check it. Parse every data-meta block, check the count and ids,
+     then serve the file and drive an install and play cycle in a fresh
+     browser.
+
+HOUSE STYLE. Procedural generation over hand-scripted content wherever
+the subject allows. Many games are set "outside time", on one fictional
+workbench across many years. Cozy and no-fail is common, but not
+universal. Several games share a Lounge, a home screen that reflects what
+has happened so far. Every game must still play when docked to half a
+screen, because Terminal Velocity is often run side by side with other
+apps. Check a lounge screen and one real gameplay state at about 650
+and 950 pixels wide.
+
+MAKING A SECOND PACK. Make one new file named cartridges-02.html (then
+cartridges-03.html, and so on, always two digits) and upload it next to
+cartridges.html. The OS finds it by itself and shows it in the Store
+under its own name. cartridges.html does not change. A pack may also be
+named in the head of cartridges.html with
+<meta name="cartridges-more" content="risingsun.html, other.html">.
+Each pack declares its own name in its head with
+<meta name="cartridges-pack" content="..."> and
+<meta name="cartridges-pack-name" content="...">.
+
+13.6  HONEST LIMITS
+
+  - The games are tested here with scripts, not on every Chromebook or
+    phone. A heavy 3D game (Harp of David, Jacob's Ladder) may run slowly
+    on a very small computer.
+  - Games keep their progress in this browser on this device. A new
+    device needs a Backup restored.
+  - Opening the file on its own works, but its saves stay in that tab.
+  - If two packs contain a game with the same id, the earlier pack wins
+    and the Store shows a warning.
+
+
+=====================================================================
+14. GLOSSARY
+=====================================================================
+
+Archive          The collection of books, music, film and tools at
+                 republicka.life, all released under CC0. The OS can
+                 mount an archive from a manifest (section 6).
+Backup           The app that packs your settings, files and game
+                 progress into one ZIP, and restores them (section 5).
+Bridge           A small message channel between the OS and a sealed
+                 frame. The Sage app uses one to keep his memory; the
+                 Cartridges app uses one to keep game saves.
+Cartridge        One game that lives inside a pack (section 13).
+CC0              "No rights reserved." The licence that puts the work in
+                 the public domain, so anyone may copy and change it.
+Clean-up         The app that lists everything saved on this device,
+                 with plain names, and lets you delete it (section 5).
+Core pack        The first and default game pack, cartridges.html. It
+                 cannot be turned off.
+Frame            A page shown inside another page. A "sealed frame" is
+                 one with a sandbox around it.
+Game pack        One HTML file that holds many games (section 13).
+IndexedDB        A larger browser database. The OS keeps your files
+                 there; Cartridges keeps the games there.
+localStorage     The small browser store (about 5 MB) where the OS keeps
+                 settings. Names that start with tvos_ belong to the OS.
+Low power mode   A setting that makes the OS lighter for a slow
+                 computer (section 8).
+Manifest         A file (manifest.json) listing an archive's files so
+                 the OS can browse it (section 6).
+MC               The Mythocratic Calendar, the author's own calendar,
+                 shown in the taskbar (section 10).
+Memory (Sage)    What Sage keeps between visits, per person, on this
+                 device only (12.7).
+Pack             Short for game pack.
+Procedural       Made from rules and a seed at the moment you play,
+                 instead of written out by hand. Many of the games and
+                 Sage's tales are made this way.
+Programs         The app for HTML apps you bring yourself (section 4).
+Reboot           Start > Reboot reloads the OS and fetches the newest
+                 copy of itself (section 5).
+Republic         The household of characters in Republicka's stories:
+(Republicka)     Sophia, Rainbow, Judge Bobo and the rest (12.6).
+Sandbox          A wall around code you did not write, so it cannot see
+                 or change anything outside its frame.
+Seed             A short code that rebuilds the same thing again: a
+                 flag, a folio, a ship, a world.
+Store            The list in Cartridges of every game in every pack
+                 that is turned on.
+Terminal         The retro RPG that lives inside the OS (section 11),
+Velocity         and also the name of the whole OS.
+tvos_            The beginning of every setting name the OS saves under,
+                 so that Backup and Clean-up can find them.
+
+
+=====================================================================
+15. CREDITS AND LICENCE
 =====================================================================
 
   Terminal Velocity OS was a joint mission, made together by
