@@ -3868,6 +3868,7 @@ function storyPart(rng){
 }
 function storyStart(m,rng){S.story={m:m,i:0};return storyPart(rng)}
 function storyReply(f,rng){
+ {const named=mythFind(f);if(named&&!/\b(?:one of your own|of your own|your own|make one up|made up|original|bedtime)\b/.test(f)){S.toldMyths[named.id]=1;return storyStart(named,rng)}}
  let pool=MYTHS.filter(m=>!S.toldMyths[m.id]);
  if(!pool.length){S.toldMyths={};pool=MYTHS.slice()}
  for(const c in CULTURES)if(CULTURES[c].test(f)){const cp=pool.filter(m=>m.culture===c);if(cp.length)pool=cp}
