@@ -554,7 +554,7 @@ const SLANG=[
  [/\bhes\b/g,"he is"],[/\bshes\b/g,"she is"],[/\bnoone\b/g,"no one"],[/\balot\b/g,"a lot"],[/\binfinite\b/g,"infinite"]
 ];
 const EMOJI=[[/[\u{1F622}\u{1F62D}\u{1F625}\u{1F61E}\u{1F614}\u{1F629}\u{1F494}]/gu," sad "],[/[\u{1F620}\u{1F621}\u{1F92C}]/gu," angry "],[/[\u{1F628}\u{1F630}\u{1F631}\u{1F627}]/gu," scared "],
- [/[\u{1F60A}\u{1F604}\u{1F603}\u{1F601}\u{1F389}\u{1F973}\u{1F60D}]/gu," happy "],[/[\u{1F634}\u{1F971}]/gu," tired "],[/[❤\u{1F496}\u{1F497}\u{1F495}\u{1F917}]️?/gu," love "]];
+ [/[\u{1F60A}\u{1F604}\u{1F603}\u{1F601}\u{1F389}\u{1F973}\u{1F60D}]/gu," happy "],[/[\u{1F634}\u{1F971}]/gu," tired "],[/[❤\u{1F496}\u{1F497}\u{1F495}\u{1F917}]/gu," love "]];
 function norm(raw){
  let s=String(raw||"").toLowerCase().replace(/[‘’`´]/g,"'").replace(/[“”]/g,'"');
  for(const[re,to]of EMOJI)s=s.replace(re,to);
