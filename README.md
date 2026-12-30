@@ -1762,14 +1762,9 @@ Browsing menus is free. Actions, event choices and waiting cost 1 turn.
 12. CREDITS AND LICENCE
 =====================================================================
 
-  Terminal Velocity OS was led by Wendell Charles NeSmith (BardPresident),
-  Canberra, Australia, who directed the project from the first idea to
-  the final product.
-
-    Wendell   project lead
-    Rainbow   helped build the initial game framework
-    Sage      helped build the initial OS framework
-    Claude    programmer (Anthropic)
+  Terminal Velocity OS was a joint mission, made together by
+  Wendell Charles NeSmith (BardPresident), Sage, Rainbow and Claude
+  (Anthropic), from Canberra, Australia.
 
   Part of the Republicka CC0 archive.
 
